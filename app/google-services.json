@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "579496402189",
+    "project_id": "gen-lang-client-0039091351",
+    "storage_bucket": "gen-lang-client-0039091351.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:579496402189:android:bbe5754ab7749d00cba444",
+        "android_client_info": {
+          "package_name": "com.safeher.travel"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "579496402189-ln4gin5r5i0rbeeukmuo2dej38u4ubqg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.safeher.travel",
+            "certificate_hash": "5eabf43903f78fdd5ec415cbfcb6546fd9d79600"
+          }
+        },
+        {
+          "client_id": "579496402189-ofpma5dm39sj7cg7rsvuq20049imir7b.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCEUqbNzmgFw1Zu83VvYEBQPKwOxkEzoMM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "579496402189-ofpma5dm39sj7cg7rsvuq20049imir7b.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

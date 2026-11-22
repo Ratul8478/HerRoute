@@ -1,0 +1,8 @@
+{
+  "name": "SafeHer Travel",
+  "description": "Safety-first women's travel platform for India with verified safety intel, vetted companions, live check-ins, 3-second hold SOS, DPDP privacy controls, and Gemini AI intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

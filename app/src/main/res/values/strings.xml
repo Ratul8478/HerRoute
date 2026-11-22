@@ -1,0 +1,181 @@
+<resources>
+    <string name="app_name">SafeHer Travel</string>
+    <string name="login_header_eyebrow">SAFEHER TRAVEL • PHONE VERIFICATION</string>
+    <string name="login_phone_title">Welcome Back</string>
+    <string name="login_phone_subtitle">Enter your 10-digit Indian (+91) mobile number to receive a real-time SMS verification code.</string>
+    <string name="login_india_only_badge">India (+91) Only • Indian mobile numbers</string>
+    <string name="login_otp_title">Verify Your Number</string>
+    <string name="login_otp_subtitle">Enter the 6-digit code sent to %1$s</string>
+    <string name="login_phone_label">Indian Mobile Number</string>
+    <string name="login_phone_placeholder">98765 43210</string>
+    <string name="login_send_otp">Send Verification Code</string>
+    <string name="login_sending_otp">Sending OTP…</string>
+    <string name="login_otp_label">6-Digit Verification Code</string>
+    <string name="login_verify_otp">Verify &amp; Continue</string>
+    <string name="login_verifying_otp">Verifying Code…</string>
+    <string name="login_change_number">Change Number</string>
+    <string name="login_resend_otp">Resend Code</string>
+    <string name="login_resend_countdown">Resend in %1$ds</string>
+    <string name="login_or_divider">OR CONTINUE WITH</string>
+    <string name="login_google_alt">Sign in with Google</string>
+    <string name="login_phone_entry_cta">Sign in with Phone OTP</string>
+    <string name="login_privacy_footer">Your mobile number is protected under India\'s DPDP Act and never shared with third parties.</string>
+    <string name="login_back_desc">Go back</string>
+    <string name="login_link_phone_title">Verify Your Mobile Number</string>
+    <string name="login_link_phone_subtitle">Link a verified phone number to %1$s to unlock posting in Verified Women\'s Community Circles.</string>
+    <string name="login_already_verified_title">Phone Already Verified</string>
+    <string name="login_already_verified_body">Your account is already verified with %1$s. You can return to SafeHer right away.</string>
+    <string name="login_return_to_app">Return to SafeHer</string>
+    <string name="login_e164_preview">Will verify: %1$s</string>
+    <string name="login_config_help_title">Phone SMS Setup Needed in Firebase Console</string>
+    <string name="login_config_help_body">Google Sign-In is ready immediately, while SMS OTP requires enabling the Phone provider (and optional test phone numbers for emulators) in Firebase Console → Authentication → Sign-in method.</string>
+    <string name="login_google_instant_cta">Continue with Google Instantly</string>
+    <string name="login_google_signing_in">Signing in with Google…</string>
+    <string name="login_google_dismissed">Google Sign-In was dismissed. Tap again whenever you\'re ready.</string>
+
+    <!-- Dashboard & Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_safety">Safety</string>
+    <string name="nav_trips">Trips</string>
+    <string name="nav_community">Community</string>
+    <string name="nav_account">Account</string>
+    <string name="dashboard_greeting">Namaste, %1$s</string>
+    <string name="dashboard_hero_subtitle">Live neighborhood scores, safe havens, and 3-second SOS protection ready in %1$s.</string>
+    <string name="dashboard_action_safety_pulse">Safety Pulse</string>
+    <string name="dashboard_no_active_trip_title">No Live Trip Check-In Active</string>
+    <string name="dashboard_no_active_trip_body">Start a trip check-in timer with Gemini Flash safety audits and read-only share tokens.</string>
+    <string name="dashboard_action_plan">Plan Trip</string>
+    <string name="dashboard_stat_city_score">Safety Score</string>
+    <string name="dashboard_stat_trips">Journeys</string>
+    <string name="dashboard_stat_companions">Community</string>
+    <string name="dashboard_stat_privacy">Vault &amp; Plan</string>
+    <string name="dashboard_sos_hint">Hold the red SOS button for 3 seconds anytime for GPS OpenStreetMap WhatsApp/SMS dispatch (112 / 1091 ready).</string>
+    <string name="dashboard_top_areas_header">Top Safe Neighborhoods in %1$s</string>
+    <string name="dashboard_see_all">See All</string>
+    <string name="dashboard_community_title">Trusted Women\'s Community Chat</string>
+    <string name="dashboard_community_body">Chat live with registered SafeHer sisters in %1$s &amp; across India — share safe routes, check-ins, and commute buddies.</string>
+    <string name="dashboard_community_cta">Open Sisterhood Chat</string>
+
+    <!-- Women's Community Hub -->
+    <string name="community_tab_companions">Companions</string>
+    <string name="community_hero_title">Sisterhood Circles</string>
+    <string name="community_hero_subtitle">Registered SafeHer members chat directly in real time — ask for safe route advice, post arrival check-ins, or find a trusted travel sister.</string>
+    <string name="community_create_circle_cta">New Circle</string>
+    <string name="community_open_chat">Open Chat</string>
+    <string name="community_guidelines_notice">Safe Space: Registered women only. Never share OTPs or bank details. Tap the flag icon to report any message.</string>
+    <string name="community_empty_chat_title">Say Namaste to Your Sisters</string>
+    <string name="community_empty_chat_body">Send a quick check-in or message below to start a trusted conversation in this circle.</string>
+    <string name="community_browse_only_empty_body">No messages posted yet. Verify your account below to start the first conversation in this circle.</string>
+    <string name="community_message_placeholder">Message verified community…</string>
+    <string name="community_send_desc">Send message</string>
+    <string name="community_badge_verified">VERIFIED MEMBER • CAN POST</string>
+    <string name="community_badge_pending">VERIFICATION PENDING • BROWSE</string>
+    <string name="community_badge_browse_only">BROWSE MODE • VERIFY TO POST</string>
+    <string name="community_search_placeholder">Search city or interest circles…</string>
+    <string name="community_filter_by_city">Filter by City</string>
+    <string name="community_filter_by_interest">Filter by Interest</string>
+    <string name="community_reset_filters">Reset Filters</string>
+    <string name="community_empty_filter_title">No matching circles found</string>
+    <string name="community_empty_filter_body">Try clearing your search or filters, or create a new city or interest-based circle.</string>
+    <string name="community_readonly_banner_title">Browse Mode — Verify to Post</string>
+    <string name="community_readonly_banner_body">You can read all live chats freely. Verify via Phone OTP or request an Admin review to send messages.</string>
+    <string name="community_pending_banner_title">Verification Request Pending</string>
+    <string name="community_pending_banner_body">Your profile is awaiting Admin review. Want to chat right away? Complete instant Phone OTP verification.</string>
+
+    <!-- Private End-to-End Encrypted Direct Messaging -->
+    <string name="community_tab_circles">Circles</string>
+    <string name="community_tab_direct">Direct</string>
+    <string name="dm_hero_eyebrow">END-TO-END ENCRYPTED • ECDH + AES-256-GCM</string>
+    <string name="dm_hero_title">Private Encrypted Chats</string>
+    <string name="dm_hero_subtitle">Your private key stays hardware-wrapped on this device. Only you and your verified chat partner can decrypt messages.</string>
+    <string name="dm_search_placeholder">Search encrypted chats or verified sisters…</string>
+    <string name="dm_no_threads_title">No private encrypted chats yet</string>
+    <string name="dm_no_threads_body">Tap any verified member below — or tap a verified sister inside any group circle — to begin a private E2EE chat.</string>
+    <string name="dm_e2ee_badge">E2EE • Verify</string>
+    <string name="dm_e2ee_banner_text">End-to-end encrypted (ECDH P-256 &amp; AES-256-GCM). Tap to verify 60-digit safety number.</string>
+    <string name="dm_empty_title">Encrypted Channel Ready</string>
+    <string name="dm_empty_body">Say hello to %1$s. Every message is encrypted on your device before reaching Firestore.</string>
+    <string name="dm_message_placeholder">Write encrypted message…</string>
+    <string name="dm_safety_number_title">Encryption &amp; Safety Number</string>
+    <string name="dm_start_private_chat">Start Private Chat</string>
+
+    <!-- Safe Home Route Map & Glowing Family-Safe Zones -->
+    <string name="dashboard_action_go_home_safely">Go Home Safely</string>
+    <string name="safety_subtab_route_map">Safe Route Map</string>
+    <string name="safety_subtab_intel">Neighborhood Intel</string>
+    <string name="safe_map_title">Safe Home Route Navigator</string>
+    <string name="safe_map_sim_banner_title">SAFETY SIMULATION PREVIEW ACTIVE</string>
+    <string name="safe_map_sim_banner_body">Android &amp; telecom networks do not expose real tower subscriber counts or gender data. Simulated sector ratios are shown for preview alongside real family POIs, safety reports &amp; opt-in SafeHer presence.</string>
+    <string name="safe_map_pin_origin_hint">Tap anywhere on the map to place your Starting Pin</string>
+    <string name="safe_map_pin_dest_hint">Tap anywhere on the map to place your Destination / Home Pin</string>
+    <string name="safe_map_steps_title">Turn-by-Turn Directions</string>
+    <string name="safe_map_strategy_header">Compare Best Routes</string>
+    <string name="safe_map_swap_desc">Swap start and destination</string>
+    <string name="safe_map_layers_desc">Change map layer style</string>
+    <string name="safe_map_traffic_desc">Toggle live traffic overlay</string>
+    <string name="safe_map_recenter_desc">Fit entire route in view</string>
+    <string name="safe_map_expand_desc">Expand or collapse map height</string>
+    <string name="safe_map_network_signal_desc">Live device network signal status</string>
+    <string name="safe_map_mute_chime_desc">Mute safe-zone confirmation chime</string>
+    <string name="safe_map_unmute_chime_desc">Enable safe-zone confirmation chime</string>
+    <string name="safe_map_live_breakdown_title">LIVE 4-PILLAR SAFETY SCORE BREAKDOWN</string>
+    <string name="safe_map_share_zone_desc">Share glowing safe area location</string>
+
+    <!-- Vetted Companions & Connection Requests -->
+    <string name="companions_eyebrow">VETTED COMPANIONS DIRECTORY</string>
+    <string name="companions_title">Vetted Companions</string>
+    <string name="companions_verified_count">%1$d Verified Sisters</string>
+    <string name="companions_search_placeholder">Search name, city, language, or specialty…</string>
+    <string name="companions_request_connection">Request Connection</string>
+    <string name="companions_connection_pending">Request Pending</string>
+    <string name="companions_cancel_request">Cancel</string>
+    <string name="companions_connected_chat">Connected • Open Chat</string>
+    <string name="companions_connection_declined">Request Declined</string>
+    <string name="companions_book_session">Book Session</string>
+    <string name="companions_incoming_requests_title">Incoming Connection Requests (%1$d)</string>
+    <string name="companions_accept">Accept</string>
+    <string name="companions_decline">Decline</string>
+    <string name="companions_connect_dialog_title">Connect with %1$s</string>
+    <string name="companions_connect_dialog_subtitle">Send an instant connection request or add a brief trip introduction note.</string>
+    <string name="companions_connect_note_label">Optional Personal Note (max 240 chars)</string>
+    <string name="companions_connect_note_placeholder">Hi! Visiting this weekend and would love a safe local companion…</string>
+    <string name="companions_connect_send_now">Send Request Now</string>
+    <string name="companions_connect_sending">Sending…</string>
+
+    <!-- Hardened Real-Time SMS OTP Security -->
+    <string name="otp_security_shield_title">Real-Time OTP Security Shield</string>
+    <string name="otp_security_sms_quota">SMS Quota: %1$d/%2$d in 15 min</string>
+    <string name="otp_security_auto_read_active">Zero-permission SMS Auto-Read listening…</string>
+    <string name="otp_security_auto_read_filled">OTP auto-filled securely via Google Play SMS Consent.</string>
+    <string name="otp_security_attempts_left">Attempts left: %1$d / 3</string>
+    <string name="otp_security_expires_in">Expires in %1$s</string>
+    <string name="otp_security_expired_badge">Code Expired</string>
+    <string name="otp_security_lockout_title">Security Lockout Active</string>
+    <string name="otp_security_lockout_body">Too many incorrect OTP entries. Verification is locked for %1$s to protect your account.</string>
+    <string name="otp_security_rate_limit_body">Device SMS rate limit reached (3 codes / 15 min). Next OTP available in %1$s.</string>
+    <string name="otp_security_screen_protected">Screen capture blocked during OTP entry</string>
+    <string name="login_send_realtime_otp">Send Real-Time OTP</string>
+
+    <!-- Homepage Banners, Spotlight & Solo Travel Tips -->
+    <string name="home_banner_section_title">Featured For Your Journey</string>
+    <string name="home_banner_section_badge">LIVE INDIA SHIELD</string>
+    <string name="home_banner_sos_eyebrow">GUARDIAN SOS SHIELD</string>
+    <string name="home_banner_sos_title">3-Second Instant Rescue</string>
+    <string name="home_banner_sos_body">Hold the SOS shield anytime to dispatch live GPS, OpenStreetMap pin, and 112/1091 alerts to your trusted circle.</string>
+    <string name="home_banner_sos_cta">Review SOS Readiness</string>
+    <string name="home_banner_routes_eyebrow">GLOWING SAFE ROUTES</string>
+    <string name="home_banner_routes_title">Walk Lit, Verified Paths</string>
+    <string name="home_banner_routes_body">Navigate home with real-time neighborhood scores, family safe havens, and live community beacons.</string>
+    <string name="home_banner_routes_cta">Open Safe Route Map</string>
+    <string name="home_banner_sisters_eyebrow">VETTED SISTERS &amp; E2EE</string>
+    <string name="home_banner_sisters_title">Connect With Trusted Women</string>
+    <string name="home_banner_sisters_body">Discover ID-verified local companions and chat privately with end-to-end encrypted sisterhood circles.</string>
+    <string name="home_banner_sisters_cta">Meet Vetted Sisters</string>
+    <string name="home_spotlight_eyebrow">CITY SAFETY SPOTLIGHT</string>
+    <string name="home_spotlight_title">%1$s Live Safety Pulse</string>
+    <string name="home_spotlight_subtitle">%1$d verified safe zones tracked • Live score %2$d/100</string>
+    <string name="home_spotlight_cta">Explore City Intel</string>
+    <string name="home_tips_section_title">Solo Women Travel Tips</string>
+    <string name="home_tips_section_subtitle">Curated daily safety rituals for India</string>
+</resources>
+

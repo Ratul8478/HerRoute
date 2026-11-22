@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Centered inside the 66dp adaptive icon safe zone (21..87) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,26L33,35.33V49.33C33,62.38 41.96,74.59 54,77.67C66.04,74.59 75,62.38 75,49.33V35.33L54,26ZM54,32.7L69,39.37V49.33C69,59.13 62.58,68.25 54,71.08C45.42,68.25 39,59.13 39,49.33V39.37L54,32.7Z" />
+    <!-- Inner compass star / safety beacon -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,39L57.1,47.9L66,51L57.1,54.1L54,63L50.9,54.1L42,51L50.9,47.9Z" />
+</vector>

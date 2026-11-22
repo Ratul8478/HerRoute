@@ -1,0 +1,411 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "SafeHer Travel authenticated user profile with AES-encrypted emergency contact and DPDP consent metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "city": { "type": "string", "description": "Primary Indian city for safety intelligence." },
+        "phoneHash": { "type": "string", "description": "SHA-256 hashed phone identifier." },
+        "emergencyContactName": { "type": "string", "description": "Trusted emergency contact name." },
+        "emergencyContactEnc": { "type": "string", "description": "AES-GCM encrypted emergency contact phone number." },
+        "consentVersion": { "type": "string", "description": "Recorded DPDP notice version (e.g. v1)." },
+        "companionActive": { "type": "boolean", "description": "Whether user is enrolled as a verified companion." },
+        "verificationStatus": { "type": "string", "enum": ["unverified", "pending", "verified", "rejected"] },
+        "accountDeletionScheduledAt": { "type": "string", "format": "date-time", "description": "Optional 30-day soft deletion timestamp." },
+        "supabaseSynced": { "type": "boolean", "description": "Optional mirror flag for Supabase REST sync." },
+        "homeAddress": { "type": "string", "description": "Optional saved Home destination label for Safe Home Route Map." },
+        "homeLat": { "type": "number", "description": "Optional saved Home latitude." },
+        "homeLng": { "type": "number", "description": "Optional saved Home longitude." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "city", "phoneHash", "emergencyContactName", "emergencyContactEnc", "consentVersion", "companionActive", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "ConsentRecord": {
+      "title": "ConsentRecord",
+      "description": "Immutable DPDP Act consent audit entry per purpose code.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "purposeCode": { "type": "string", "enum": ["trip_planning", "safety_alerts", "companion_matching"] },
+        "legalBasis": { "type": "string", "enum": ["consent", "legitimate_use"] },
+        "noticeVersion": { "type": "string" },
+        "grantedAt": { "type": "string", "format": "date-time" },
+        "withdrawnAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "purposeCode", "legalBasis", "noticeVersion", "grantedAt"]
+    },
+    "SafetyArea": {
+      "title": "SafetyArea",
+      "description": "City neighborhood safety intelligence metrics.",
+      "type": "object",
+      "properties": {
+        "city": { "type": "string" },
+        "areaName": { "type": "string" },
+        "geohash": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "safetyScore": { "type": "integer" },
+        "incidentCount30d": { "type": "integer" },
+        "safeHavens": { "type": "array" },
+        "publicCatalog": { "type": "boolean" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["city", "areaName", "geohash", "latitude", "longitude", "safetyScore", "incidentCount30d", "safeHavens", "publicCatalog", "lastUpdated"]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "Anonymized and AES-encrypted community safety report.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "areaId": { "type": "string" },
+        "areaName": { "type": "string" },
+        "city": { "type": "string" },
+        "reportType": { "type": "string", "enum": ["harassment", "poor_lighting", "unsafe_transit", "scam", "safe_spot", "other"] },
+        "severity": { "type": "integer" },
+        "descriptionEnc": { "type": "string" },
+        "aiClassification": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "verified": { "type": "boolean" },
+        "anonymized": { "type": "boolean" },
+        "publicFeed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "areaId", "areaName", "city", "reportType", "severity", "descriptionEnc", "latitude", "longitude", "verified", "anonymized", "publicFeed", "createdAt", "updatedAt"]
+    },
+    "Trip": {
+      "title": "Trip",
+      "description": "User travel itinerary with live check-in safety plan and escalation log.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "city": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["planned", "active", "completed"] },
+        "checkinIntervalHours": { "type": "integer" },
+        "emergencyContactName": { "type": "string" },
+        "emergencyContactEnc": { "type": "string" },
+        "lastCheckInAt": { "type": "string", "format": "date-time" },
+        "shareToken": { "type": "string" },
+        "escalationLog": { "type": "array" },
+        "aiAuditSummary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "city", "startDate", "endDate", "status", "checkinIntervalHours", "emergencyContactName", "emergencyContactEnc", "shareToken", "escalationLog", "createdAt", "updatedAt"]
+    },
+    "SharedTrip": {
+      "title": "SharedTrip",
+      "description": "PII-stripped read-only trip summary accessible by unique shareToken.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "tripId": { "type": "string" },
+        "travelerName": { "type": "string" },
+        "title": { "type": "string" },
+        "city": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["planned", "active", "completed"] },
+        "lastCheckInAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "tripId", "travelerName", "title", "city", "startDate", "endDate", "status", "updatedAt"]
+    },
+    "Companion": {
+      "title": "Companion",
+      "description": "Local women travel companion directory listing.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "city": { "type": "string" },
+        "bio": { "type": "string" },
+        "languages": { "type": "array" },
+        "specialties": { "type": "array" },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "hourlyRateInr": { "type": "integer" },
+        "avgRating": { "type": "number" },
+        "vouchCount": { "type": "integer" },
+        "idVerified": { "type": "boolean" },
+        "backgroundChecked": { "type": "boolean" },
+        "phoneVerified": { "type": "boolean" },
+        "publicCatalog": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "city", "bio", "languages", "specialties", "verificationStatus", "hourlyRateInr", "avgRating", "vouchCount", "publicCatalog", "createdAt", "updatedAt"]
+    },
+    "CompanionConnection": {
+      "title": "CompanionConnection",
+      "description": "Authenticated connection request between a traveler and a vetted SafeHer companion.",
+      "type": "object",
+      "properties": {
+        "requesterUid": { "type": "string", "description": "Firebase Auth UID of the traveler sending the connection request." },
+        "requesterName": { "type": "string", "description": "Display name of the requesting traveler." },
+        "companionId": { "type": "string", "description": "Document ID of the target vetted companion in /companions." },
+        "companionUserId": { "type": "string", "description": "Firebase Auth UID of the target vetted companion." },
+        "companionName": { "type": "string", "description": "Display name of the target vetted companion." },
+        "companionCity": { "type": "string", "description": "City of the target vetted companion." },
+        "participantUids": { "type": "array", "description": "Distinct participant UIDs (requesterUid and companionUserId) for secure bidirectional queries." },
+        "note": { "type": "string", "description": "Optional personal introduction note (max 240 chars)." },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["requesterUid", "requesterName", "companionId", "companionUserId", "companionName", "companionCity", "participantUids", "note", "status", "createdAt", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Companion booking request and Razorpay platform fee record.",
+      "type": "object",
+      "properties": {
+        "tripId": { "type": "string" },
+        "tripTitle": { "type": "string" },
+        "companionId": { "type": "string" },
+        "companionName": { "type": "string" },
+        "userId": { "type": "string" },
+        "bookingDate": { "type": "string" },
+        "durationHours": { "type": "integer" },
+        "notes": { "type": "string" },
+        "amountInr": { "type": "integer" },
+        "platformFeeInr": { "type": "integer" },
+        "razorpayOrderId": { "type": "string" },
+        "paymentLinkUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tripId", "tripTitle", "companionId", "companionName", "userId", "bookingDate", "durationHours", "notes", "amountInr", "platformFeeInr", "razorpayOrderId", "paymentLinkUrl", "status", "createdAt", "updatedAt"]
+    },
+    "SosEvent": {
+      "title": "SosEvent",
+      "description": "Emergency SOS trigger record with geolocation and escalation trail.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "tripId": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "locationLabel": { "type": "string" },
+        "voiceNoteTranscript": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "cancelled", "resolved"] },
+        "escalationLog": { "type": "array" },
+        "triggeredAt": { "type": "string", "format": "date-time" },
+        "resolvedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "latitude", "longitude", "locationLabel", "status", "escalationLog", "triggeredAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "SafeHer Plus subscription state for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "plan": { "type": "string", "enum": ["free", "safeher_plus"] },
+        "razorpaySubscriptionId": { "type": "string" },
+        "status": { "type": "string", "enum": ["inactive", "active", "cancelled"] },
+        "monthlyAmountInr": { "type": "integer" },
+        "currentPeriodEnd": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "plan", "razorpaySubscriptionId", "status", "monthlyAmountInr", "currentPeriodEnd", "updatedAt"]
+    },
+    "GrievanceTicket": {
+      "title": "GrievanceTicket",
+      "description": "DPDP Act Grievance Officer support ticket.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subject": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "reviewed", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "details", "status", "createdAt"]
+    },
+    "CommunityRoom": {
+      "title": "CommunityRoom",
+      "description": "City-specific and interest-based community chat circle (open browse for signed-in users, verified members can create/post).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "city": { "type": "string" },
+        "description": { "type": "string" },
+        "topicTag": { "type": "string", "enum": ["city_circle", "commute_buddy", "solo_travel", "safety_tips", "night_commute", "stays_hostels", "culture_food"] },
+        "createdByUid": { "type": "string" },
+        "createdByName": { "type": "string" },
+        "memberCount": { "type": "integer" },
+        "publicCommunity": { "type": "boolean" },
+        "lastMessagePreview": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "city", "description", "topicTag", "createdByUid", "createdByName", "memberCount", "publicCommunity", "lastMessagePreview", "createdAt"]
+    },
+    "CommunityMessage": {
+      "title": "CommunityMessage",
+      "description": "Real-time chat message posted by a verified SafeHer member inside a community circle.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderCity": { "type": "string" },
+        "senderTrusted": { "type": "boolean" },
+        "messageType": { "type": "string", "enum": ["text", "safety_checkin", "buddy_request"] },
+        "text": { "type": "string" },
+        "flaggedCount": { "type": "integer" },
+        "publicCommunity": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "senderUid", "senderName", "senderCity", "senderTrusted", "messageType", "text", "flaggedCount", "publicCommunity", "createdAt"]
+    },
+    "UserPublicKey": {
+      "title": "UserPublicKey",
+      "description": "Published X.509 EC P-256 public key for a verified SafeHer member to enable E2EE direct chats.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "city": { "type": "string" },
+        "publicKeyX509": { "type": "string" },
+        "keyFingerprint": { "type": "string" },
+        "publicDirectory": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "city", "publicKeyX509", "keyFingerprint", "publicDirectory", "updatedAt"]
+    },
+    "DirectThread": {
+      "title": "DirectThread",
+      "description": "Participant-isolated 1-on-1 end-to-end encrypted chat thread between two verified users.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "participantCities": { "type": "object" },
+        "participantPublicKeys": { "type": "object" },
+        "lastCiphertext": { "type": "string" },
+        "lastIv": { "type": "string" },
+        "lastSenderUid": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "participantNames", "participantCities", "participantPublicKeys", "lastCiphertext", "lastIv", "lastSenderUid", "createdAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "AES-256-GCM ciphertext message inside a verified 1-on-1 E2EE direct thread.",
+      "type": "object",
+      "properties": {
+        "threadId": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "ciphertext": { "type": "string" },
+        "iv": { "type": "string" },
+        "keyVersion": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["threadId", "participantUids", "senderUid", "senderName", "ciphertext", "iv", "keyVersion", "createdAt"]
+    },
+    "AreaPresence": {
+      "title": "AreaPresence",
+      "description": "DPDP-compliant opt-in coarse (~500m quantized) SafeHer community presence pulse for glowing green safe-zone scoring.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "city": { "type": "string" },
+        "gridLat": { "type": "number" },
+        "gridLng": { "type": "number" },
+        "presenceMode": { "type": "string", "enum": ["woman_traveler", "family_group"] },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "city", "gridLat", "gridLng", "presenceMode", "active", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated user profile and AES-encrypted emergency contact."
+    },
+    "/users/{userId}/consent_records/{recordId}": {
+      "schema": { "$ref": "#/entities/ConsentRecord" },
+      "description": "User-scoped DPDP Act consent audit trail."
+    },
+    "/safety_areas/{areaId}": {
+      "schema": { "$ref": "#/entities/SafetyArea" },
+      "description": "Neighborhood safety scores and 30-day incident counters."
+    },
+    "/safety_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SafetyReport" },
+      "description": "Encrypted community safety reports linked to safety_areas."
+    },
+    "/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/Trip" },
+      "description": "User travel itineraries and live check-in state."
+    },
+    "/shared_trips/{shareToken}": {
+      "schema": { "$ref": "#/entities/SharedTrip" },
+      "description": "Read-only shareable trip projection keyed by unique shareToken."
+    },
+    "/companions/{companionId}": {
+      "schema": { "$ref": "#/entities/Companion" },
+      "description": "Local women companion directory with admin verification workflow."
+    },
+    "/companion_connections/{connectionId}": {
+      "schema": { "$ref": "#/entities/CompanionConnection" },
+      "description": "Participant-isolated connection requests between travelers and vetted companions."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Owner-scoped companion booking requests and Razorpay fee links."
+    },
+    "/sos_events/{sosId}": {
+      "schema": { "$ref": "#/entities/SosEvent" },
+      "description": "Emergency SOS trigger events with escalation logs."
+    },
+    "/subscriptions/{userId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "SafeHer Plus subscription records keyed by user UID."
+    },
+    "/grievance_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/GrievanceTicket" },
+      "description": "DPDP Act grievance officer inquiries."
+    },
+    "/community_rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/CommunityRoom" },
+      "description": "Trusted registered women's community chat circles."
+    },
+    "/community_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/CommunityMessage" },
+      "description": "Real-time messages within trusted women's community chat circles."
+    },
+    "/public_keys/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicKey" },
+      "description": "EC P-256 public key directory for verified SafeHer members."
+    },
+    "/direct_threads/{threadId}": {
+      "schema": { "$ref": "#/entities/DirectThread" },
+      "description": "Strictly participant-isolated 1-on-1 E2EE conversation threads."
+    },
+    "/direct_threads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "AES-256-GCM encrypted direct messages scoped to the two thread participants."
+    },
+    "/area_presence/{userId}": {
+      "schema": { "$ref": "#/entities/AreaPresence" },
+      "description": "Opt-in coarse ~500m SafeHer community presence pulse (zero PII)."
+    }
+  }
+}
