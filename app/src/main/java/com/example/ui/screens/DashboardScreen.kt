@@ -86,6 +86,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
@@ -916,5 +917,23 @@ private fun DashboardAreaPreviewCard(
                 }
             }
         }
+    }
+}
+
+@Preview(name = "Safe Area Card Preview", showBackground = true)
+@Composable
+fun SafeAreaCardPreview() {
+    com.example.ui.theme.SafeHerTheme {
+        SafeAreaCard(
+            area = SafetyArea(
+                id = "area_1",
+                name = "Connaught Place Hub",
+                city = "New Delhi",
+                safetyScore = 96,
+                lightingQuality = "Well-lit (High CCTV)",
+                policePresence = "Active 24/7 Patrol",
+                safeHavens = listOf("Central Metro Station", "Lady Hardinge Post")
+            )
+        )
     }
 }

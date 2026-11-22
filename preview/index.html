@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeHer Travel — Live Project Preview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-serif { font-family: 'Playfair Display', serif; }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.1); opacity: 0.3; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .animate-pulse-ring {
+      animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-center p-4">
+
+  <!-- Main Container / Header -->
+  <div class="text-center mb-4">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 text-pink-400 text-xs font-semibold mb-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      SafeHer Travel • Live Interactive Preview (Android 36.1)
+    </div>
+    <h1 class="text-2xl font-extrabold tracking-tight text-white flex items-center justify-center gap-2">
+      <span>🛡️</span> SafeHer Travel
+    </h1>
+    <p class="text-xs text-slate-400 mt-1">Safety-First Women's Travel Platform for India • Powered by Gemini AI</p>
+  </div>
+
+  <!-- Mobile Phone Frame -->
+  <div class="w-full max-w-[390px] rounded-[42px] p-3 bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950 shadow-[0_25px_60px_-15px_rgba(236,72,153,0.15)] border-4 border-slate-700/80">
+    
+    <!-- Phone Bezel Screen -->
+    <div class="rounded-[34px] overflow-hidden bg-slate-900 border border-slate-800 flex flex-col h-[740px]">
+      
+      <!-- Phone Top Status Bar -->
+      <div class="bg-[#2D0B28] text-white px-6 pt-3 pb-2 flex justify-between items-center text-xs tracking-wide select-none">
+        <span class="font-bold">19:58</span>
+        <div class="w-24 h-4 bg-black rounded-full mx-auto"></div>
+        <div class="flex items-center gap-2">
+          <span>📶 5G</span>
+          <span>🔋 92%</span>
+        </div>
+      </div>
+
+      <!-- App Header -->
+      <div class="bg-gradient-to-r from-[#4A1942] to-[#2D0B28] text-white px-5 py-3.5 flex items-center justify-between shadow-md">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🛡️</span>
+            <h2 class="text-base font-extrabold tracking-tight">SafeHer</h2>
+            <span class="text-[9px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-full font-bold">DPDP READY</span>
+          </div>
+          <p class="text-[10px] text-pink-200/80">Verified Women Travel Network</p>
+        </div>
+        <div class="flex items-center gap-2 bg-emerald-950/60 border border-emerald-500/40 px-2 py-1 rounded-full">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span class="text-[10px] font-semibold text-emerald-300">Live Guard</span>
+        </div>
+      </div>
+
+      <!-- Screen Scrollable Body -->
+      <div class="flex-1 overflow-y-auto p-4 bg-slate-900/90 text-slate-100 space-y-4">
+        
+        <!-- TAB 1: GUARD & DASHBOARD -->
+        <div id="screen-dashboard" class="space-y-4">
+          
+          <!-- Live Check-in Status Card -->
+          <div class="p-3.5 rounded-2xl bg-emerald-950/30 border border-emerald-500/30 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow">
+                ✓
+              </div>
+              <div>
+                <p class="text-xs font-bold text-emerald-400">Next Check-In: <span id="countdown">14:52</span></p>
+                <p class="text-[10px] text-slate-400">2 Emergency Contacts receiving GPS updates</p>
+              </div>
+            </div>
+            <button onclick="checkInNow()" id="btn-checkin" class="px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition active:scale-95">
+              I'm Safe
+            </button>
+          </div>
+
+          <!-- 3-Second Hold SOS Interactive Button -->
+          <div class="p-5 rounded-2xl bg-gradient-to-b from-rose-950/40 to-slate-900 border border-rose-500/30 text-center flex flex-col items-center shadow-lg">
+            <p class="text-xs font-semibold text-rose-400 uppercase tracking-widest mb-0.5">Emergency SOS</p>
+            <p class="text-[11px] text-slate-400 mb-4">Press and hold button for 3 seconds</p>
+            
+            <div class="relative w-32 h-32 flex items-center justify-center">
+              <svg class="w-full h-full transform -rotate-90">
+                <circle cx="64" cy="64" r="56" stroke="currentColor" stroke-width="8" class="text-rose-950" fill="transparent"/>
+                <circle id="sos-progress" cx="64" cy="64" r="56" stroke="currentColor" stroke-width="8" class="text-rose-500" fill="transparent" stroke-dasharray="351.86" stroke-dashoffset="351.86" stroke-linecap="round" style="transition: stroke-dashoffset 0.1s linear;"/>
+              </svg>
+              
+              <button id="sos-btn"
+                onmousedown="startSosHold()" onmouseup="stopSosHold()" onmouseleave="stopSosHold()"
+                ontouchstart="startSosHold(event)" ontouchend="stopSosHold(event)"
+                class="absolute w-24 h-24 rounded-full bg-gradient-to-tr from-rose-700 to-red-500 text-white font-black text-xs shadow-2xl flex flex-col items-center justify-center active:scale-95 transition select-none cursor-pointer">
+                <span class="text-2xl mb-0.5">🚨</span>
+                <span>HOLD SOS</span>
+              </button>
+            </div>
+
+            <p id="sos-status" class="mt-4 text-xs font-medium text-slate-400">
+              Hold for 3s to broadcast siren & GPS
+            </p>
+          </div>
+
+          <!-- Quick Helplines -->
+          <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Instant Emergency Lines</p>
+            <div class="grid grid-cols-3 gap-2">
+              <a href="tel:112" class="p-2.5 rounded-xl border border-slate-800 bg-slate-800/60 text-center hover:border-rose-400 transition">
+                <p class="text-base font-black text-rose-500">112</p>
+                <p class="text-[10px] text-slate-400">National</p>
+              </a>
+              <a href="tel:1091" class="p-2.5 rounded-xl border border-slate-800 bg-slate-800/60 text-center hover:border-pink-400 transition">
+                <p class="text-base font-black text-pink-400">1091</p>
+                <p class="text-[10px] text-slate-400">Women Line</p>
+              </a>
+              <a href="tel:100" class="p-2.5 rounded-xl border border-slate-800 bg-slate-800/60 text-center hover:border-blue-400 transition">
+                <p class="text-base font-black text-blue-400">100</p>
+                <p class="text-[10px] text-slate-400">Police PCR</p>
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- TAB 2: SAFE ROUTE MAP -->
+        <div id="screen-map" class="space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold">Safe Route Intelligence</h3>
+              <p class="text-[10px] text-slate-400">OSM + Google Maps Multi-Layer Engine</p>
+            </div>
+            <span class="px-2 py-0.5 text-xs font-bold rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+              Score: 96/100
+            </span>
+          </div>
+
+          <!-- Interactive Map Canvas -->
+          <div class="relative w-full h-64 rounded-2xl overflow-hidden border border-slate-700 bg-slate-950 shadow-inner">
+            <svg class="w-full h-full" viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg">
+              <path d="M 0 50 Q 150 40 400 70" stroke="#1e293b" stroke-width="8" fill="none" />
+              <path d="M 0 160 Q 200 180 400 140" stroke="#1e293b" stroke-width="10" fill="none" />
+              <path d="M 120 0 L 140 240" stroke="#1e293b" stroke-width="7" fill="none" />
+              <path d="M 280 0 L 260 240" stroke="#1e293b" stroke-width="7" fill="none" />
+
+              <circle cx="130" cy="50" r="32" fill="#10B981" opacity="0.18" />
+              <circle cx="270" cy="150" r="38" fill="#10B981" opacity="0.18" />
+
+              <path d="M 40 190 L 130 180 L 135 60 L 270 50 L 360 85" 
+                    stroke="#10B981" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              <path d="M 40 190 L 130 180 L 135 60 L 270 50 L 360 85" 
+                    stroke="#6EE7B7" stroke-width="2" stroke-dasharray="8 6" stroke-linecap="round" fill="none" opacity="0.9" />
+
+              <g transform="translate(130, 50)">
+                <circle r="12" fill="#047857" stroke="#ffffff" stroke-width="1.5" />
+                <text y="5" text-anchor="middle" font-size="11">👮</text>
+              </g>
+              <g transform="translate(270, 150)">
+                <circle r="12" fill="#0284C7" stroke="#ffffff" stroke-width="1.5" />
+                <text y="5" text-anchor="middle" font-size="11">🏥</text>
+              </g>
+              <g transform="translate(360, 85)">
+                <circle r="12" fill="#E11D48" stroke="#ffffff" stroke-width="1.5" />
+                <text y="5" text-anchor="middle" font-size="11">🏠</text>
+              </g>
+              
+              <g transform="translate(40, 190)">
+                <circle r="14" fill="#3B82F6" opacity="0.4" class="animate-ping" />
+                <circle r="8" fill="#2563EB" stroke="#ffffff" stroke-width="2" />
+              </g>
+            </svg>
+
+            <div class="absolute bottom-2 left-2 bg-slate-900/95 text-white backdrop-blur text-[10px] px-2.5 py-1.5 rounded-lg border border-slate-700 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>Well-lit verified corridor (High CCTV)</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl border border-slate-800 bg-slate-800/70">
+              <span class="text-emerald-400 font-bold block mb-0.5">👮 Police Post: 450m</span>
+              <span class="text-[10px] text-slate-400">Central Metro Station Kiosk</span>
+            </div>
+            <div class="p-2.5 rounded-xl border border-slate-800 bg-slate-800/70">
+              <span class="text-blue-400 font-bold block mb-0.5">🏥 24/7 Haven: 800m</span>
+              <span class="text-[10px] text-slate-400">Fortis Care Clinic (Well-lit)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: GEMINI AI SAFETY INTEL -->
+        <div id="screen-ai" class="space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold flex items-center gap-1.5">
+              <span>🤖</span> Gemini Safety Intel
+            </h3>
+            <span class="text-[10px] bg-purple-500/20 text-purple-300 font-bold px-2 py-0.5 rounded-md border border-purple-500/30">gemini-3.8-flash</span>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto pb-1 text-xs">
+            <button onclick="setCity('delhi')" id="city-delhi" class="city-btn px-3 py-1.5 rounded-xl bg-[#4A1942] text-white font-bold whitespace-nowrap">Delhi NCR</button>
+            <button onclick="setCity('mumbai')" id="city-mumbai" class="city-btn px-3 py-1.5 rounded-xl border border-slate-800 bg-slate-800/80 font-medium whitespace-nowrap">Mumbai</button>
+            <button onclick="setCity('bangalore')" id="city-bangalore" class="city-btn px-3 py-1.5 rounded-xl border border-slate-800 bg-slate-800/80 font-medium whitespace-nowrap">Bengaluru</button>
+            <button onclick="setCity('jaipur')" id="city-jaipur" class="city-btn px-3 py-1.5 rounded-xl border border-slate-800 bg-slate-800/80 font-medium whitespace-nowrap">Jaipur</button>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-slate-800 bg-slate-800/60 space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-700/60">
+              <div>
+                <p id="intel-city" class="text-xs font-bold text-white">Delhi NCR Night Travel Brief</p>
+                <p class="text-[10px] text-slate-400">Updated 10 mins ago via live safety feeds</p>
+              </div>
+              <span id="intel-rating" class="text-xs font-extrabold px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                Grade: A- (Safe)
+              </span>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <div class="flex items-start gap-2">
+                <span class="text-base">🚇</span>
+                <p id="intel-transit" class="text-[11px] leading-relaxed text-slate-300">
+                  <strong class="text-white">Metro:</strong> Women-only coach at the front is highly recommended after 8 PM.
+                </p>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="text-base">🚕</span>
+                <p id="intel-cab" class="text-[11px] leading-relaxed text-slate-300">
+                  <strong class="text-white">Ride-hail:</strong> Turn on OTP verification and ensure Live Trip Sharing is enabled in-app.
+                </p>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="text-base">💡</span>
+                <p id="intel-light" class="text-[11px] leading-relaxed text-slate-300">
+                  <strong class="text-white">Street Lighting:</strong> Ring Road & Connaught Place corridors have 98% verified active lighting.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="askGemini()" class="w-full py-2.5 bg-gradient-to-r from-purple-700 to-indigo-600 hover:from-purple-800 hover:to-indigo-700 text-white font-bold text-xs rounded-xl shadow-lg transition active:scale-98">
+            ✨ Refresh Gemini AI Intel Brief
+          </button>
+        </div>
+
+        <!-- TAB 4: VETTED COMPANIONS -->
+        <div id="screen-companions" class="space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">Vetted Travel Sisters</h3>
+            <span class="text-[11px] text-pink-400 font-bold">12 Nearby</span>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="p-3 rounded-2xl border border-slate-800 bg-slate-800/60 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-pink-500 to-purple-600 text-white font-bold flex items-center justify-center text-sm shadow">
+                  AR
+                </div>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-white">Ananya Roy</span>
+                    <span class="text-[9px] bg-emerald-500/20 text-emerald-400 font-bold px-1.5 py-0.5 rounded">✓ Govt ID</span>
+                  </div>
+                  <p class="text-[10px] text-slate-400">Heading to: Jaipur (Solo trip • 3 days)</p>
+                </div>
+              </div>
+              <button class="px-3 py-1.5 text-xs font-bold bg-[#4A1942] hover:bg-[#5c2153] text-white rounded-xl transition">
+                Connect
+              </button>
+            </div>
+
+            <div class="p-3 rounded-2xl border border-slate-800 bg-slate-800/60 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-teal-500 to-emerald-600 text-white font-bold flex items-center justify-center text-sm shadow">
+                  PS
+                </div>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-white">Pooja Sharma</span>
+                    <span class="text-[9px] bg-emerald-500/20 text-emerald-400 font-bold px-1.5 py-0.5 rounded">✓ Top Guard</span>
+                  </div>
+                  <p class="text-[10px] text-slate-400">Heading to: Rishikesh Cohort</p>
+                </div>
+              </div>
+              <button class="px-3 py-1.5 text-xs font-bold bg-[#4A1942] hover:bg-[#5c2153] text-white rounded-xl transition">
+                Connect
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-gradient-to-r from-pink-950/40 to-purple-950/40 border border-pink-500/30 text-center">
+            <p class="text-xs font-bold text-pink-300">Planning a solo getaway?</p>
+            <p class="text-[10px] text-slate-400 mt-0.5 mb-2">Find female travel partners with matching verified interests</p>
+            <button class="px-4 py-1.5 text-xs font-bold bg-pink-600 hover:bg-pink-700 text-white rounded-xl shadow-md transition">
+              + Post Planned Trip
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Navigation Bar -->
+      <div class="border-t border-slate-800 bg-[#2D0B28]/90 backdrop-blur grid grid-cols-4 px-2 py-3 text-center text-[10px]">
+        <button onclick="showTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center gap-1 font-bold text-pink-400">
+          <span class="text-lg leading-none">🛡️</span>
+          <span>Guard</span>
+        </button>
+        <button onclick="showTab('map')" id="nav-map" class="flex flex-col items-center gap-1 font-medium text-slate-400 hover:text-white">
+          <span class="text-lg leading-none">🗺️</span>
+          <span>Safe Map</span>
+        </button>
+        <button onclick="showTab('ai')" id="nav-ai" class="flex flex-col items-center gap-1 font-medium text-slate-400 hover:text-white">
+          <span class="text-lg leading-none">🤖</span>
+          <span>AI Intel</span>
+        </button>
+        <button onclick="showTab('companions')" id="nav-companions" class="flex flex-col items-center gap-1 font-medium text-slate-400 hover:text-white">
+          <span class="text-lg leading-none">👥</span>
+          <span>Sisters</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function showTab(tabId) {
+      const screens = ['dashboard', 'map', 'ai', 'companions'];
+      screens.forEach(s => {
+        document.getElementById(`screen-${s}`).classList.add('hidden');
+        const nav = document.getElementById(`nav-${s}`);
+        nav.className = "flex flex-col items-center gap-1 font-medium text-slate-400 hover:text-white cursor-pointer";
+      });
+      document.getElementById(`screen-${tabId}`).classList.remove('hidden');
+      const activeNav = document.getElementById(`nav-${tabId}`);
+      activeNav.className = "flex flex-col items-center gap-1 font-bold text-pink-400 cursor-pointer";
+    }
+
+    let sosTimer = null;
+    let sosStartTime = null;
+    const holdDuration = 3000;
+    const progressEl = document.getElementById('sos-progress');
+    const statusEl = document.getElementById('sos-status');
+    const circumference = 351.86;
+
+    function startSosHold(e) {
+      if (e) e.preventDefault();
+      sosStartTime = Date.now();
+      statusEl.innerText = "HOLDING... KEEP PRESSING (3s)";
+      statusEl.className = "mt-4 text-xs font-bold text-rose-500 animate-pulse";
+
+      sosTimer = setInterval(() => {
+        const elapsed = Date.now() - sosStartTime;
+        const fraction = Math.min(elapsed / holdDuration, 1);
+        const offset = circumference * (1 - fraction);
+        progressEl.style.strokeDashoffset = offset;
+
+        if (fraction >= 1) {
+          triggerEmergency();
+          stopSosHold();
+        }
+      }, 30);
+    }
+
+    function stopSosHold(e) {
+      if (sosTimer) clearInterval(sosTimer);
+      sosTimer = null;
+      if (statusEl.innerText.includes("ACTIVATED")) return;
+      progressEl.style.strokeDashoffset = circumference;
+      statusEl.innerText = "Hold for 3s to broadcast siren & GPS";
+      statusEl.className = "mt-4 text-xs font-medium text-slate-400";
+    }
+
+    function triggerEmergency() {
+      statusEl.innerText = "🚨 SOS BROADCAST ACTIVATED! SIREN & GPS SENT";
+      statusEl.className = "mt-4 text-xs font-black text-rose-400 bg-rose-500/20 px-3 py-1.5 rounded-xl border border-rose-500";
+      if (navigator.vibrate) navigator.vibrate([300, 100, 300, 100, 500]);
+    }
+
+    function checkInNow() {
+      const btn = document.getElementById('btn-checkin');
+      btn.innerText = "✓ Checked In";
+      btn.className = "px-3 py-1.5 text-xs font-bold bg-emerald-700 text-white rounded-xl shadow";
+      document.getElementById('countdown').innerText = "30:00";
+    }
+
+    const cityData = {
+      delhi: {
+        title: "Delhi NCR Night Travel Brief",
+        rating: "Grade: A- (Safe)",
+        transit: "<strong class='text-white'>Metro:</strong> Women-only coach at the front is highly recommended after 8 PM.",
+        cab: "<strong class='text-white'>Ride-hail:</strong> Turn on OTP verification and ensure Live Trip Sharing is enabled in-app.",
+        light: "<strong class='text-white'>Street Lighting:</strong> Ring Road & Connaught Place corridors have 98% verified active lighting."
+      },
+      mumbai: {
+        title: "Mumbai Safety Brief",
+        rating: "Grade: A+ (Very Safe)",
+        transit: "<strong class='text-white'>Local Trains:</strong> 24/7 RPF presence in Ladies compartments; safe transit anytime.",
+        cab: "<strong class='text-white'>Kaali-Peeli & Cabs:</strong> Highly regulated and metered, reliable across South & Western Suburbs.",
+        light: "<strong class='text-white'>Street Life:</strong> Marine Drive, Bandra Carter Road remain well-patrolled past midnight."
+      },
+      bangalore: {
+        title: "Bengaluru Tech Corridor Brief",
+        rating: "Grade: A (Safe)",
+        transit: "<strong class='text-white'>Namma Metro:</strong> High CCTV coverage; women security desks at all terminal stations.",
+        cab: "<strong class='text-white'>Airport & Tech Parks:</strong> Use BMTC Vayu Vajra or verified Ola/Uber zones.",
+        light: "<strong class='text-white'>Outer Ring Road:</strong> Excellent visibility; well-monitored pedestrian skywalks."
+      },
+      jaipur: {
+        title: "Jaipur Heritage Circuit Brief",
+        rating: "Grade: A- (Safe)",
+        transit: "<strong class='text-white'>Heritage Walks:</strong> Tourist Police kiosks active near Hawa Mahal & Amer Fort.",
+        cab: "<strong class='text-white'>E-Rickshaws:</strong> Use verified Pink Rickshaws operated by trained women drivers.",
+        light: "<strong class='text-white'>Old City Bazaars:</strong> Well-populated until 10 PM with heavy evening pedestrian flow."
+      }
+    };
+
+    function setCity(city) {
+      document.querySelectorAll('.city-btn').forEach(b => {
+        b.className = "city-btn px-3 py-1.5 rounded-xl border border-slate-800 bg-slate-800/80 font-medium whitespace-nowrap";
+      });
+      document.getElementById(`city-${city}`).className = "city-btn px-3 py-1.5 rounded-xl bg-[#4A1942] text-white font-bold whitespace-nowrap";
+      const d = cityData[city];
+      document.getElementById('intel-city').innerText = d.title;
+      document.getElementById('intel-rating').innerText = d.rating;
+      document.getElementById('intel-transit').innerHTML = d.transit;
+      document.getElementById('intel-cab').innerHTML = d.cab;
+      document.getElementById('intel-light').innerHTML = d.light;
+    }
+
+    function askGemini() {
+      const btn = event.target;
+      btn.innerText = "Analyzing live safety signals...";
+      setTimeout(() => {
+        btn.innerText = "✓ Latest Intel Applied (Gemini 3.8)";
+      }, 700);
+    }
+  </script>
+</body>
+</html>
