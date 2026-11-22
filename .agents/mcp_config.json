@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "android-studio": {
+      "command": "py",
+      "args": [
+        "-m",
+        "android_studio_mcp_server"
+      ]
+    }
+  }
+}
