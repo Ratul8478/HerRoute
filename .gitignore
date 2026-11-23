@@ -14,6 +14,18 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Node & Next.js
+node_modules/
+.next/
+out/
+dist/
+coverage/
+
+# Environment Variables
 .env
+.env*.local
+.env.development
+.env.test
+.env.production
 debug.keystore
 *-debug.log

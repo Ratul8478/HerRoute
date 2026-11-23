@@ -1,0 +1,219 @@
+/**
+ * HerRoute — Google Maps Utility Functions & Dark Theme Specification
+ * India-First Women-First Travel Safety & Intelligence Platform
+ */
+
+import type { NearbyResource, NearbySafetyReport } from "./types";
+import type { ResourceType } from "@/types/database.types";
+
+/**
+ * High-contrast night/dark mode style for Google Maps JS API
+ * Designed to seamlessly blend with HerRoute's dark UI (#0c101b, #111827, rose accents)
+ */
+export const GOOGLE_MAPS_DARK_STYLE: google.maps.MapTypeStyle[] = [
+  { elementType: "geometry", stylers: [{ color: "#111827" }] },
+  { elementType: "labels.text.stroke", stylers: [{ color: "#111827" }] },
+  { elementType: "labels.text.fill", stylers: [{ color: "#9ca3af" }] },
+  {
+    featureType: "administrative.locality",
+    elementType: "labels.text.fill",
+    stylers: [{ color: "#f3f4f6" }, { weight: 1.2 }],
+  },
+  {
+    featureType: "poi",
+    elementType: "labels.text.fill",
+    stylers: [{ color: "#cbd5e1" }],
+  },
+  {
+    featureType: "poi.park",
+    elementType: "geometry",
+    stylers: [{ color: "#14251d" }],
+  },
+  {
+    featureType: "poi.park",
+    elementType: "labels.text.fill",
+    stylers: [{ color: "#6ee7b7" }],
+  },
+  {
+    featureType: "road",
+    elementType: "geometry",
+    stylers: [{ color: "#1f2937" }],
+  },
+  {
+    featureType: "road",
+    elementType: "geometry.stroke",
+    stylers: [{ color: "#374151" }],
+  },
+  {
+    featureType: "road",
+    elementType: "labels.text.fill",
+    stylers: [{ color: "#9ca3af" }],
+  },
+  {
+    featureType: "road.highway",
+    elementType: "geometry",
+    stylers: [{ color: "#334155" }],
+  },
+  {
+    featureType: "road.highway",
+    elementType: "geometry.stroke",
+    stylers: [{ color: "#475569" }],
+  },
+  {
+    featureType: "road.highway",
+    elementType: "labels.text.fill",
+    stylers: [{ color: "#fb7185" }],
+  },
+  {
+    featureType: "transit",
+    elementType: "geometry",
+    stylers: [{ color: "#1e1b4b" }],
+  },
+  {
+    featureType: "transit.station",
+    elementType: "labels.text.fill",
+    stylers: [{ color: "#c084fc" }],
+  },
+  {
+    featureType: "water",
+    elementType: "geometry",
+    stylers: [{ color: "#0a1329" }],
+  },
+  {
+    featureType: "water",
+    elementType: "labels.text.fill",
+    stylers: [{ color: "#38bdf8" }],
+  },
+  {
+    featureType: "water",
+    elementType: "labels.text.stroke",
+    stylers: [{ color: "#0a1329" }],
+  },
+];
+
+/**
+ * Generate standalone SVG Data URI for Google Maps Markers
+ */
+export function getMarkerSvgIcon(
+  type: ResourceType | "hazard" | "user"
+): { url: string; size: [number, number]; anchor: [number, number] } {
+  let bgColor = "#2563eb";
+  let borderColor = "#ffffff";
+  let iconSvg = "";
+
+  if (type === "user") {
+    // Pulsing User Location Marker
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 38 38">
+        <circle cx="19" cy="19" r="17" fill="#f43f5e" fill-opacity="0.3" stroke="#f43f5e" stroke-width="2"/>
+        <circle cx="19" cy="19" r="8" fill="#f43f5e" stroke="#ffffff" stroke-width="2.5"/>
+        <circle cx="19" cy="3" r="1.5" fill="#ffffff"/>
+      </svg>
+    `.trim();
+
+    return {
+      url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`,
+      size: [38, 38],
+      anchor: [19, 19],
+    };
+  }
+
+  if (type === "hazard") {
+    bgColor = "#d97706"; // Amber
+    // Alert Triangle icon
+    iconSvg = `<path d="M18 7 L30 27 L6 27 Z" fill="#ffffff"/><circle cx="18" cy="23" r="1.5" fill="${bgColor}"/><rect x="17" y="14" width="2" height="6" rx="1" fill="${bgColor}"/>`;
+  } else if (type === "police_station" || type === "women_help_desk") {
+    bgColor = "#2563eb"; // Blue
+    // Shield icon
+    iconSvg = `<path d="M18 7 C24 7, 27 10, 27 15 C27 23, 18 28, 18 28 C18 28, 9 23, 9 15 C9 10, 12 7, 18 7 Z" fill="#ffffff"/><path d="M18 12 L20 16 L24 16 L21 19 L22 23 L18 20 L14 23 L15 19 L12 16 L16 16 Z" fill="${bgColor}"/>`;
+  } else if (type === "hospital_24x7" || type === "pharmacy_24x7") {
+    bgColor = "#059669"; // Emerald
+    // Medical Cross
+    iconSvg = `<rect x="15" y="10" width="6" height="16" rx="1.5" fill="#ffffff"/><rect x="10" y="15" width="16" height="6" rx="1.5" fill="#ffffff"/>`;
+  } else if (type === "transit_hub") {
+    bgColor = "#7c3aed"; // Purple
+    // Transit building / train
+    iconSvg = `<rect x="11" y="9" width="14" height="17" rx="3" fill="#ffffff"/><rect x="13" y="12" width="10" height="6" rx="1" fill="${bgColor}"/><circle cx="14" cy="22" r="1.5" fill="${bgColor}"/><circle cx="22" cy="22" r="1.5" fill="${bgColor}"/>`;
+  } else {
+    // Safe shelter / general safe haven
+    bgColor = "#0284c7"; // Sky
+    iconSvg = `<path d="M18 8 L27 16 L24 16 L24 26 L12 26 L12 16 L9 16 Z" fill="#ffffff"/>`;
+  }
+
+  const pinSvg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="42" viewBox="0 0 36 42">
+      <defs>
+        <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.45"/>
+        </filter>
+      </defs>
+      <path d="M18 0 C8 0, 0 8, 0 18 C0 28, 18 42, 18 42 C18 42, 36 28, 36 18 C36 8, 28 0, 18 0 Z" fill="${bgColor}" stroke="${borderColor}" stroke-width="2" filter="url(#shadow)"/>
+      ${iconSvg}
+    </svg>
+  `.trim();
+
+  return {
+    url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(pinSvg)}`,
+    size: [36, 42],
+    anchor: [18, 42],
+  };
+}
+
+/**
+ * Creates clean HTML content for Google Maps InfoWindow
+ */
+export function buildInfoWindowHtml(resource: NearbyResource): string {
+  const is24x7Badge = resource.isOpen24x7
+    ? `<span style="background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; margin-left: 6px;">24/7 OPEN</span>`
+    : "";
+
+  const verifiedBadge = resource.verifiedByTeam
+    ? `<span style="background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700;">VERIFIED</span>`
+    : "";
+
+  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${resource.latitude},${resource.longitude}`;
+
+  return `
+    <div style="font-family: system-ui, -apple-system, sans-serif; background: #111827; color: #f3f4f6; padding: 12px; border-radius: 12px; max-width: 260px; line-height: 1.4; border: 1px solid #374151;">
+      <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 6px;">
+        ${verifiedBadge}
+        ${is24x7Badge}
+      </div>
+      <h4 style="margin: 0 0 4px 0; font-size: 14px; font-weight: 700; color: #ffffff;">${escapeHtml(resource.name)}</h4>
+      <p style="margin: 0 0 8px 0; font-size: 11px; color: #9ca3af;">${escapeHtml(resource.address)}</p>
+      <div style="display: flex; gap: 6px; margin-top: 8px;">
+        <a href="tel:${escapeHtml(resource.phonePrimary)}" style="flex: 1; text-align: center; background: #e11d48; color: #ffffff; text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;">
+          📞 Call ${escapeHtml(resource.phonePrimary)}
+        </a>
+        <a href="${directionsUrl}" target="_blank" rel="noopener noreferrer" style="background: #1f2937; color: #60a5fa; border: 1px solid #374151; text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;">
+          Directions ↗
+        </a>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * Creates clean HTML content for Hazard reports
+ */
+export function buildReportInfoWindowHtml(report: NearbySafetyReport): string {
+  return `
+    <div style="font-family: system-ui, -apple-system, sans-serif; background: #181102; color: #fde68a; padding: 12px; border-radius: 12px; max-width: 250px; line-height: 1.4; border: 1px solid #b45309;">
+      <span style="background: rgba(217, 119, 6, 0.2); color: #fbbf24; border: 1px solid #d97706; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700;">
+        ⚠️ CAUTION REPORT
+      </span>
+      <h4 style="margin: 6px 0 4px 0; font-size: 13px; font-weight: 700; color: #fef3c7;">${escapeHtml(report.title)}</h4>
+      <p style="margin: 0 0 6px 0; font-size: 11px; color: #fcd34d;">${escapeHtml(report.description)}</p>
+      <p style="margin: 0; font-size: 10px; color: #d97706;">Reported by verified traveler • ${new Date(report.createdAt).toLocaleDateString()}</p>
+    </div>
+  `;
+}
+
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}

@@ -1,0 +1,54 @@
+{
+  "name": "HerRoute — Women's Travel Safety & Intelligence",
+  "short_name": "HerRoute",
+  "description": "Evidence-based destination safety intelligence, scheduled trip check-ins, and verified emergency hub for women traveling in India.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0e17",
+  "theme_color": "#0a0e17",
+  "orientation": "portrait-primary",
+  "categories": ["travel", "safety", "navigation"],
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Emergency Hub (112)",
+      "short_name": "Emergency",
+      "description": "1-Tap Official Indian Helplines & SOS Location Dispatch",
+      "url": "/emergency",
+      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Safety Check-In",
+      "short_name": "Check-In",
+      "description": "1-Tap 'I am Safe' status confirmation",
+      "url": "/check-ins",
+      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Live Safety Map",
+      "short_name": "Live Map",
+      "description": "Interactive safety score and nearby stations",
+      "url": "/explore",
+      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
+    }
+  ]
+}

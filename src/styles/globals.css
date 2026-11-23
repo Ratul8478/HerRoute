@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --background: #090D16;
+    --surface: #111827;
+    --surface-raised: #1F2937;
+    --surface-border: #374151;
+
+    --text-primary: #F9FAFB;
+    --text-secondary: #9CA3AF;
+    --text-muted: #6B7280;
+
+    --brand-primary: #BE123C;
+    --brand-primary-hover: #E11D48;
+    --brand-glow: rgba(190, 18, 60, 0.2);
+
+    --safety-safe: #059669;
+    --safety-safe-bg: #064E3B;
+    --safety-warning: #D97706;
+    --safety-warning-bg: #78350F;
+    --safety-alert: #DC2626;
+    --safety-alert-bg: #7F1D1D;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+}

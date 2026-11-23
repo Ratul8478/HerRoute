@@ -1,0 +1,21 @@
+export type ActionSuccess<T> = {
+  success: true;
+  data: T;
+};
+
+export type ActionError = {
+  success: false;
+  error: {
+    code:
+      | "UNAUTHENTICATED"
+      | "UNAUTHORIZED"
+      | "VALIDATION_FAILED"
+      | "NOT_FOUND"
+      | "RATE_LIMITED"
+      | "INTERNAL_ERROR";
+    message: string;
+    fields?: Record<string, string[]>;
+  };
+};
+
+export type ActionResult<T> = ActionSuccess<T> | ActionError;
