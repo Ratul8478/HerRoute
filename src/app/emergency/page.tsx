@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import { PhoneCall, AlertTriangle, Shield, HeartHandshake, Info } from "lucide-react";
+import { PhoneCall, AlertTriangle, Shield, HeartHandshake, Info, ShieldAlert } from "lucide-react";
 import { DashboardHeader } from "@/components/layout/DashboardHeader";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { INDIA_EMERGENCY_HELPLINES, EMERGENCY_LEGAL_DISCLAIMER } from "@/features/emergency/constants";
 import { EmergencyHelplineCard } from "@/features/emergency/components/EmergencyHelplineCard";
 import { EmergencySosSender } from "@/features/emergency/components/EmergencySosSender";
+import { EmergencyAudioSiren } from "@/features/emergency/components/EmergencyAudioSiren";
+import { FakeCallSimulator } from "@/features/emergency/components/FakeCallSimulator";
+import { StealthDisguiseModal } from "@/features/emergency/components/StealthDisguiseModal";
 import { NearestStationsList } from "@/features/emergency/components/NearestStationsList";
 import { SafetyReportsFeed } from "@/features/reports/components/SafetyReportsFeed";
 
@@ -64,6 +67,27 @@ export default function EmergencyHubPage() {
         {/* Instant SOS Dispatch to Family / Trusted Contacts */}
         <section>
           <EmergencySosSender />
+        </section>
+
+        {/* Tactical Defense & Deterrent Toolkit */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <ShieldAlert className="w-5 h-5 text-rose-500" />
+                <span>Tactical Defense & Deterrent Toolkit</span>
+              </h2>
+              <p className="text-xs text-gray-400">
+                Loud deterrent alarms, simulated incoming calls, and instant screen disguise for high-risk transit situations
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <EmergencyAudioSiren />
+            <FakeCallSimulator />
+            <StealthDisguiseModal />
+          </div>
         </section>
 
         {/* Official Indian Emergency Helplines */}
