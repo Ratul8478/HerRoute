@@ -136,6 +136,13 @@ export default async function DashboardPage() {
               <span className="text-emerald-400">Launch →</span>
             </Link>
             <Link
+              href="/weather-safety"
+              className="w-full py-2 px-3.5 rounded-xl bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-800 text-cyan-200 text-xs font-semibold transition flex items-center justify-between"
+            >
+              <span>Monsoon & Weather Sentinel</span>
+              <span className="text-cyan-400">Risk Check →</span>
+            </Link>
+            <Link
               href="/transit-safety"
               className="w-full py-2 px-3.5 rounded-xl bg-purple-950/60 hover:bg-purple-900/60 border border-purple-800 text-purple-200 text-xs font-semibold transition flex items-center justify-between"
             >
