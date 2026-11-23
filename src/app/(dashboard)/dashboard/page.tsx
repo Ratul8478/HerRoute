@@ -127,6 +127,13 @@ export default async function DashboardPage() {
               <span className="text-purple-400">View Guide →</span>
             </Link>
             <Link
+              href="/stay-safety"
+              className="w-full py-2 px-3.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800 text-emerald-200 text-xs font-semibold transition flex items-center justify-between"
+            >
+              <span>Room & Stay Security Auditor</span>
+              <span className="text-emerald-400">Start Sweep →</span>
+            </Link>
+            <Link
               href="/explore"
               className="w-full py-2 text-center text-xs text-rose-400 hover:text-rose-300 block font-semibold transition"
             >
