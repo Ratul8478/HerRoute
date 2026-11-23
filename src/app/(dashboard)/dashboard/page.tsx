@@ -134,6 +134,13 @@ export default async function DashboardPage() {
               <span className="text-emerald-400">Start Sweep →</span>
             </Link>
             <Link
+              href="/legal-rights"
+              className="w-full py-2 px-3.5 rounded-xl bg-indigo-950/60 hover:bg-indigo-900/60 border border-indigo-800 text-indigo-200 text-xs font-semibold transition flex items-center justify-between"
+            >
+              <span>Women's Legal Rights & Zero FIR</span>
+              <span className="text-indigo-400">Draft FIR →</span>
+            </Link>
+            <Link
               href="/explore"
               className="w-full py-2 text-center text-xs text-rose-400 hover:text-rose-300 block font-semibold transition"
             >

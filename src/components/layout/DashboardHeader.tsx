@@ -18,6 +18,7 @@ export function DashboardHeader({ userEmail }: { userEmail?: string }) {
     { label: "Live Safety Map", href: "/explore" },
     { label: "Transit Safety", href: "/transit-safety" },
     { label: "Stay Safety", href: "/stay-safety" },
+    { label: "Legal Rights", href: "/legal-rights" },
     { label: "Destinations", href: "/destinations" },
     { label: "My Trips", href: "/trips" },
     { label: "Check-Ins", href: "/check-ins" },
