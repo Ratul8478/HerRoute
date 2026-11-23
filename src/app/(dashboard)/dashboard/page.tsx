@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Shield, Clock, MapPin, PhoneCall, Plus, CheckCircle2 } from "lucide-react";
+import { Shield, Clock, MapPin, PhoneCall, Plus, CheckCircle2, Navigation } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -41,6 +41,12 @@ export default async function DashboardPage() {
         </div>
 
         <div className="flex items-center gap-2.5">
+          <Link
+            href="/active-journey"
+            className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-md transition flex items-center gap-1.5"
+          >
+            <Navigation className="w-4 h-4" /> Live Guardian
+          </Link>
           <Link
             href="/explore"
             className="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-xs shadow-md transition flex items-center gap-1.5"
@@ -119,6 +125,16 @@ export default async function DashboardPage() {
               <span>Women Power Line</span>
               <span className="font-mono text-xs bg-gray-900 px-2 py-0.5 rounded text-rose-400">1090</span>
             </a>
+            <Link
+              href="/active-journey"
+              className="w-full py-2 px-3.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800 text-emerald-200 text-xs font-semibold transition flex items-center justify-between"
+            >
+              <span className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                Live Journey Guardian (Cab Alarm)
+              </span>
+              <span className="text-emerald-400">Launch →</span>
+            </Link>
             <Link
               href="/transit-safety"
               className="w-full py-2 px-3.5 rounded-xl bg-purple-950/60 hover:bg-purple-900/60 border border-purple-800 text-purple-200 text-xs font-semibold transition flex items-center justify-between"

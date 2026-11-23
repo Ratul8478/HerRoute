@@ -16,6 +16,7 @@ export function DashboardHeader({ userEmail }: { userEmail?: string }) {
   const navLinks = [
     { label: "Dashboard", href: "/dashboard" },
     { label: "Live Safety Map", href: "/explore" },
+    { label: "Live Guardian", href: "/active-journey" },
     { label: "Transit Safety", href: "/transit-safety" },
     { label: "Stay Safety", href: "/stay-safety" },
     { label: "Legal Rights", href: "/legal-rights" },
