@@ -120,6 +120,13 @@ export default async function DashboardPage() {
               <span className="font-mono text-xs bg-gray-900 px-2 py-0.5 rounded text-rose-400">1090</span>
             </a>
             <Link
+              href="/transit-safety"
+              className="w-full py-2 px-3.5 rounded-xl bg-purple-950/60 hover:bg-purple-900/60 border border-purple-800 text-purple-200 text-xs font-semibold transition flex items-center justify-between"
+            >
+              <span>Metro & Night Transit Safety</span>
+              <span className="text-purple-400">View Guide →</span>
+            </Link>
+            <Link
               href="/explore"
               className="w-full py-2 text-center text-xs text-rose-400 hover:text-rose-300 block font-semibold transition"
             >
