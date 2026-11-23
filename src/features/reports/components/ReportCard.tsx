@@ -11,9 +11,11 @@ import {
   Flag,
   Clock,
   MapPin,
+  ThumbsUp,
 } from "lucide-react";
 import type { SafetyReportItem } from "../types";
 import { FlagReportDialog } from "./FlagReportDialog";
+import { upvoteSafetyReportAction } from "../actions";
 
 interface ReportCardProps {
   report: SafetyReportItem;
@@ -22,6 +24,18 @@ interface ReportCardProps {
 
 export function ReportCard({ report, onReportFlagged }: ReportCardProps) {
   const [isFlagOpen, setIsFlagOpen] = useState(false);
+  const [upvotes, setUpvotes] = useState(report.upvotesCount || 0);
+  const [hasUpvoted, setHasUpvoted] = useState(false);
+  const [isUpvoting, setIsUpvoting] = useState(false);
+
+  const handleUpvote = async () => {
+    if (hasUpvoted || isUpvoting) return;
+    setIsUpvoting(true);
+    setUpvotes((prev) => prev + 1);
+    setHasUpvoted(true);
+    await upvoteSafetyReportAction(report.id);
+    setIsUpvoting(false);
+  };
 
   const getCategoryConfig = (cat: string) => {
     switch (cat) {
@@ -147,15 +161,33 @@ export function ReportCard({ report, onReportFlagged }: ReportCardProps) {
           </span>
         </div>
 
-        <button
-          onClick={() => setIsFlagOpen(true)}
-          type="button"
-          className="flex items-center gap-1 text-gray-500 hover:text-amber-400 transition cursor-pointer"
-          title="Flag as inappropriate or inaccurate"
-        >
-          <Flag className="w-3 h-3" />
-          <span>Flag</span>
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handleUpvote}
+            disabled={hasUpvoted || isUpvoting}
+            type="button"
+            className={`flex items-center gap-1 transition cursor-pointer px-2 py-0.5 rounded ${
+              hasUpvoted
+                ? "text-emerald-400 bg-emerald-950/60 font-semibold"
+                : "text-gray-400 hover:text-emerald-400 hover:bg-gray-800/60"
+            }`}
+            title="Confirm report as helpful"
+          >
+            <ThumbsUp className="w-3 h-3" />
+            <span>{hasUpvoted ? "Confirmed" : "Helpful"}</span>
+            {upvotes > 0 && <span className="font-mono">({upvotes})</span>}
+          </button>
+
+          <button
+            onClick={() => setIsFlagOpen(true)}
+            type="button"
+            className="flex items-center gap-1 text-gray-500 hover:text-amber-400 transition cursor-pointer"
+            title="Flag as inappropriate or inaccurate"
+          >
+            <Flag className="w-3 h-3" />
+            <span>Flag</span>
+          </button>
+        </div>
       </div>
 
       <FlagReportDialog

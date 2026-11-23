@@ -9,6 +9,7 @@ import { useBatteryAwareLocation } from "@/hooks/useBatteryAwareLocation";
 import { getNearbySafetyResources, getNearbySafetyReports } from "@/features/map/actions";
 import { MapControls } from "@/features/map/components/MapControls";
 import { ResourceCard } from "@/features/map/components/ResourceCard";
+import { SubmitReportModal } from "@/features/reports/components/SubmitReportModal";
 import type { NearbyResource, NearbySafetyReport, MapLayerState } from "@/features/map/types";
 
 // Dynamic import with SSR disabled for MapLibre WebGL canvas
@@ -33,6 +34,7 @@ export default function ExploreSafetyMapPage() {
   const [selectedResource, setSelectedResource] = useState<NearbyResource | null>(null);
   const [radiusMeters, setRadiusMeters] = useState<number>(10000);
   const [isLocating, setIsLocating] = useState<boolean>(false);
+  const [isReportModalOpen, setIsReportModalOpen] = useState<boolean>(false);
   const [geoError, setGeoError] = useState<string | null>(null);
   const { isOnline } = useNetworkStatus();
   const { getOptimizedGeoOptions } = useBatteryAwareLocation();
@@ -165,6 +167,7 @@ export default function ExploreSafetyMapPage() {
             onLocateUser={handleLocateUser}
             isLocating={isLocating}
             resourceCount={resources.length}
+            onOpenReportModal={() => setIsReportModalOpen(true)}
           />
         </div>
 
@@ -178,6 +181,13 @@ export default function ExploreSafetyMapPage() {
           </div>
         )}
       </div>
+
+      {/* Crowdsourced Safety Report Modal */}
+      <SubmitReportModal
+        isOpen={isReportModalOpen}
+        onClose={() => setIsReportModalOpen(false)}
+        onReportCreated={() => loadDataForCoords(center[1], center[0], radiusMeters)}
+      />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Navigation, Shield, HeartPulse, Building2, AlertTriangle, RefreshCw } from "lucide-react";
+import { Navigation, Shield, HeartPulse, Building2, AlertTriangle, RefreshCw, PlusCircle } from "lucide-react";
 import type { MapLayerState } from "../types";
 
 interface MapControlsProps {
@@ -12,6 +12,7 @@ interface MapControlsProps {
   onLocateUser: () => void;
   isLocating: boolean;
   resourceCount: number;
+  onOpenReportModal?: () => void;
 }
 
 export function MapControls({
@@ -22,6 +23,7 @@ export function MapControls({
   onLocateUser,
   isLocating,
   resourceCount,
+  onOpenReportModal,
 }: MapControlsProps) {
   const radiusOptions = [
     { label: "2 km", value: 2000 },
@@ -48,9 +50,23 @@ export function MapControls({
           <span>{isLocating ? "Locating..." : "Locate Me"}</span>
         </button>
 
-        <span className="text-xs font-semibold text-rose-300 bg-rose-950/60 border border-rose-900/60 px-2.5 py-1 rounded-lg">
-          {resourceCount} verified nearby
-        </span>
+        <div className="flex items-center gap-2">
+          {onOpenReportModal && (
+            <button
+              onClick={onOpenReportModal}
+              type="button"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white shadow-md shadow-amber-950 transition cursor-pointer"
+              title="Report safety hazard or safe haven"
+            >
+              <PlusCircle className="w-3.5 h-3.5" />
+              <span>Report</span>
+            </button>
+          )}
+
+          <span className="text-xs font-semibold text-rose-300 bg-rose-950/60 border border-rose-900/60 px-2.5 py-1 rounded-lg">
+            {resourceCount} verified nearby
+          </span>
+        </div>
       </div>
 
       {/* Layer Filters */}

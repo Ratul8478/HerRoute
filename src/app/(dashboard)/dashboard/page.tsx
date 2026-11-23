@@ -157,6 +157,13 @@ export default async function DashboardPage() {
               <span className="text-indigo-400">Draft FIR →</span>
             </Link>
             <Link
+              href="/report-incident"
+              className="w-full py-2 px-3.5 rounded-xl bg-amber-950/60 hover:bg-amber-900/60 border border-amber-800 text-amber-200 text-xs font-semibold transition flex items-center justify-between"
+            >
+              <span>Report Hazard / Safe Haven</span>
+              <span className="text-amber-400">Contribute →</span>
+            </Link>
+            <Link
               href="/explore"
               className="w-full py-2 text-center text-xs text-rose-400 hover:text-rose-300 block font-semibold transition"
             >
