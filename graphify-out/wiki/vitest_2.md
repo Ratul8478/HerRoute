@@ -1,6 +1,6 @@
 # vitest
 
-> God node · 25 connections · `package.json`
+> God node · 26 connections · `package.json`
 
 **Community:** [vitest](vitest.md)
 
@@ -30,7 +30,7 @@
 - transit_safety.test.ts `EXTRACTED`
 - offline_and_realworld.test.ts `EXTRACTED`
 - defensive_toolkit.test.ts `EXTRACTED`
-- *…and 4 more `imports_from` connection(s) not listed (lowest-degree first to go)*
+- *…and 5 more `imports_from` connection(s) not listed (lowest-degree first to go)*
 
 ---
 

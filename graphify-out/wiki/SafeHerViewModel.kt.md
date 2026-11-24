@@ -31,13 +31,13 @@
 - [SafeHerViewModel](SafeHerViewModel.md) (15 shared connections)
 - [CompanionsScreen.kt](CompanionsScreen.kt.md) (11 shared connections)
 - [PrivateChatScreen.kt](PrivateChatScreen.kt.md) (8 shared connections)
-- [CommunityScreen.kt](CommunityScreen.kt.md) (7 shared connections)
+- [CommunityScreen.kt](CommunityScreen.kt.md) (6 shared connections)
 - [DashboardScreen.kt](DashboardScreen.kt.md) (6 shared connections)
 - [TripCardResolution](TripCardResolution.md) (6 shared connections)
 - [SafeRouteOption](SafeRouteOption.md) (4 shared connections)
 - [SafeRouteMapCanvas.kt](SafeRouteMapCanvas.kt.md) (4 shared connections)
 - [DeviceSafetyHelpers](DeviceSafetyHelpers.md) (3 shared connections)
-- [RouteAnalysisOverlay.kt](RouteAnalysisOverlay.kt.md) (3 shared connections)
+- [TripsScreen.kt](TripsScreen.kt.md) (3 shared connections)
 
 ## Source Files
 

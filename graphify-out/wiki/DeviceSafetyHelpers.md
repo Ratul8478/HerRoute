@@ -39,12 +39,11 @@
 - [SafeRouteMapScreen.kt](SafeRouteMapScreen.kt.md) (3 shared connections)
 - [SafeHerViewModel](SafeHerViewModel.md) (3 shared connections)
 - [Canvas](Canvas.md) (2 shared connections)
-- [CommunityScreen.kt](CommunityScreen.kt.md) (2 shared connections)
+- [UiState](UiState.md) (2 shared connections)
+- [TripsScreen.kt](TripsScreen.kt.md) (2 shared connections)
 - [E2eeCryptoManager](E2eeCryptoManager.md) (2 shared connections)
 - [CompanionsScreen.kt](CompanionsScreen.kt.md) (1 shared connections)
-- [TripsScreen.kt](TripsScreen.kt.md) (1 shared connections)
 - [SafeHerRepository](SafeHerRepository.md) (1 shared connections)
-- [Success](Success.md) (1 shared connections)
 
 ## Source Files
 

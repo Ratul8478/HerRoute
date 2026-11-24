@@ -11,10 +11,10 @@
 
 ### imports_from
 - admin/page.tsx `EXTRACTED`
-- explore/page.tsx `EXTRACTED`
-- [check-ins/page.tsx](check-ins-page.tsx.md) `EXTRACTED`
-- [\[id\]/page.tsx]([id]-page.tsx.md) `EXTRACTED`
-- [MapCanvas.tsx](MapCanvas.tsx.md) `EXTRACTED`
+- [explore/page.tsx](explore-page.tsx.md) `EXTRACTED`
+- check-ins/page.tsx `EXTRACTED`
+- \[id\]/page.tsx `EXTRACTED`
+- MapCanvas.tsx `EXTRACTED`
 - SafetyReportsFeed.tsx `EXTRACTED`
 - [WeatherSafetyHub.tsx](WeatherSafetyHub.tsx.md) `EXTRACTED`
 - CheckInCard.tsx `EXTRACTED`
@@ -22,7 +22,7 @@
 - trusted-contacts/page.tsx `EXTRACTED`
 - trips/page.tsx `EXTRACTED`
 - CreateCheckInModal.tsx `EXTRACTED`
-- TripDossierHub.tsx `EXTRACTED`
+- [TripDossierHub.tsx](TripDossierHub.tsx.md) `EXTRACTED`
 - ActiveJourneyDashboard.tsx `EXTRACTED`
 - ReportCard.tsx `EXTRACTED`
 - ModerationQueueTable.tsx `EXTRACTED`

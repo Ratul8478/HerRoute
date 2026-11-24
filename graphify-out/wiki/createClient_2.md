@@ -33,8 +33,8 @@
 - server.ts `EXTRACTED`
 
 ### imports
-- [trips/actions.ts](trips-actions.ts.md) `EXTRACTED`
-- [reports/actions.ts](reports-actions.ts.md) `EXTRACTED`
+- trips/actions.ts `EXTRACTED`
+- reports/actions.ts `EXTRACTED`
 - [admin/actions.ts](admin-actions.ts.md) `EXTRACTED`
 - [checkins/actions.ts](checkins-actions.ts.md) `EXTRACTED`
 - [auth/actions.ts](auth-actions.ts.md) `EXTRACTED`

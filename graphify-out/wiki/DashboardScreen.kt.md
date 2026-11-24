@@ -39,12 +39,12 @@
 - [SafeHerViewModel](SafeHerViewModel.md) (5 shared connections)
 - [GeoPointModel](GeoPointModel.md) (4 shared connections)
 - [.onCreate](onCreate.md) (4 shared connections)
-- [CommunityScreen.kt](CommunityScreen.kt.md) (4 shared connections)
 - [DeviceSafetyHelpers](DeviceSafetyHelpers.md) (3 shared connections)
+- [UiState](UiState.md) (3 shared connections)
 - [NormalizedPhoneResult](NormalizedPhoneResult.md) (2 shared connections)
 - [SafeHerThemeTokens](SafeHerThemeTokens.md) (2 shared connections)
 - [TripsScreen.kt](TripsScreen.kt.md) (1 shared connections)
-- [SafeHerRepository](SafeHerRepository.md) (1 shared connections)
+- [CommunityScreen.kt](CommunityScreen.kt.md) (1 shared connections)
 
 ## Source Files
 

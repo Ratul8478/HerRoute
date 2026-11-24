@@ -36,10 +36,11 @@
 - [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (22 shared connections)
 - [GeoPointModel](GeoPointModel.md) (7 shared connections)
 - [CompanionsScreen.kt](CompanionsScreen.kt.md) (5 shared connections)
-- [CommunityScreen.kt](CommunityScreen.kt.md) (2 shared connections)
 - [TripCardResolution](TripCardResolution.md) (1 shared connections)
 - [DeviceSafetyHelpers](DeviceSafetyHelpers.md) (1 shared connections)
+- [CommunityScreen.kt](CommunityScreen.kt.md) (1 shared connections)
 - [DashboardScreen.kt](DashboardScreen.kt.md) (1 shared connections)
+- [UiState](UiState.md) (1 shared connections)
 
 ## Source Files
 

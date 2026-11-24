@@ -61,7 +61,7 @@
 - GlowingSafeZone `EXTRACTED`
 - SafeRouteMapSection() `EXTRACTED`
 - [SafeRouteOption](SafeRouteOption.md) `EXTRACTED`
-- UiState `EXTRACTED`
+- [UiState](UiState.md) `EXTRACTED`
 - CompanionProfile `EXTRACTED`
 - SafetyReport `EXTRACTED`
 - AreaPresence `EXTRACTED`

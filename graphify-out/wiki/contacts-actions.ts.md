@@ -1,11 +1,13 @@
 # contacts/actions.ts
 
-> 24 nodes
+> 28 nodes
 
 ## Key Concepts
 
 - **contacts/actions.ts** (19 connections) — `src/features/contacts/actions.ts`
+- **types/actions.ts** (13 connections) — `src/types/actions.ts`
 - **trusted-contacts/page.tsx** (12 connections) — `src/app/(dashboard)/trusted-contacts/page.tsx`
+- **ActionResult** (11 connections) — `src/types/actions.ts`
 - **AddContactModal.tsx** (10 connections) — `src/features/contacts/components/AddContactModal.tsx`
 - **contacts.test.ts** (9 connections) — `tests/unit/contacts.test.ts`
 - **TrustedContact** (7 connections) — `src/features/contacts/types.ts`
@@ -26,16 +28,20 @@
 - **CreateContactInput** (2 connections) — `src/features/contacts/schemas.ts`
 - **RelationshipType** (2 connections) — `src/features/contacts/types.ts`
 - **ContactCard()** (2 connections) — `src/features/contacts/components/ContactCard.tsx`
-- **buildOfflineDistressSms()** (1 connections) — `tests/security/offline_and_realworld.test.ts`
-- **mockContactsStore** (1 connections) — `src/features/contacts/actions.ts`
+- **ActionError** (1 connections) — `src/types/actions.ts`
+- *... and 3 more nodes in this community*
 
 ## Relationships
 
-- [createClient](createClient.md) (5 shared connections)
-- [reports/actions.ts](reports-actions.ts.md) (4 shared connections)
-- [react](react.md) (3 shared connections)
-- [lucide-react](lucide-react.md) (3 shared connections)
-- [types/actions.ts](types-actions.ts.md) (2 shared connections)
+- [lucide-react](lucide-react.md) (9 shared connections)
+- [createClient](createClient.md) (6 shared connections)
+- [react](react.md) (5 shared connections)
+- [emergency/page.tsx](emergency-page.tsx.md) (3 shared connections)
+- [admin/actions.ts](admin-actions.ts.md) (2 shared connections)
+- [auth/actions.ts](auth-actions.ts.md) (2 shared connections)
+- [checkins/actions.ts](checkins-actions.ts.md) (2 shared connections)
+- [destinations/actions.ts](destinations-actions.ts.md) (2 shared connections)
+- [map/actions.ts](map-actions.ts.md) (2 shared connections)
 - [vitest](vitest.md) (2 shared connections)
 - [database.types.ts](database.types.ts.md) (1 shared connections)
 
@@ -47,12 +53,13 @@
 - `src/features/contacts/components/ContactCard.tsx`
 - `src/features/contacts/schemas.ts`
 - `src/features/contacts/types.ts`
+- `src/types/actions.ts`
 - `tests/security/offline_and_realworld.test.ts`
 - `tests/unit/contacts.test.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 75 (100%)
+- EXTRACTED: 96 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

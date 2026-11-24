@@ -1,10 +1,11 @@
 # package.json
 
-> 22 nodes
+> 23 nodes
 
 ## Key Concepts
 
 - **package.json** (34 connections) — `package.json`
+- **@googlemaps/js-api-loader** (2 connections) — `package.json`
 - **description** (1 connections) — `package.json`
 - **name** (1 connections) — `package.json`
 - **private** (1 connections) — `package.json`
@@ -34,12 +35,12 @@
 - [lucide-react](lucide-react.md) (1 shared connections)
 - [auth/actions.ts](auth-actions.ts.md) (1 shared connections)
 - [react](react.md) (1 shared connections)
-- [createClient](createClient.md) (1 shared connections)
-- [MapCanvas.tsx](MapCanvas.tsx.md) (1 shared connections)
+- [emergency/page.tsx](emergency-page.tsx.md) (1 shared connections)
 - [vitest](vitest.md) (1 shared connections)
 - [dependencies](dependencies.md) (1 shared connections)
 - [devDependencies](devDependencies.md) (1 shared connections)
 - [scripts](scripts.md) (1 shared connections)
+- [explore/page.tsx](explore-page.tsx.md) (1 shared connections)
 
 ## Source Files
 
@@ -47,7 +48,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 34 (100%)
+- EXTRACTED: 35 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
