@@ -1,6 +1,6 @@
 # SafeHerViewModel
 
-> 56 nodes
+> 59 nodes
 
 ## Key Concepts
 
@@ -9,6 +9,7 @@
 - **Trip** (8 connections)
 - **.generateTripVisualCard()** (5 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
 - **.submitSafetyReport()** (5 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
+- **.startPrivateChatWithUser()** (4 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
 - **.applyAsCompanion()** (3 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
 - **.cancelCompanionConnection()** (3 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
 - **.completeOnboarding()** (3 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
@@ -17,6 +18,7 @@
 - **.deleteDirectMessage()** (3 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
 - **.flagCommunityMessage()** (3 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
 - **.handleMapTapPin()** (3 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
+- **.openDirectThread()** (3 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
 - **.requestCompanionBooking()** (3 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
 - **.routeToGlowingZone()** (3 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
 - **.sendCommunityMessage()** (3 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
@@ -27,22 +29,20 @@
 - **.withdrawConsent()** (3 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
 - **.adminVerifyReport()** (2 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
 - **.buildDpdpExportJson()** (2 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
-- **.checkInSafe()** (2 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
-- **.completeTrip()** (2 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
-- *... and 31 more nodes in this community*
+- *... and 34 more nodes in this community*
 
 ## Relationships
 
 - [GeoPointModel](GeoPointModel.md) (20 shared connections)
+- [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (16 shared connections)
 - [Success](Success.md) (12 shared connections)
-- [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (12 shared connections)
 - [SafeRouteMapScreen.kt](SafeRouteMapScreen.kt.md) (12 shared connections)
-- [PrivateChatScreen.kt](PrivateChatScreen.kt.md) (9 shared connections)
 - [DashboardScreen.kt](DashboardScreen.kt.md) (7 shared connections)
 - [CompanionsScreen.kt](CompanionsScreen.kt.md) (7 shared connections)
 - [TripCardResolution](TripCardResolution.md) (6 shared connections)
 - [TripsScreen.kt](TripsScreen.kt.md) (6 shared connections)
-- [CommunityScreen.kt](CommunityScreen.kt.md) (4 shared connections)
+- [PrivateChatScreen.kt](PrivateChatScreen.kt.md) (5 shared connections)
+- [CommunityScreen.kt](CommunityScreen.kt.md) (5 shared connections)
 - [UiState](UiState.md) (3 shared connections)
 - [DeviceSafetyHelpers](DeviceSafetyHelpers.md) (3 shared connections)
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 183 (100%)
+- EXTRACTED: 187 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

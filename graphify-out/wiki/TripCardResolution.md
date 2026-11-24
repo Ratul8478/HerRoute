@@ -31,12 +31,11 @@
 
 - [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (6 shared connections)
 - [SafeHerViewModel](SafeHerViewModel.md) (6 shared connections)
-- [GeoPointModel](GeoPointModel.md) (4 shared connections)
+- [GeoPointModel](GeoPointModel.md) (5 shared connections)
 - [SafeRouteMapScreen.kt](SafeRouteMapScreen.kt.md) (2 shared connections)
 - [TripsScreen.kt](TripsScreen.kt.md) (1 shared connections)
 - [SafeHerRepository](SafeHerRepository.md) (1 shared connections)
 - [E2eeCryptoManager](E2eeCryptoManager.md) (1 shared connections)
-- [LocalNetworkActivityMonitor](LocalNetworkActivityMonitor.md) (1 shared connections)
 
 ## Source Files
 

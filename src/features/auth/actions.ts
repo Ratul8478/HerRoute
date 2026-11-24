@@ -7,6 +7,7 @@ import {
   clearLocalSession,
   registerLocalUser,
   findLocalUserByEmail,
+  verifyLocalUserPassword,
   DEMO_USERS,
   type AuthSessionUser,
 } from "@/lib/auth/session";
@@ -147,20 +148,40 @@ export async function signInAction(
   // 2. Check local user registry (from recent signups)
   const localUser = findLocalUserByEmail(normalizedEmail);
   if (localUser) {
-    await createLocalSession(localUser);
+    const isPasswordValid = verifyLocalUserPassword(normalizedEmail, password);
+    if (isPasswordValid) {
+      await createLocalSession(localUser);
+      return {
+        success: true,
+        data: { userId: localUser.id },
+      };
+    }
     return {
-      success: true,
-      data: { userId: localUser.id },
+      success: false,
+      error: {
+        code: "UNAUTHENTICATED",
+        message: "Invalid email or password. Please check your credentials.",
+      },
     };
   }
 
   // 3. Check built-in demo accounts (1-tap demo access)
   const demoAccount = DEMO_USERS[normalizedEmail];
   if (demoAccount) {
-    await createLocalSession(demoAccount);
+    const isDemoPasswordValid = verifyLocalUserPassword(normalizedEmail, password);
+    if (isDemoPasswordValid) {
+      await createLocalSession(demoAccount);
+      return {
+        success: true,
+        data: { userId: demoAccount.id },
+      };
+    }
     return {
-      success: true,
-      data: { userId: demoAccount.id },
+      success: false,
+      error: {
+        code: "UNAUTHENTICATED",
+        message: "Invalid email or password for demo account.",
+      },
     };
   }
 

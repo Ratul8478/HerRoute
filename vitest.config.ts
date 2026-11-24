@@ -5,6 +5,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    fileParallelism: false,
+    maxConcurrency: 1,
     exclude: ["node_modules", "legacy-android", ".next"],
   },
   resolve: {

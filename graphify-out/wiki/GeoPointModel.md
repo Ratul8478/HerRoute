@@ -1,6 +1,6 @@
 # GeoPointModel
 
-> 83 nodes
+> 99 nodes
 
 ## Key Concepts
 
@@ -26,28 +26,28 @@
 - **RawRoadRoute** (11 connections) — `legacy-android/app/src/main/java/com/example/data/remote/OpenRouteSafetyService.kt`
 - **.requestDirectionsBatch()** (11 connections) — `legacy-android/app/src/main/java/com/example/data/remote/GoogleMapsRestService.kt`
 - **.detectDesignatedAndRouteGlowingZones()** (10 connections) — `legacy-android/app/src/main/java/com/example/core/SafeRouteScoringEngine.kt`
+- **LocalNetworkActivityMonitor** (9 connections) — `legacy-android/app/src/main/java/com/example/data/device/LocalNetworkActivityMonitor.kt`
 - **ColoredRouteSegment** (9 connections) — `legacy-android/app/src/main/java/com/example/data/model/SafeHerModels.kt`
 - **LocalNetworkTransport** (9 connections) — `legacy-android/app/src/main/java/com/example/data/model/SafeHerModels.kt`
-- **RouteNavigationStep** (9 connections) — `legacy-android/app/src/main/java/com/example/data/model/SafeHerModels.kt`
-- *... and 58 more nodes in this community*
+- *... and 74 more nodes in this community*
 
 ## Relationships
 
 - [SafeRouteMapScreen.kt](SafeRouteMapScreen.kt.md) (37 shared connections)
-- [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (28 shared connections)
+- [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (29 shared connections)
 - [SafeHerViewModel](SafeHerViewModel.md) (20 shared connections)
 - [SafeHerRepository](SafeHerRepository.md) (7 shared connections)
 - [DeviceSafetyHelpers](DeviceSafetyHelpers.md) (6 shared connections)
-- [LocalNetworkActivityMonitor](LocalNetworkActivityMonitor.md) (6 shared connections)
-- [DashboardScreen.kt](DashboardScreen.kt.md) (4 shared connections)
-- [TripCardResolution](TripCardResolution.md) (4 shared connections)
+- [TripCardResolution](TripCardResolution.md) (5 shared connections)
+- [DashboardScreen.kt](DashboardScreen.kt.md) (5 shared connections)
 - [E2eeCryptoManager](E2eeCryptoManager.md) (1 shared connections)
-- [.onCreate](onCreate.md) (1 shared connections)
 - [Success](Success.md) (1 shared connections)
+- [SmsOtpAutoReadHelper.kt](SmsOtpAutoReadHelper.kt.md) (1 shared connections)
 
 ## Source Files
 
 - `legacy-android/app/src/main/java/com/example/core/SafeRouteScoringEngine.kt`
+- `legacy-android/app/src/main/java/com/example/data/device/LocalNetworkActivityMonitor.kt`
 - `legacy-android/app/src/main/java/com/example/data/model/SafeHerModels.kt`
 - `legacy-android/app/src/main/java/com/example/data/remote/GoogleMapsRestService.kt`
 - `legacy-android/app/src/main/java/com/example/data/remote/OpenRouteSafetyService.kt`
@@ -57,8 +57,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 370 (100%)
-- INFERRED: 1 (0%)
+- EXTRACTED: 404 (100%)
+- INFERRED: 2 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

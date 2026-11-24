@@ -20,7 +20,7 @@
 
 ## Relationships
 
-- [createClient](createClient.md) (3 shared connections)
+- [profile/actions.ts](profile-actions.ts.md) (3 shared connections)
 - [database.types.ts](database.types.ts.md) (3 shared connections)
 - [package.json](package.json.md) (2 shared connections)
 

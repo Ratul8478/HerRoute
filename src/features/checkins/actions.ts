@@ -243,7 +243,37 @@ export async function cancelCheckIn(
 
   try {
     const supabase = await createClient();
-    await supabase.from("trip_checkins").delete().eq("id", parsed.data.checkInId);
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+
+    if (!authError && user) {
+      // Verify that this checkin belongs to a trip owned by the authenticated caller
+      const { data: checkInData } = await supabase
+        .from("trip_checkins")
+        .select("id, trip_id")
+        .eq("id", parsed.data.checkInId)
+        .single();
+
+      if (checkInData) {
+        const { data: trip } = await supabase
+          .from("trips")
+          .select("id")
+          .eq("id", checkInData.trip_id)
+          .eq("user_id", user.id)
+          .single();
+
+        if (trip) {
+          await supabase.from("trip_checkins").delete().eq("id", parsed.data.checkInId);
+        } else {
+          return {
+            success: false,
+            error: {
+              code: "UNAUTHORIZED",
+              message: "You are not authorized to cancel this check-in.",
+            },
+          };
+        }
+      }
+    }
   } catch {
     // Fallback
   }

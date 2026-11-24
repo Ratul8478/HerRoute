@@ -1,49 +1,36 @@
 # vitest
 
-> 10 nodes
+> God node · 27 connections · `package.json`
 
-## Key Concepts
+**Community:** [reports/actions.ts](reports-actions.ts.md)
 
-- **vitest** (26 connections) — `package.json`
-- **defensive_toolkit.test.ts** (4 connections) — `tests/unit/defensive_toolkit.test.ts`
-- **next.config.ts** (3 connections) — `next.config.ts`
-- **production_audit.test.ts** (3 connections) — `tests/unit/production_audit.test.ts`
-- **nextConfig** (2 connections) — `next.config.ts`
-- **checkExitTrigger()** (1 connections) — `tests/unit/defensive_toolkit.test.ts`
-- **evaluateExpression()** (1 connections) — `tests/unit/defensive_toolkit.test.ts`
-- **formatCallDuration()** (1 connections) — `tests/unit/defensive_toolkit.test.ts`
-- **rls.test.ts** (1 connections) — `tests/security/rls.test.ts`
-- **smoke.test.ts** (1 connections) — `tests/unit/smoke.test.ts`
+## Connections by Relation
 
-## Relationships
+### imports
+- [package.json](package.json.md) `EXTRACTED`
 
-- [reports/actions.ts](reports-actions.ts.md) (3 shared connections)
-- [trips/actions.ts](trips-actions.ts.md) (3 shared connections)
-- [contacts/actions.ts](contacts-actions.ts.md) (2 shared connections)
-- [next](next.md) (1 shared connections)
-- [package.json](package.json.md) (1 shared connections)
-- [admin/actions.ts](admin-actions.ts.md) (1 shared connections)
-- [auth/actions.ts](auth-actions.ts.md) (1 shared connections)
-- [react](react.md) (1 shared connections)
-- [emergency/actions.ts](emergency-actions.ts.md) (1 shared connections)
-- [ActiveJourneyDashboard.tsx](ActiveJourneyDashboard.tsx.md) (1 shared connections)
-- [legal-rights/page.tsx](legal-rights-page.tsx.md) (1 shared connections)
-- [explore/page.tsx](explore-page.tsx.md) (1 shared connections)
-
-## Source Files
-
-- `next.config.ts`
-- `package.json`
-- `tests/security/rls.test.ts`
-- `tests/unit/defensive_toolkit.test.ts`
-- `tests/unit/production_audit.test.ts`
-- `tests/unit/smoke.test.ts`
-
-## Audit Trail
-
-- EXTRACTED: 33 (100%)
-- INFERRED: 0 (0%)
-- AMBIGUOUS: 0 (0%)
+### imports_from
+- e2e_lifecycle.test.ts `EXTRACTED`
+- vulnerability_remediation.test.ts `EXTRACTED`
+- auth.test.ts `EXTRACTED`
+- admin.test.ts `EXTRACTED`
+- medical_emergency.test.ts `EXTRACTED`
+- trips.test.ts `EXTRACTED`
+- contacts.test.ts `EXTRACTED`
+- crowdsource_reports.test.ts `EXTRACTED`
+- checkins.test.ts `EXTRACTED`
+- cron.test.ts `EXTRACTED`
+- weather_safety.test.ts `EXTRACTED`
+- emergency.test.ts `EXTRACTED`
+- map.test.ts `EXTRACTED`
+- trip_dossier.test.ts `EXTRACTED`
+- destinations.test.ts `EXTRACTED`
+- journey_guardian.test.ts `EXTRACTED`
+- reports.test.ts `EXTRACTED`
+- stay_safety.test.ts `EXTRACTED`
+- legal_rights.test.ts `EXTRACTED`
+- transit_safety.test.ts `EXTRACTED`
+- *…and 6 more `imports_from` connection(s) not listed (lowest-degree first to go)*
 
 ---
 

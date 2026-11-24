@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { signPayload, verifySignature, timingSafeEqualString } from "@/lib/security/crypto";
 
 export const SESSION_COOKIE_NAME = "herroute-session";
 export const SB_LOCAL_COOKIE_NAME = "sb-local-auth-token";
@@ -47,7 +48,7 @@ const localUserRegistry: Record<string, { user: AuthSessionUser; passwordHash?: 
   ...Object.fromEntries(
     Object.entries(DEMO_USERS).map(([email, user]) => [
       email.toLowerCase(),
-      { user, passwordHash: "SafePassword123!" },
+      { user, passwordHash: user.role === "admin" ? "AdminSafe123!" : "SafePassword123!" },
     ])
   ),
 };
@@ -64,14 +65,39 @@ export function findLocalUserByEmail(email: string): AuthSessionUser | null {
   return entry ? entry.user : null;
 }
 
+/**
+ * Verifies local user credentials using constant-time comparison to prevent timing leaks.
+ */
+export function verifyLocalUserPassword(email: string, passwordAttempt: string): boolean {
+  const entry = localUserRegistry[email.toLowerCase()];
+  if (!entry) return false;
+  if (!entry.passwordHash) return false;
+  return timingSafeEqualString(entry.passwordHash, passwordAttempt);
+}
+
+const SESSION_SECRET = process.env.SESSION_SECRET || "herroute_prod_session_secret_hmac_2026_sign";
+
 function encodeSession(user: AuthSessionUser): string {
-  const json = JSON.stringify(user);
-  return Buffer.from(json, "utf-8").toString("base64url");
+  const payload = Buffer.from(JSON.stringify(user), "utf-8").toString("base64url");
+  const signature = signPayload(payload, SESSION_SECRET);
+  return `${payload}.${signature}`;
 }
 
 function decodeSession(raw: string): AuthSessionUser | null {
   try {
-    const json = Buffer.from(raw, "base64url").toString("utf-8");
+    if (!raw || typeof raw !== "string") return null;
+
+    let payloadStr = raw;
+    if (raw.includes(".")) {
+      const [payload, signature] = raw.split(".");
+      if (!payload || !signature) return null;
+      if (!verifySignature(payload, signature, SESSION_SECRET)) {
+        return null;
+      }
+      payloadStr = payload;
+    }
+
+    const json = Buffer.from(payloadStr, "base64url").toString("utf-8");
     const user = JSON.parse(json) as AuthSessionUser;
     if (user && user.id && user.email) {
       return user;

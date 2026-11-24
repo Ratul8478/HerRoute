@@ -23,9 +23,8 @@
 ## Relationships
 
 - [LoginActivity.kt](LoginActivity.kt.md) (11 shared connections)
-- [.onCreate](onCreate.md) (3 shared connections)
+- [DashboardScreen.kt](DashboardScreen.kt.md) (4 shared connections)
 - [LoginScreen](LoginScreen.md) (2 shared connections)
-- [DashboardScreen.kt](DashboardScreen.kt.md) (1 shared connections)
 - [CommunityScreen.kt](CommunityScreen.kt.md) (1 shared connections)
 - [PrivateChatScreen.kt](PrivateChatScreen.kt.md) (1 shared connections)
 - [NormalizedPhoneResult](NormalizedPhoneResult.md) (1 shared connections)

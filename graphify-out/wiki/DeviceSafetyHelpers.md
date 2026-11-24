@@ -34,9 +34,9 @@
 ## Relationships
 
 - [GeoPointModel](GeoPointModel.md) (6 shared connections)
-- [DashboardScreen.kt](DashboardScreen.kt.md) (4 shared connections)
-- [SafeRouteMapScreen.kt](SafeRouteMapScreen.kt.md) (4 shared connections)
+- [DashboardScreen.kt](DashboardScreen.kt.md) (5 shared connections)
 - [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (3 shared connections)
+- [SafeRouteMapScreen.kt](SafeRouteMapScreen.kt.md) (3 shared connections)
 - [SafeHerViewModel](SafeHerViewModel.md) (3 shared connections)
 - [UiState](UiState.md) (2 shared connections)
 - [TripsScreen.kt](TripsScreen.kt.md) (2 shared connections)

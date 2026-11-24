@@ -33,7 +33,7 @@
 - [SafeHerViewModel](SafeHerViewModel.md) (7 shared connections)
 - [SafeHerRepository](SafeHerRepository.md) (5 shared connections)
 - [OtpSecurityGuard](OtpSecurityGuard.md) (2 shared connections)
-- [SafeRouteMapScreen.kt](SafeRouteMapScreen.kt.md) (2 shared connections)
+- [DashboardScreen.kt](DashboardScreen.kt.md) (2 shared connections)
 - [OtpSecurityAndCompanionsTest](OtpSecurityAndCompanionsTest.md) (1 shared connections)
 - [CommunityScreen.kt](CommunityScreen.kt.md) (1 shared connections)
 - [UiState](UiState.md) (1 shared connections)

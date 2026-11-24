@@ -22,10 +22,10 @@
 
 - [SafeHerViewModel](SafeHerViewModel.md) (6 shared connections)
 - [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (3 shared connections)
-- [SafeRouteMapScreen.kt](SafeRouteMapScreen.kt.md) (2 shared connections)
 - [DeviceSafetyHelpers](DeviceSafetyHelpers.md) (2 shared connections)
 - [Success](Success.md) (2 shared connections)
-- [DashboardScreen.kt](DashboardScreen.kt.md) (1 shared connections)
+- [DashboardScreen.kt](DashboardScreen.kt.md) (2 shared connections)
+- [SafeRouteMapScreen.kt](SafeRouteMapScreen.kt.md) (1 shared connections)
 - [UiState](UiState.md) (1 shared connections)
 - [TripCardResolution](TripCardResolution.md) (1 shared connections)
 

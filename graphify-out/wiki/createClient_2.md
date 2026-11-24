@@ -7,14 +7,16 @@
 ## Connections by Relation
 
 ### calls
-- getNearbySafetyResources() `EXTRACTED`
-- submitSafetyReportAction() `EXTRACTED`
 - getAuthenticatedUser() `EXTRACTED`
 - performModerationActionAction() `EXTRACTED`
+- getNearbySafetyResources() `EXTRACTED`
+- submitSafetyReportAction() `EXTRACTED`
+- signInAction() `EXTRACTED`
 - signUpAction() `EXTRACTED`
+- checkUserRoleAction() `EXTRACTED`
+- getAuditLogsAction() `EXTRACTED`
 - createCheckIn() `EXTRACTED`
 - getSafetyReportsFeedAction() `EXTRACTED`
-- signInAction() `EXTRACTED`
 - confirmCheckIn() `EXTRACTED`
 - getCheckIns() `EXTRACTED`
 - addTrustedContact() `EXTRACTED`
@@ -22,25 +24,23 @@
 - flagSafetyReportAction() `EXTRACTED`
 - createTrip() `EXTRACTED`
 - getTrips() `EXTRACTED`
-- getAuditLogsAction() `EXTRACTED`
 - signOutAction() `EXTRACTED`
+- cancelCheckIn() `EXTRACTED`
 - getTrustedContacts() `EXTRACTED`
-- getSharedTripByToken() `EXTRACTED`
-- getTripById() `EXTRACTED`
 - *…and 17 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - server.ts `EXTRACTED`
 
 ### imports
+- admin/actions.ts `EXTRACTED`
 - [trips/actions.ts](trips-actions.ts.md) `EXTRACTED`
 - [reports/actions.ts](reports-actions.ts.md) `EXTRACTED`
-- [admin/actions.ts](admin-actions.ts.md) `EXTRACTED`
 - checkins/actions.ts `EXTRACTED`
 - [auth/actions.ts](auth-actions.ts.md) `EXTRACTED`
-- [contacts/actions.ts](contacts-actions.ts.md) `EXTRACTED`
-- map/actions.ts `EXTRACTED`
 - session.ts `EXTRACTED`
+- [contacts/actions.ts](contacts-actions.ts.md) `EXTRACTED`
+- [map/actions.ts](map-actions.ts.md) `EXTRACTED`
 - [profile/actions.ts](profile-actions.ts.md) `EXTRACTED`
 - destinations/actions.ts `EXTRACTED`
 - profile/page.tsx `EXTRACTED`

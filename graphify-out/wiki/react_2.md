@@ -10,11 +10,11 @@
 - [package.json](package.json.md) `EXTRACTED`
 
 ### imports_from
-- admin/page.tsx `EXTRACTED`
+- [admin/page.tsx](admin-page.tsx.md) `EXTRACTED`
 - [explore/page.tsx](explore-page.tsx.md) `EXTRACTED`
 - check-ins/page.tsx `EXTRACTED`
 - \[id\]/page.tsx `EXTRACTED`
-- [MapCanvas.tsx](MapCanvas.tsx.md) `EXTRACTED`
+- MapCanvas.tsx `EXTRACTED`
 - SafetyReportsFeed.tsx `EXTRACTED`
 - [WeatherSafetyHub.tsx](WeatherSafetyHub.tsx.md) `EXTRACTED`
 - destinations/page.tsx `EXTRACTED`

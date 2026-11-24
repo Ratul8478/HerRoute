@@ -1,12 +1,13 @@
 # CommunityScreen.kt
 
-> 14 nodes
+> 15 nodes
 
 ## Key Concepts
 
 - **CommunityScreen.kt** (21 connections) — `legacy-android/app/src/main/java/com/example/ui/screens/CommunityScreen.kt`
 - **CommunityHubScreen()** (10 connections) — `legacy-android/app/src/main/java/com/example/ui/screens/CommunityScreen.kt`
 - **WomensCircleLobbyContent()** (10 connections) — `legacy-android/app/src/main/java/com/example/ui/screens/CommunityScreen.kt`
+- **CommunityRoom** (9 connections) — `legacy-android/app/src/main/java/com/example/data/model/SafeHerModels.kt`
 - **CommunityChatRoomView()** (7 connections) — `legacy-android/app/src/main/java/com/example/ui/screens/CommunityScreen.kt`
 - **CommunitySegmentTab()** (4 connections) — `legacy-android/app/src/main/java/com/example/ui/screens/CommunityScreen.kt`
 - **PaddingValues** (4 connections)
@@ -21,23 +22,24 @@
 
 ## Relationships
 
-- [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (7 shared connections)
-- [SafeHerViewModel](SafeHerViewModel.md) (4 shared connections)
+- [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (6 shared connections)
+- [SafeHerViewModel](SafeHerViewModel.md) (5 shared connections)
+- [DashboardScreen.kt](DashboardScreen.kt.md) (3 shared connections)
 - [PrivateChatScreen.kt](PrivateChatScreen.kt.md) (2 shared connections)
 - [UiState](UiState.md) (2 shared connections)
-- [SafeRouteMapScreen.kt](SafeRouteMapScreen.kt.md) (2 shared connections)
+- [SafeHerRepository](SafeHerRepository.md) (1 shared connections)
 - [CompanionsScreen.kt](CompanionsScreen.kt.md) (1 shared connections)
-- [DashboardScreen.kt](DashboardScreen.kt.md) (1 shared connections)
 - [.onCreate](onCreate.md) (1 shared connections)
 
 ## Source Files
 
+- `legacy-android/app/src/main/java/com/example/data/model/SafeHerModels.kt`
 - `legacy-android/app/src/main/java/com/example/ui/screens/CommunityScreen.kt`
 
 ## Audit Trail
 
-- EXTRACTED: 43 (91%)
-- INFERRED: 4 (9%)
+- EXTRACTED: 48 (92%)
+- INFERRED: 4 (8%)
 - AMBIGUOUS: 0 (0%)
 
 ---

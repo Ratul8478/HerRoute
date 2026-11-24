@@ -362,7 +362,37 @@ export async function deleteTripStop(stopId: string): Promise<ActionResult<{ id:
 
   try {
     const supabase = await createClient();
-    await supabase.from("trip_stops").delete().eq("id", stopId);
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+
+    if (!authError && user) {
+      // Enforce object-level authorization: ensure target stop belongs to a trip owned by caller
+      const { data: stopData } = await supabase
+        .from("trip_stops")
+        .select("id, trip_id")
+        .eq("id", stopId)
+        .single();
+
+      if (stopData) {
+        const { data: trip } = await supabase
+          .from("trips")
+          .select("id")
+          .eq("id", stopData.trip_id)
+          .eq("user_id", user.id)
+          .single();
+
+        if (trip) {
+          await supabase.from("trip_stops").delete().eq("id", stopId);
+        } else {
+          return {
+            success: false,
+            error: {
+              code: "UNAUTHORIZED",
+              message: "You are not authorized to delete stops from this trip.",
+            },
+          };
+        }
+      }
+    }
   } catch {
     // Fallback
   }

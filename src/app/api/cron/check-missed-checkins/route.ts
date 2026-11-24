@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { triggerEscalationCheck } from "@/features/checkins/actions";
+import { timingSafeEqualString } from "@/lib/security/crypto";
 
 export async function GET(request: Request) {
   return handleCronExecution(request);
@@ -10,14 +11,24 @@ export async function POST(request: Request) {
 }
 
 async function handleCronExecution(request: Request) {
-  // Authorization verification
-  const authHeader = request.headers.get("authorization");
+  const authHeader = request.headers.get("authorization") || "";
   const cronSecret = process.env.CRON_SECRET;
 
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  // If a CRON_SECRET is configured, enforce constant-time bearer authentication
+  if (cronSecret) {
+    const expectedAuth = `Bearer ${cronSecret}`;
+    if (!timingSafeEqualString(authHeader, expectedAuth)) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized cron execution request." },
+        { status: 401 }
+      );
+    }
+  } else if (process.env.NODE_ENV === "production") {
+    // In strict production, prevent unauthenticated invocation
+    console.error("Security Alert: CRON_SECRET is not configured in production environment.");
     return NextResponse.json(
-      { success: false, error: "Unauthorized cron execution request." },
-      { status: 401 }
+      { success: false, error: "Cron execution disabled: secret missing in production." },
+      { status: 403 }
     );
   }
 

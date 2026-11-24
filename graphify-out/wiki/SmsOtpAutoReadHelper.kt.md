@@ -19,7 +19,7 @@
 
 - [LoginActivity.kt](LoginActivity.kt.md) (2 shared connections)
 - [OtpSecurityGuard](OtpSecurityGuard.md) (1 shared connections)
-- [LocalNetworkActivityMonitor](LocalNetworkActivityMonitor.md) (1 shared connections)
+- [GeoPointModel](GeoPointModel.md) (1 shared connections)
 
 ## Source Files
 

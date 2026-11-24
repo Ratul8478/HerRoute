@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "next.config.ts": {
-    "mtime": 1795439045.4256299,
-    "seen": 1795510389.8249323,
-    "ast_hash": "a82514ffa561674f516f5cbf9b4c761b",
+    "mtime": 1795548931.6468503,
+    "seen": 1795549023.9107769,
+    "ast_hash": "b0982d6a8f6fbacf47c4e21860d9f15c",
     "semantic_hash": ""
   },
   "package.json": {
@@ -516,15 +516,15 @@
     "semantic_hash": ""
   },
   "src/app/admin/page.tsx": {
-    "mtime": 1795438678.6197333,
-    "seen": 1795510389.8249972,
-    "ast_hash": "d3b05b415930a778620543b1d62d4f3b",
+    "mtime": 1795548459.3268962,
+    "seen": 1795549023.9219801,
+    "ast_hash": "9d88324974de449e6840cb692d10c207",
     "semantic_hash": ""
   },
   "src/app/api/cron/check-missed-checkins/route.ts": {
-    "mtime": 1795411721.8419552,
-    "seen": 1795510389.8249993,
-    "ast_hash": "22898829754a9e16f4e4dbf694e0bc5d",
+    "mtime": 1795548321.0136952,
+    "seen": 1795549023.9219835,
+    "ast_hash": "88ad3f1bc466c37536fefce8262c865a",
     "semantic_hash": ""
   },
   "src/app/emergency/page.tsx": {
@@ -576,9 +576,9 @@
     "semantic_hash": ""
   },
   "src/features/admin/actions.ts": {
-    "mtime": 1795438588.8552184,
-    "seen": 1795510389.8250191,
-    "ast_hash": "1d31345d38372d1918bcd83d14601985",
+    "mtime": 1795548775.190153,
+    "seen": 1795549023.9248745,
+    "ast_hash": "f5cf6efb4c319fc65cdbef3f6a8b1911",
     "semantic_hash": ""
   },
   "src/features/admin/components/AdminStatsCards.tsx": {
@@ -612,9 +612,9 @@
     "semantic_hash": ""
   },
   "src/features/auth/actions.ts": {
-    "mtime": 1795534188.5012517,
-    "seen": 1795534682.2062771,
-    "ast_hash": "196753f06d2ca1ff4daabb52a04d1435",
+    "mtime": 1795548296.7109725,
+    "seen": 1795549023.9263813,
+    "ast_hash": "7403336e5edb980081c2a42979561e5d",
     "semantic_hash": ""
   },
   "src/features/auth/components/ForgotPasswordForm.tsx": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "src/features/checkins/actions.ts": {
-    "mtime": 1795411712.656273,
-    "seen": 1795510389.8250427,
-    "ast_hash": "7cc0c0169416f63c8957b8a125baf7d3",
+    "mtime": 1795548442.8672638,
+    "seen": 1795549023.9275818,
+    "ast_hash": "16faee6ed08f7aa7ef26f813b2c1b1b4",
     "semantic_hash": ""
   },
   "src/features/checkins/components/CheckInCard.tsx": {
@@ -1032,9 +1032,9 @@
     "semantic_hash": ""
   },
   "src/features/trips/actions.ts": {
-    "mtime": 1795379062.1920123,
-    "seen": 1795510389.825182,
-    "ast_hash": "d5f95dde66fef21d23b2f7e1b3561ab5",
+    "mtime": 1795548425.5643923,
+    "seen": 1795549023.9548647,
+    "ast_hash": "16680a5e6a583a0344a1a921b0916b10",
     "semantic_hash": ""
   },
   "src/features/trips/components/AddStopModal.tsx": {
@@ -1110,9 +1110,9 @@
     "semantic_hash": ""
   },
   "src/lib/security/crypto.ts": {
-    "mtime": 1795375394.1564825,
-    "seen": 1795510389.8252077,
-    "ast_hash": "7049296460b65e832ac21bfe61134e0f",
+    "mtime": 1795548239.4897559,
+    "seen": 1795549023.9604828,
+    "ast_hash": "3657902abecbb41a7a62d5c434103ca7",
     "semantic_hash": ""
   },
   "src/lib/supabase/client.ts": {
@@ -1302,9 +1302,9 @@
     "semantic_hash": ""
   },
   "vitest.config.ts": {
-    "mtime": 1795368011.6674716,
-    "seen": 1795510389.8252664,
-    "ast_hash": "c2bb0b423ce61cbf40315a4575565f7e",
+    "mtime": 1795548798.4350183,
+    "seen": 1795549023.9794736,
+    "ast_hash": "a88b1760c240e2d0ed558e72dd35e34d",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1584,9 +1584,9 @@
     "semantic_hash": ""
   },
   "src/lib/auth/session.ts": {
-    "mtime": 1795534369.181441,
-    "seen": 1795534682.2598553,
-    "ast_hash": "f2fc4dedc1b10fbc4c120b73495992be",
+    "mtime": 1795548267.1240523,
+    "seen": 1795549023.9600992,
+    "ast_hash": "fca8cd18d96705d9242bb2b359d741c7",
     "semantic_hash": ""
   },
   "DEPLOYMENT_RUNBOOK.md": {
@@ -1599,6 +1599,12 @@
     "mtime": 1795535286.651492,
     "seen": 1795535942.3527822,
     "ast_hash": "1ff8957b0dd3d3a60e387bb6b7dc238b",
+    "semantic_hash": ""
+  },
+  "tests/security/vulnerability_remediation.test.ts": {
+    "mtime": 1795548505.179276,
+    "seen": 1795549023.9639924,
+    "ast_hash": "c85b54c2e0dd9b4b53442da3f931ca0c",
     "semantic_hash": ""
   }
 }
