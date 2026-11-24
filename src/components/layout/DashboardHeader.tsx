@@ -17,6 +17,7 @@ export function DashboardHeader({ userEmail }: { userEmail?: string }) {
     { label: "Dashboard", href: "/dashboard" },
     { label: "Live Safety Map", href: "/explore" },
     { label: "Live Guardian", href: "/active-journey" },
+    { label: "Medical Pass", href: "/medical-emergency" },
     { label: "Safety Dossier", href: "/trip-dossier" },
     { label: "Weather Safety", href: "/weather-safety" },
     { label: "Report Hazard", href: "/report-incident" },

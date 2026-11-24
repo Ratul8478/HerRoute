@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Shield, Clock, MapPin, PhoneCall, Plus, CheckCircle2, Navigation } from "lucide-react";
+import { Shield, Clock, MapPin, PhoneCall, Plus, CheckCircle2, Navigation, HeartPulse } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -134,6 +134,16 @@ export default async function DashboardPage() {
                 Live Journey Guardian (Cab Alarm)
               </span>
               <span className="text-emerald-400">Launch →</span>
+            </Link>
+            <Link
+              href="/medical-emergency"
+              className="w-full py-2 px-3.5 rounded-xl bg-red-950/60 hover:bg-red-900/60 border border-red-800 text-red-200 text-xs font-semibold transition flex items-center justify-between"
+            >
+              <span className="flex items-center gap-1.5">
+                <HeartPulse className="w-3.5 h-3.5 text-red-400" />
+                Emergency Medical & Lockscreen QR
+              </span>
+              <span className="text-red-400">Lockscreen Pass →</span>
             </Link>
             <Link
               href="/trip-dossier"
