@@ -30,17 +30,17 @@
 
 ## Relationships
 
-- [database.types.ts](database.types.ts.md) (2 shared connections)
+- [supabase/middleware.ts](supabase-middleware.ts.md) (2 shared connections)
 - [cn.ts](cn.ts.md) (2 shared connections)
 - [lucide-react](lucide-react.md) (1 shared connections)
 - [next](next.md) (1 shared connections)
 - [react](react.md) (1 shared connections)
-- [emergency/page.tsx](emergency-page.tsx.md) (1 shared connections)
+- [profile/actions.ts](profile-actions.ts.md) (1 shared connections)
 - [vitest](vitest.md) (1 shared connections)
 - [dependencies](dependencies.md) (1 shared connections)
 - [devDependencies](devDependencies.md) (1 shared connections)
 - [scripts](scripts.md) (1 shared connections)
-- [map/types.ts](map-types.ts.md) (1 shared connections)
+- [MapCanvas.tsx](MapCanvas.tsx.md) (1 shared connections)
 
 ## Source Files
 

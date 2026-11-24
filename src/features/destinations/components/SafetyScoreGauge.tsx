@@ -12,27 +12,27 @@ export function SafetyScoreGauge({ score, label, size = "md" }: SafetyScoreGauge
   const getScoreTheme = (val: number) => {
     if (val >= 9.0) {
       return {
-        bg: "bg-emerald-50 border-emerald-200 text-emerald-800",
+        bg: "bg-emerald-950/70 border-emerald-800/80 text-emerald-300",
         badge: "bg-emerald-600 text-white",
         desc: "Highest Confidence",
       };
     }
     if (val >= 8.0) {
       return {
-        bg: "bg-blue-50 border-blue-200 text-blue-800",
+        bg: "bg-blue-950/70 border-blue-800/80 text-blue-300",
         badge: "bg-blue-600 text-white",
         desc: "High Safety",
       };
     }
     if (val >= 7.0) {
       return {
-        bg: "bg-amber-50 border-amber-200 text-amber-800",
+        bg: "bg-amber-950/70 border-amber-800/80 text-amber-300",
         badge: "bg-amber-600 text-white",
         desc: "Moderate Caution",
       };
     }
     return {
-      bg: "bg-rose-50 border-rose-200 text-rose-800",
+      bg: "bg-rose-950/70 border-rose-800/80 text-rose-300",
       badge: "bg-rose-600 text-white",
       desc: "High Vigilance",
     };

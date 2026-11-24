@@ -414,9 +414,9 @@
     "semantic_hash": ""
   },
   "src/app/(dashboard)/dashboard/page.tsx": {
-    "mtime": 1795532009.82302,
-    "seen": 1795532260.4669685,
-    "ast_hash": "621871f33a856efa47508b65814c695c",
+    "mtime": 1795534289.6748605,
+    "seen": 1795534682.1886647,
+    "ast_hash": "f6b90bf206231171378690be91ce1345",
     "semantic_hash": ""
   },
   "src/app/(dashboard)/destinations/[slug]/page.tsx": {
@@ -438,9 +438,9 @@
     "semantic_hash": ""
   },
   "src/app/(dashboard)/layout.tsx": {
-    "mtime": 1795375506.382646,
-    "seen": 1795510389.824964,
-    "ast_hash": "82380919d18c340e20064a3a0b75c111",
+    "mtime": 1795534275.7106757,
+    "seen": 1795534682.1903226,
+    "ast_hash": "cf10be316f7faa9a85f1ae9f50b114cf",
     "semantic_hash": ""
   },
   "src/app/(dashboard)/legal-rights/page.tsx": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "src/app/(dashboard)/profile/page.tsx": {
-    "mtime": 1795375601.7287047,
-    "seen": 1795510389.8249679,
-    "ast_hash": "149e85224be8316c63bde5ac939ea86a",
+    "mtime": 1795534325.6366374,
+    "seen": 1795534682.1913128,
+    "ast_hash": "292a0062148479c529a9e54da5f2953e",
     "semantic_hash": ""
   },
   "src/app/(dashboard)/report-incident/page.tsx": {
@@ -612,9 +612,9 @@
     "semantic_hash": ""
   },
   "src/features/auth/actions.ts": {
-    "mtime": 1795375406.2171829,
-    "seen": 1795510389.8250318,
-    "ast_hash": "7e0fd9293ae987e02c261956ad9fc6cb",
+    "mtime": 1795534188.5012517,
+    "seen": 1795534682.2062771,
+    "ast_hash": "196753f06d2ca1ff4daabb52a04d1435",
     "semantic_hash": ""
   },
   "src/features/auth/components/ForgotPasswordForm.tsx": {
@@ -624,21 +624,21 @@
     "semantic_hash": ""
   },
   "src/features/auth/components/LoginForm.tsx": {
-    "mtime": 1795375421.2096589,
-    "seen": 1795510389.8250363,
-    "ast_hash": "d9e82c3dc5881c55973159989a4b1e07",
+    "mtime": 1795534245.3204942,
+    "seen": 1795534682.20668,
+    "ast_hash": "4dc449d16f79a7174e47037c5dbae5de",
     "semantic_hash": ""
   },
   "src/features/auth/components/RegisterForm.tsx": {
-    "mtime": 1795375437.6729598,
-    "seen": 1795510389.8250384,
-    "ast_hash": "8e418c4bcc3c074e99a12d2a5a9affb2",
+    "mtime": 1795534258.221343,
+    "seen": 1795534682.2066834,
+    "ast_hash": "0d485c702b4acf7ba5f52f0a4b3911f0",
     "semantic_hash": ""
   },
   "src/features/auth/schemas.ts": {
-    "mtime": 1795375378.3232203,
-    "seen": 1795510389.8250403,
-    "ast_hash": "1f1a8ca306b11e01e9022c2c4469d207",
+    "mtime": 1795534430.4088943,
+    "seen": 1795534682.2066858,
+    "ast_hash": "fe309fd08089b38601f0dbd546a5bcba",
     "semantic_hash": ""
   },
   "src/features/checkins/actions.ts": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "src/middleware.ts": {
-    "mtime": 1795418454.1650355,
-    "seen": 1795510389.8252172,
-    "ast_hash": "ba2896b6a96ac508c13baf43a0ac7ef8",
+    "mtime": 1795534207.0055838,
+    "seen": 1795534682.2683573,
+    "ast_hash": "04f4deb9702c649468d81479e94d2a2b",
     "semantic_hash": ""
   },
   "src/types/actions.ts": {
@@ -1182,9 +1182,9 @@
     "semantic_hash": ""
   },
   "tests/unit/auth.test.ts": {
-    "mtime": 1795375612.3023138,
-    "seen": 1795510389.8252306,
-    "ast_hash": "0d05ed053288aedf690b28d7e93e5362",
+    "mtime": 1795534391.2521017,
+    "seen": 1795534682.271155,
+    "ast_hash": "217506a4d90dafe07d9b7216a97b9ae9",
     "semantic_hash": ""
   },
   "tests/unit/checkins.test.ts": {
@@ -1581,6 +1581,18 @@
     "mtime": 1795532734.0001998,
     "seen": 1795533085.1007597,
     "ast_hash": "0514e03f7f5bf6bfd0d111efe52f8b65",
+    "semantic_hash": ""
+  },
+  "src/lib/auth/session.ts": {
+    "mtime": 1795534369.181441,
+    "seen": 1795534682.2598553,
+    "ast_hash": "f2fc4dedc1b10fbc4c120b73495992be",
+    "semantic_hash": ""
+  },
+  "DEPLOYMENT_RUNBOOK.md": {
+    "mtime": 1795533192.3151577,
+    "seen": 1795534682.2842865,
+    "ast_hash": "60e146d3fa7996f745b4db15c6322e6f",
     "semantic_hash": ""
   }
 }

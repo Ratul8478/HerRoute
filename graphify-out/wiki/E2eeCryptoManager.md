@@ -34,7 +34,7 @@
 ## Relationships
 
 - [DeviceSafetyHelpers](DeviceSafetyHelpers.md) (2 shared connections)
-- [GeminiSafetyService](GeminiSafetyService.md) (1 shared connections)
+- [TripCardResolution](TripCardResolution.md) (1 shared connections)
 - [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (1 shared connections)
 - [GeoPointModel](GeoPointModel.md) (1 shared connections)
 

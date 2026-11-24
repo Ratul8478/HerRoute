@@ -10,7 +10,8 @@ import type { DestinationSummary, DestinationDetail } from "./types";
  */
 export async function getDestinations(
   searchQuery?: string,
-  stateFilter?: string
+  stateFilter?: string,
+  regionFilter?: string
 ): Promise<ActionResult<DestinationSummary[]>> {
   try {
     const supabase = await createClient();
@@ -19,7 +20,7 @@ export async function getDestinations(
       .from("destinations")
       .select("id, name, state, country, overview_text, last_verified_at");
 
-    if (stateFilter && stateFilter !== "all") {
+    if (stateFilter && stateFilter !== "all" && stateFilter !== "All") {
       query = query.eq("state", stateFilter);
     }
 
@@ -31,15 +32,16 @@ export async function getDestinations(
 
     if (!error && data && data.length > 0) {
       // Map database rows and augment with curated safety intelligence scores
-      const summaries: DestinationSummary[] = data.map((row) => {
+      let summaries: DestinationSummary[] = data.map((row) => {
         const curated = CURATED_DESTINATIONS.find((d) => d.name.toLowerCase() === row.name.toLowerCase());
-        const slug = row.name.toLowerCase().replace(/\s+/g, "-");
+        const slug = curated ? curated.slug : row.name.toLowerCase().replace(/\s+/g, "-");
 
         return {
           id: row.id,
           name: row.name,
           slug,
           state: row.state,
+          region: curated?.region,
           country: row.country,
           latitude: curated ? curated.latitude : 20.5937,
           longitude: curated ? curated.longitude : 78.9629,
@@ -53,6 +55,10 @@ export async function getDestinations(
         };
       });
 
+      if (regionFilter && regionFilter !== "All" && regionFilter !== "all") {
+        summaries = summaries.filter((s) => s.region?.toLowerCase() === regionFilter.toLowerCase());
+      }
+
       return { success: true, data: summaries };
     }
   } catch {
@@ -62,14 +68,22 @@ export async function getDestinations(
   // Resilient fallback with filtering
   let results = [...CURATED_DESTINATIONS];
 
-  if (stateFilter && stateFilter !== "all") {
+  if (regionFilter && regionFilter !== "All" && regionFilter !== "all") {
+    results = results.filter((d) => d.region?.toLowerCase() === regionFilter.toLowerCase());
+  }
+
+  if (stateFilter && stateFilter !== "All" && stateFilter !== "all") {
     results = results.filter((d) => d.state.toLowerCase() === stateFilter.toLowerCase());
   }
 
   if (searchQuery && searchQuery.trim().length > 0) {
     const q = searchQuery.toLowerCase().trim();
     results = results.filter(
-      (d) => d.name.toLowerCase().includes(q) || d.overviewText.toLowerCase().includes(q)
+      (d) =>
+        d.name.toLowerCase().includes(q) ||
+        d.state.toLowerCase().includes(q) ||
+        (d.region && d.region.toLowerCase().includes(q)) ||
+        d.overviewText.toLowerCase().includes(q)
     );
   }
 
@@ -78,6 +92,7 @@ export async function getDestinations(
     name: d.name,
     slug: d.slug,
     state: d.state,
+    region: d.region,
     country: d.country,
     latitude: d.latitude,
     longitude: d.longitude,

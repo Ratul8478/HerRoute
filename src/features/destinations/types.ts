@@ -1,10 +1,32 @@
 import type { NearbyResource } from "@/features/map/types";
 
+export type IndianRegion =
+  | "North"
+  | "South"
+  | "East"
+  | "West"
+  | "Central"
+  | "North-East"
+  | "Union Territory";
+
+export interface IndianStateInfo {
+  name: string;
+  code: string;
+  capital: string;
+  hubCity: string;
+  hubSlug: string;
+  region: IndianRegion;
+  type: "state" | "union_territory";
+  womenHelpline: string;
+  policeControl: string;
+}
+
 export interface DestinationSummary {
   id: string;
   name: string;
   slug: string;
   state: string;
+  region?: IndianRegion;
   country: string;
   latitude: number;
   longitude: number;

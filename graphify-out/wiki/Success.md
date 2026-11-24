@@ -19,10 +19,10 @@
 
 ## Relationships
 
-- [SafeHerViewModel](SafeHerViewModel.md) (11 shared connections)
-- [AiTaskState](AiTaskState.md) (3 shared connections)
-- [SafetyArea](SafetyArea.md) (1 shared connections)
-- [CommunityScreen.kt](CommunityScreen.kt.md) (1 shared connections)
+- [SafeHerViewModel](SafeHerViewModel.md) (12 shared connections)
+- [TripsScreen.kt](TripsScreen.kt.md) (2 shared connections)
+- [GeoPointModel](GeoPointModel.md) (1 shared connections)
+- [UiState](UiState.md) (1 shared connections)
 - [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (1 shared connections)
 
 ## Source Files

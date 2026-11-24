@@ -33,16 +33,14 @@
 
 ## Relationships
 
-- [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (17 shared connections)
-- [CompanionsScreen.kt](CompanionsScreen.kt.md) (7 shared connections)
-- [SafetyArea](SafetyArea.md) (5 shared connections)
+- [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (22 shared connections)
+- [GeoPointModel](GeoPointModel.md) (7 shared connections)
+- [CompanionsScreen.kt](CompanionsScreen.kt.md) (5 shared connections)
 - [DashboardScreen.kt](DashboardScreen.kt.md) (3 shared connections)
 - [SafeHerViewModel](SafeHerViewModel.md) (2 shared connections)
-- [GeoPointModel](GeoPointModel.md) (2 shared connections)
-- [PrivateChatScreen.kt](PrivateChatScreen.kt.md) (2 shared connections)
-- [CommunityScreen.kt](CommunityScreen.kt.md) (2 shared connections)
-- [GeminiSafetyService](GeminiSafetyService.md) (1 shared connections)
+- [TripCardResolution](TripCardResolution.md) (1 shared connections)
 - [DeviceSafetyHelpers](DeviceSafetyHelpers.md) (1 shared connections)
+- [UiState](UiState.md) (1 shared connections)
 
 ## Source Files
 
