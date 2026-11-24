@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Shield, Clock, MapPin, PhoneCall, Plus, CheckCircle2, Navigation, HeartPulse } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Traveler Dashboard — HerRoute",
@@ -9,20 +9,8 @@ export const metadata: Metadata = {
 };
 
 export default async function DashboardPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  let displayName = "Traveler";
-  if (user) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("display_name")
-      .eq("id", user.id)
-      .single();
-    if (profile?.display_name) {
-      displayName = profile.display_name;
-    }
-  }
+  const user = await getAuthenticatedUser();
+  const displayName = user?.displayName || "Traveler";
 
   return (
     <div className="space-y-6">

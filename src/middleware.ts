@@ -18,10 +18,15 @@ export async function middleware(request: NextRequest) {
   // Update session cookies via Supabase SSR
   const response = await updateSession(request);
 
-  // Check if session exists in cookies
+  // Check if session exists in cookies (Supabase chunked + application session)
+  const allCookies = request.cookies.getAll();
   const hasAuthToken =
-    request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.endsWith("-auth-token")) ||
-    request.cookies.has("supabase-auth-token");
+    request.cookies.has("herroute-session") ||
+    request.cookies.has("supabase-auth-token") ||
+    request.cookies.has("sb-local-auth-token") ||
+    allCookies.some(
+      (c) => c.name.startsWith("sb-") && (c.name.includes("-auth-token") || c.name.includes("auth-token"))
+    );
 
   const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   const isAuthRoute = AUTH_ROUTES.some((route) => pathname.startsWith(route));

@@ -38,13 +38,12 @@ export function RegisterForm() {
 
       if (!res.success) {
         setErrorMessage(res.error.message);
+        setIsLoading(false);
       } else {
-        router.push("/dashboard");
-        router.refresh();
+        window.location.href = "/dashboard";
       }
     } catch {
       setErrorMessage("An unexpected network error occurred. Please try again.");
-    } finally {
       setIsLoading(false);
     }
   };

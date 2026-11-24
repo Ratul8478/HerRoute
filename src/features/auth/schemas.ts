@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeIndianPhoneNumber } from "@/features/contacts/schemas";
 
 export const SignUpSchema = z.object({
   email: z
@@ -19,9 +20,15 @@ export const SignUpSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^(\+91[\-\s]?)?[0]?(91)?[6789]\d{9}$/, {
-      message: "Please enter a valid 10-digit Indian phone number",
-    })
+    .refine(
+      (val) => {
+        if (!val || val === "") return true;
+        return normalizeIndianPhoneNumber(val) !== null;
+      },
+      {
+        message: "Please enter a valid 10-digit Indian phone number",
+      }
+    )
     .optional()
     .or(z.literal("")),
   consentAccepted: z.literal(true, {
