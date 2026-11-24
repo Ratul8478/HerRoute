@@ -3,15 +3,21 @@
  * Designed for Indian Transit Survival: Low/Zero Network Resilience
  */
 
-const CACHE_NAME = "herroute-safety-v1";
+const CACHE_NAME = "herroute-safety-v2";
 const OFFLINE_URL = "/offline";
 
 const PRECACHE_ASSETS = [
   "/",
   OFFLINE_URL,
   "/emergency",
+  "/trip-dossier",
+  "/medical-emergency",
+  "/legal-rights",
+  "/transit-safety",
   "/manifest.json",
   "/icons/icon.svg",
+  "/icons/icon-192x192.png",
+  "/icons/icon-512x512.png",
 ];
 
 self.addEventListener("install", (event) => {

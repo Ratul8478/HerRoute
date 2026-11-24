@@ -49,6 +49,20 @@
       "description": "Interactive safety score and nearby stations",
       "url": "/explore",
       "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Emergency Medical Pass",
+      "short_name": "Medical Pass",
+      "description": "First-Responder Vitals, Blood Group & Lockscreen QR",
+      "url": "/medical-emergency",
+      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Offline Safety Dossier",
+      "short_name": "Pocket Pass",
+      "description": "Printable wallet card with local police stations & Zero FIR",
+      "url": "/trip-dossier",
+      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
     }
   ]
 }
