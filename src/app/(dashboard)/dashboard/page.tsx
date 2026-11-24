@@ -136,6 +136,13 @@ export default async function DashboardPage() {
               <span className="text-emerald-400">Launch →</span>
             </Link>
             <Link
+              href="/trip-dossier"
+              className="w-full py-2 px-3.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 border border-rose-800 text-rose-200 text-xs font-semibold transition flex items-center justify-between"
+            >
+              <span>Offline Dossier & Pocket Pass</span>
+              <span className="text-rose-400">Print Card →</span>
+            </Link>
+            <Link
               href="/weather-safety"
               className="w-full py-2 px-3.5 rounded-xl bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-800 text-cyan-200 text-xs font-semibold transition flex items-center justify-between"
             >
