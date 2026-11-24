@@ -15,12 +15,11 @@
 
 ## Relationships
 
+- [DashboardScreen.kt](DashboardScreen.kt.md) (4 shared connections)
 - [.onCreate](onCreate.md) (3 shared connections)
-- [DashboardScreen.kt](DashboardScreen.kt.md) (3 shared connections)
-- [GeoPointModel](GeoPointModel.md) (1 shared connections)
+- [SafetyArea](SafetyArea.md) (1 shared connections)
 - [SafeRouteMapScreen.kt](SafeRouteMapScreen.kt.md) (1 shared connections)
 - [LoginActivity.kt](LoginActivity.kt.md) (1 shared connections)
-- [SafeHerThemeTokens](SafeHerThemeTokens.md) (1 shared connections)
 
 ## Source Files
 

@@ -1,6 +1,6 @@
 # CompanionsScreen.kt
 
-> 22 nodes
+> 23 nodes
 
 ## Key Concepts
 
@@ -9,6 +9,7 @@
 - **CompanionsScreen()** (11 connections) — `legacy-android/app/src/main/java/com/example/ui/screens/CompanionsScreen.kt`
 - **CompanionConnection** (10 connections) — `legacy-android/app/src/main/java/com/example/data/model/SafeHerModels.kt`
 - **CompanionVerificationBadge** (9 connections) — `legacy-android/app/src/main/java/com/example/data/model/SafeHerModels.kt`
+- **Booking** (8 connections) — `legacy-android/app/src/main/java/com/example/data/model/SafeHerModels.kt`
 - **VettedCompanionCard()** (5 connections) — `legacy-android/app/src/main/java/com/example/ui/screens/CompanionsScreen.kt`
 - **BookingRequestDialog()** (4 connections) — `legacy-android/app/src/main/java/com/example/ui/screens/CompanionsScreen.kt`
 - **ConnectionRequestDialog()** (4 connections) — `legacy-android/app/src/main/java/com/example/ui/screens/CompanionsScreen.kt`
@@ -29,16 +30,15 @@
 
 ## Relationships
 
-- [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (11 shared connections)
+- [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (12 shared connections)
+- [SafeHerRepository](SafeHerRepository.md) (7 shared connections)
 - [SafeHerViewModel](SafeHerViewModel.md) (7 shared connections)
-- [SafeHerRepository](SafeHerRepository.md) (5 shared connections)
 - [OtpSecurityGuard](OtpSecurityGuard.md) (2 shared connections)
+- [CommunityScreen.kt](CommunityScreen.kt.md) (2 shared connections)
+- [DashboardScreen.kt](DashboardScreen.kt.md) (2 shared connections)
 - [OtpSecurityAndCompanionsTest](OtpSecurityAndCompanionsTest.md) (1 shared connections)
-- [CommunityScreen.kt](CommunityScreen.kt.md) (1 shared connections)
-- [Canvas](Canvas.md) (1 shared connections)
-- [UiState](UiState.md) (1 shared connections)
+- [AiTaskState](AiTaskState.md) (1 shared connections)
 - [DeviceSafetyHelpers](DeviceSafetyHelpers.md) (1 shared connections)
-- [SafeHerThemeTokens](SafeHerThemeTokens.md) (1 shared connections)
 
 ## Source Files
 
@@ -48,7 +48,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 69 (99%)
+- EXTRACTED: 75 (99%)
 - INFERRED: 1 (1%)
 - AMBIGUOUS: 0 (0%)
 

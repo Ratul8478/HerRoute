@@ -20,7 +20,7 @@
 - [TripsScreen.kt](TripsScreen.kt.md) `EXTRACTED`
 - SafeHerSecurityAndCryptoTest.kt `EXTRACTED`
 - SosComponents.kt `EXTRACTED`
-- AccountHubScreen.kt `EXTRACTED`
+- [AccountHubScreen.kt](AccountHubScreen.kt.md) `EXTRACTED`
 
 ### method
 - .getVibrator() `EXTRACTED`

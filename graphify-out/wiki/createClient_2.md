@@ -1,6 +1,6 @@
 # createClient()
 
-> God node · 51 connections · `src/lib/supabase/server.ts`
+> God node · 49 connections · `src/lib/supabase/server.ts`
 
 **Community:** [createClient](createClient.md)
 
@@ -9,9 +9,12 @@
 ### calls
 - getNearbySafetyResources() `EXTRACTED`
 - submitSafetyReportAction() `EXTRACTED`
+- getAuthenticatedUser() `EXTRACTED`
 - performModerationActionAction() `EXTRACTED`
+- signUpAction() `EXTRACTED`
 - createCheckIn() `EXTRACTED`
 - getSafetyReportsFeedAction() `EXTRACTED`
+- signInAction() `EXTRACTED`
 - confirmCheckIn() `EXTRACTED`
 - getCheckIns() `EXTRACTED`
 - addTrustedContact() `EXTRACTED`
@@ -20,31 +23,27 @@
 - createTrip() `EXTRACTED`
 - getTrips() `EXTRACTED`
 - getAuditLogsAction() `EXTRACTED`
+- signOutAction() `EXTRACTED`
 - getTrustedContacts() `EXTRACTED`
 - getSharedTripByToken() `EXTRACTED`
 - getTripById() `EXTRACTED`
-- checkUserRoleAction() `EXTRACTED`
-- signUpAction() `EXTRACTED`
-- cancelCheckIn() `EXTRACTED`
-- deleteTrustedContact() `EXTRACTED`
-- *…and 18 more `calls` connection(s) not listed (lowest-degree first to go)*
+- *…and 17 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - server.ts `EXTRACTED`
 
 ### imports
 - trips/actions.ts `EXTRACTED`
-- reports/actions.ts `EXTRACTED`
+- [reports/actions.ts](reports-actions.ts.md) `EXTRACTED`
 - [admin/actions.ts](admin-actions.ts.md) `EXTRACTED`
 - [checkins/actions.ts](checkins-actions.ts.md) `EXTRACTED`
 - [auth/actions.ts](auth-actions.ts.md) `EXTRACTED`
-- [contacts/actions.ts](contacts-actions.ts.md) `EXTRACTED`
+- contacts/actions.ts `EXTRACTED`
 - [map/actions.ts](map-actions.ts.md) `EXTRACTED`
-- profile/actions.ts `EXTRACTED`
+- [session.ts](session.ts.md) `EXTRACTED`
+- [profile/actions.ts](profile-actions.ts.md) `EXTRACTED`
 - [destinations/actions.ts](destinations-actions.ts.md) `EXTRACTED`
 - profile/page.tsx `EXTRACTED`
-- (dashboard)/layout.tsx `EXTRACTED`
-- dashboard/page.tsx `EXTRACTED`
 
 ---
 

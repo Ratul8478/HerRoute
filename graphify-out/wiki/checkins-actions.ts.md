@@ -1,6 +1,6 @@
 # checkins/actions.ts
 
-> 35 nodes
+> 40 nodes
 
 ## Key Concepts
 
@@ -15,35 +15,38 @@
 - **CheckInCountdown.tsx** (8 connections) — `src/features/checkins/components/CheckInCountdown.tsx`
 - **checkins/schemas.ts** (8 connections) — `src/features/checkins/schemas.ts`
 - **checkins.test.ts** (8 connections) — `tests/unit/checkins.test.ts`
+- **cron.test.ts** (8 connections) — `tests/unit/cron.test.ts`
 - **confirmCheckIn()** (7 connections) — `src/features/checkins/actions.ts`
 - **getCheckIns()** (7 connections) — `src/features/checkins/actions.ts`
+- **route.ts** (6 connections) — `src/app/api/cron/check-missed-checkins/route.ts`
 - **cancelCheckIn()** (5 connections) — `src/features/checkins/actions.ts`
+- **triggerEscalationCheck()** (5 connections) — `src/features/checkins/actions.ts`
 - **CheckInStatus** (4 connections) — `src/types/database.types.ts`
+- **handleCronExecution()** (4 connections) — `src/app/api/cron/check-missed-checkins/route.ts`
 - **enrichCheckIn()** (4 connections) — `src/features/checkins/actions.ts`
 - **__resetMockCheckIns()** (4 connections) — `src/features/checkins/actions.ts`
 - **QuickConfirmButton()** (4 connections) — `src/features/checkins/components/QuickConfirmButton.tsx`
 - **CreateCheckInModalProps** (3 connections) — `src/features/checkins/components/CreateCheckInModal.tsx`
-- **CheckInsPage()** (3 connections) — `src/app/(dashboard)/check-ins/page.tsx`
-- **getActiveCheckIn()** (3 connections) — `src/features/checkins/actions.ts`
-- **CheckInCard()** (3 connections) — `src/features/checkins/components/CheckInCard.tsx`
-- **CheckInCountdown()** (3 connections) — `src/features/checkins/components/CheckInCountdown.tsx`
-- **CreateCheckInModal()** (3 connections) — `src/features/checkins/components/CreateCheckInModal.tsx`
-- **CheckInCardProps** (2 connections) — `src/features/checkins/components/CheckInCard.tsx`
-- *... and 10 more nodes in this community*
+- **GET()** (3 connections) — `src/app/api/cron/check-missed-checkins/route.ts`
+- **POST()** (3 connections) — `src/app/api/cron/check-missed-checkins/route.ts`
+- *... and 15 more nodes in this community*
 
 ## Relationships
 
-- [react](react.md) (13 shared connections)
-- [lucide-react](lucide-react.md) (9 shared connections)
-- [vitest](vitest.md) (6 shared connections)
-- [createClient](createClient.md) (5 shared connections)
+- [trips/types.ts](trips-types.ts.md) (8 shared connections)
+- [createClient](createClient.md) (6 shared connections)
+- [e2e_lifecycle.test.ts](e2e_lifecycle.test.ts.md) (5 shared connections)
+- [lucide-react](lucide-react.md) (5 shared connections)
+- [react](react.md) (5 shared connections)
 - [database.types.ts](database.types.ts.md) (4 shared connections)
-- [contacts/actions.ts](contacts-actions.ts.md) (2 shared connections)
+- [destinations/actions.ts](destinations-actions.ts.md) (2 shared connections)
+- [vitest](vitest.md) (2 shared connections)
 - [emergency/page.tsx](emergency-page.tsx.md) (1 shared connections)
 
 ## Source Files
 
 - `src/app/(dashboard)/check-ins/page.tsx`
+- `src/app/api/cron/check-missed-checkins/route.ts`
 - `src/features/checkins/actions.ts`
 - `src/features/checkins/components/CheckInCard.tsx`
 - `src/features/checkins/components/CheckInCountdown.tsx`
@@ -53,10 +56,11 @@
 - `src/features/checkins/types.ts`
 - `src/types/database.types.ts`
 - `tests/unit/checkins.test.ts`
+- `tests/unit/cron.test.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 127 (100%)
+- EXTRACTED: 139 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

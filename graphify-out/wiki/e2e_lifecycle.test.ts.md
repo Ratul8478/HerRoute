@@ -1,21 +1,20 @@
-# contacts/actions.ts
+# e2e_lifecycle.test.ts
 
-> 28 nodes
+> 25 nodes
 
 ## Key Concepts
 
+- **e2e_lifecycle.test.ts** (33 connections) — `tests/integration/e2e_lifecycle.test.ts`
 - **contacts/actions.ts** (19 connections) — `src/features/contacts/actions.ts`
-- **types/actions.ts** (13 connections) — `src/types/actions.ts`
 - **trusted-contacts/page.tsx** (12 connections) — `src/app/(dashboard)/trusted-contacts/page.tsx`
-- **ActionResult** (11 connections) — `src/types/actions.ts`
 - **AddContactModal.tsx** (10 connections) — `src/features/contacts/components/AddContactModal.tsx`
 - **contacts.test.ts** (9 connections) — `tests/unit/contacts.test.ts`
+- **normalizeIndianPhoneNumber()** (8 connections) — `src/features/contacts/schemas.ts`
+- **contacts/schemas.ts** (8 connections) — `src/features/contacts/schemas.ts`
 - **TrustedContact** (7 connections) — `src/features/contacts/types.ts`
 - **addTrustedContact()** (7 connections) — `src/features/contacts/actions.ts`
 - **ContactCard.tsx** (7 connections) — `src/features/contacts/components/ContactCard.tsx`
-- **contacts/schemas.ts** (7 connections) — `src/features/contacts/schemas.ts`
 - **getTrustedContacts()** (6 connections) — `src/features/contacts/actions.ts`
-- **normalizeIndianPhoneNumber()** (6 connections) — `src/features/contacts/schemas.ts`
 - **contacts/types.ts** (6 connections) — `src/features/contacts/types.ts`
 - **deleteTrustedContact()** (5 connections) — `src/features/contacts/actions.ts`
 - **createContactSchema** (4 connections) — `src/features/contacts/schemas.ts`
@@ -28,21 +27,22 @@
 - **CreateContactInput** (2 connections) — `src/features/contacts/schemas.ts`
 - **RelationshipType** (2 connections) — `src/features/contacts/types.ts`
 - **ContactCard()** (2 connections) — `src/features/contacts/components/ContactCard.tsx`
-- **ActionError** (1 connections) — `src/types/actions.ts`
-- *... and 3 more nodes in this community*
+- **buildOfflineDistressSms()** (1 connections) — `tests/security/offline_and_realworld.test.ts`
+- **mockContactsStore** (1 connections) — `src/features/contacts/actions.ts`
 
 ## Relationships
 
-- [lucide-react](lucide-react.md) (9 shared connections)
-- [createClient](createClient.md) (6 shared connections)
-- [react](react.md) (5 shared connections)
-- [emergency/page.tsx](emergency-page.tsx.md) (3 shared connections)
-- [admin/actions.ts](admin-actions.ts.md) (2 shared connections)
-- [auth/actions.ts](auth-actions.ts.md) (2 shared connections)
-- [checkins/actions.ts](checkins-actions.ts.md) (2 shared connections)
-- [destinations/actions.ts](destinations-actions.ts.md) (2 shared connections)
+- [createClient](createClient.md) (9 shared connections)
+- [admin/actions.ts](admin-actions.ts.md) (6 shared connections)
+- [checkins/actions.ts](checkins-actions.ts.md) (5 shared connections)
+- [reports/actions.ts](reports-actions.ts.md) (5 shared connections)
+- [destinations/actions.ts](destinations-actions.ts.md) (4 shared connections)
+- [emergency/page.tsx](emergency-page.tsx.md) (4 shared connections)
+- [auth/actions.ts](auth-actions.ts.md) (3 shared connections)
+- [react](react.md) (3 shared connections)
+- [lucide-react](lucide-react.md) (3 shared connections)
+- [vitest](vitest.md) (3 shared connections)
 - [map/actions.ts](map-actions.ts.md) (2 shared connections)
-- [vitest](vitest.md) (2 shared connections)
 - [database.types.ts](database.types.ts.md) (1 shared connections)
 
 ## Source Files
@@ -53,13 +53,13 @@
 - `src/features/contacts/components/ContactCard.tsx`
 - `src/features/contacts/schemas.ts`
 - `src/features/contacts/types.ts`
-- `src/types/actions.ts`
+- `tests/integration/e2e_lifecycle.test.ts`
 - `tests/security/offline_and_realworld.test.ts`
 - `tests/unit/contacts.test.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 96 (100%)
+- EXTRACTED: 107 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

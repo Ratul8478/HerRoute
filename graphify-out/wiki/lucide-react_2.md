@@ -12,7 +12,7 @@
 ### imports_from
 - [emergency/page.tsx](emergency-page.tsx.md) `EXTRACTED`
 - admin/page.tsx `EXTRACTED`
-- [explore/page.tsx](explore-page.tsx.md) `EXTRACTED`
+- explore/page.tsx `EXTRACTED`
 - check-ins/page.tsx `EXTRACTED`
 - \[id\]/page.tsx `EXTRACTED`
 - MapCanvas.tsx `EXTRACTED`
@@ -27,7 +27,7 @@
 - [TripDossierHub.tsx](TripDossierHub.tsx.md) `EXTRACTED`
 - ActiveJourneyDashboard.tsx `EXTRACTED`
 - ReportCard.tsx `EXTRACTED`
-- [legal-rights/page.tsx](legal-rights-page.tsx.md) `EXTRACTED`
+- legal-rights/page.tsx `EXTRACTED`
 - stay-safety/page.tsx `EXTRACTED`
 - ModerationQueueTable.tsx `EXTRACTED`
 - *…and 52 more `imports_from` connection(s) not listed (lowest-degree first to go)*

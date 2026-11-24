@@ -11,7 +11,7 @@
 
 ### imports_from
 - admin/page.tsx `EXTRACTED`
-- [explore/page.tsx](explore-page.tsx.md) `EXTRACTED`
+- explore/page.tsx `EXTRACTED`
 - check-ins/page.tsx `EXTRACTED`
 - \[id\]/page.tsx `EXTRACTED`
 - MapCanvas.tsx `EXTRACTED`

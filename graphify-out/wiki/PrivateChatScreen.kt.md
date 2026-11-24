@@ -1,10 +1,11 @@
 # PrivateChatScreen.kt
 
-> 15 nodes
+> 16 nodes
 
 ## Key Concepts
 
 - **PrivateChatScreen.kt** (17 connections) — `legacy-android/app/src/main/java/com/example/ui/screens/PrivateChatScreen.kt`
+- **UserPublicKey** (8 connections) — `legacy-android/app/src/main/java/com/example/data/model/SafeHerModels.kt`
 - **DirectMessagesInboxSection()** (7 connections) — `legacy-android/app/src/main/java/com/example/ui/screens/PrivateChatScreen.kt`
 - **ActiveDirectSession** (6 connections) — `legacy-android/app/src/main/java/com/example/data/model/SafeHerModels.kt`
 - **DirectThreadSummary** (6 connections) — `legacy-android/app/src/main/java/com/example/data/model/SafeHerModels.kt`
@@ -22,13 +23,12 @@
 
 ## Relationships
 
-- [SafeHerViewModel](SafeHerViewModel.md) (9 shared connections)
-- [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (8 shared connections)
-- [CommunityScreen.kt](CommunityScreen.kt.md) (2 shared connections)
-- [Canvas](Canvas.md) (1 shared connections)
+- [SafeHerViewModel](SafeHerViewModel.md) (10 shared connections)
+- [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (9 shared connections)
+- [CommunityScreen.kt](CommunityScreen.kt.md) (3 shared connections)
+- [SafeHerRepository](SafeHerRepository.md) (2 shared connections)
+- [DashboardScreen.kt](DashboardScreen.kt.md) (2 shared connections)
 - [.onCreate](onCreate.md) (1 shared connections)
-- [UiState](UiState.md) (1 shared connections)
-- [SafeHerThemeTokens](SafeHerThemeTokens.md) (1 shared connections)
 
 ## Source Files
 
@@ -38,7 +38,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 47 (96%)
+- EXTRACTED: 53 (96%)
 - INFERRED: 2 (4%)
 - AMBIGUOUS: 0 (0%)
 

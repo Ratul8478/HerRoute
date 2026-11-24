@@ -29,8 +29,8 @@
 
 - [lucide-react](lucide-react.md) (4 shared connections)
 - [react](react.md) (3 shared connections)
-- [admin/actions.ts](admin-actions.ts.md) (2 shared connections)
-- [auth/actions.ts](auth-actions.ts.md) (1 shared connections)
+- [DashboardHeader.tsx](DashboardHeader.tsx.md) (2 shared connections)
+- [next](next.md) (1 shared connections)
 - [vitest](vitest.md) (1 shared connections)
 
 ## Source Files

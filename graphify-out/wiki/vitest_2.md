@@ -10,7 +10,8 @@
 - [package.json](package.json.md) `EXTRACTED`
 
 ### imports_from
-- e2e_lifecycle.test.ts `EXTRACTED`
+- [e2e_lifecycle.test.ts](e2e_lifecycle.test.ts.md) `EXTRACTED`
+- auth.test.ts `EXTRACTED`
 - admin.test.ts `EXTRACTED`
 - medical_emergency.test.ts `EXTRACTED`
 - trips.test.ts `EXTRACTED`
@@ -19,7 +20,6 @@
 - checkins.test.ts `EXTRACTED`
 - cron.test.ts `EXTRACTED`
 - weather_safety.test.ts `EXTRACTED`
-- auth.test.ts `EXTRACTED`
 - emergency.test.ts `EXTRACTED`
 - map.test.ts `EXTRACTED`
 - trip_dossier.test.ts `EXTRACTED`

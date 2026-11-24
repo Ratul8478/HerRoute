@@ -26,7 +26,7 @@
 - SafeHerAppShell.kt `EXTRACTED`
 - SafetyIntelScreen.kt `EXTRACTED`
 - [TripsScreen.kt](TripsScreen.kt.md) `EXTRACTED`
-- AccountHubScreen.kt `EXTRACTED`
+- [AccountHubScreen.kt](AccountHubScreen.kt.md) `EXTRACTED`
 
 ### inherits
 - ViewModel `EXTRACTED`
@@ -57,11 +57,11 @@
 ### references
 - [GeoPointModel](GeoPointModel.md) `EXTRACTED`
 - [RouteTravelMode](RouteTravelMode.md) `EXTRACTED`
-- SafetyArea `EXTRACTED`
-- GlowingSafeZone `EXTRACTED`
+- [SafetyArea](SafetyArea.md) `EXTRACTED`
+- [GlowingSafeZone](GlowingSafeZone.md) `EXTRACTED`
 - SafeRouteMapSection() `EXTRACTED`
-- [SafeRouteOption](SafeRouteOption.md) `EXTRACTED`
-- [UiState](UiState.md) `EXTRACTED`
+- SafeRouteOption `EXTRACTED`
+- UiState `EXTRACTED`
 - CompanionProfile `EXTRACTED`
 - SafetyReport `EXTRACTED`
 - AreaPresence `EXTRACTED`
@@ -73,8 +73,8 @@
 - MapPinDropMode `EXTRACTED`
 - CompanionsScreen() `EXTRACTED`
 - CompanionConnection `EXTRACTED`
-- [TripCardResolution](TripCardResolution.md) `EXTRACTED`
-- AiTaskState `EXTRACTED`
+- TripCardResolution `EXTRACTED`
+- [AiTaskState](AiTaskState.md) `EXTRACTED`
 - *…and 29 more `references` connection(s) not listed (lowest-degree first to go)*
 
 ---
