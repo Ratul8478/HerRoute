@@ -27,8 +27,8 @@
 
 ## Relationships
 
-- [lucide-react](lucide-react.md) (7 shared connections)
-- [admin/page.tsx](admin-page.tsx.md) (2 shared connections)
+- [lucide-react](lucide-react.md) (6 shared connections)
+- [react](react.md) (3 shared connections)
 - [auth/actions.ts](auth-actions.ts.md) (1 shared connections)
 - [vitest](vitest.md) (1 shared connections)
 

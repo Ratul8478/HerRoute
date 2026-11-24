@@ -1,6 +1,6 @@
 # destinations/actions.ts
 
-> 22 nodes
+> 23 nodes
 
 ## Key Concepts
 
@@ -16,6 +16,7 @@
 - **getDestinations()** (5 connections) — `src/features/destinations/actions.ts`
 - **SafetyScoreGauge.tsx** (5 connections) — `src/features/destinations/components/SafetyScoreGauge.tsx`
 - **CURATED_DESTINATIONS** (4 connections) — `src/features/destinations/seedData.ts`
+- **VERIFIED_SAFETY_RESOURCES** (4 connections) — `src/features/map/seedData.ts`
 - **destinations.test.ts** (4 connections) — `tests/unit/destinations.test.ts`
 - **SafetyScoreGauge()** (3 connections) — `src/features/destinations/components/SafetyScoreGauge.tsx`
 - **DestinationCardProps** (2 connections) — `src/features/destinations/components/DestinationCard.tsx`
@@ -29,13 +30,15 @@
 
 ## Relationships
 
-- [explore/page.tsx](explore-page.tsx.md) (5 shared connections)
-- [createClient](createClient.md) (4 shared connections)
-- [lucide-react](lucide-react.md) (4 shared connections)
+- [map/types.ts](map-types.ts.md) (5 shared connections)
+- [react](react.md) (4 shared connections)
 - [trips/actions.ts](trips-actions.ts.md) (4 shared connections)
-- [profile/actions.ts](profile-actions.ts.md) (2 shared connections)
-- [map/actions.ts](map-actions.ts.md) (2 shared connections)
+- [map/actions.ts](map-actions.ts.md) (3 shared connections)
+- [reports/actions.ts](reports-actions.ts.md) (2 shared connections)
+- [createClient](createClient.md) (2 shared connections)
+- [types/actions.ts](types-actions.ts.md) (2 shared connections)
 - [database.types.ts](database.types.ts.md) (1 shared connections)
+- [admin/actions.ts](admin-actions.ts.md) (1 shared connections)
 - [vitest](vitest.md) (1 shared connections)
 
 ## Source Files
@@ -47,11 +50,12 @@
 - `src/features/destinations/components/SafetyScoreGauge.tsx`
 - `src/features/destinations/seedData.ts`
 - `src/features/destinations/types.ts`
+- `src/features/map/seedData.ts`
 - `tests/unit/destinations.test.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 65 (100%)
+- EXTRACTED: 68 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

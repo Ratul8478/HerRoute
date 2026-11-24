@@ -26,11 +26,13 @@
 ## Relationships
 
 - [checkins/actions.ts](checkins-actions.ts.md) (17 shared connections)
-- [lucide-react](lucide-react.md) (10 shared connections)
-- [trips/types.ts](trips-types.ts.md) (7 shared connections)
-- [createClient](createClient.md) (3 shared connections)
+- [\[id\]/page.tsx]([id]-page.tsx.md) (5 shared connections)
+- [lucide-react](lucide-react.md) (5 shared connections)
+- [react](react.md) (5 shared connections)
+- [trips/actions.ts](trips-actions.ts.md) (3 shared connections)
 - [database.types.ts](database.types.ts.md) (2 shared connections)
-- [trips/actions.ts](trips-actions.ts.md) (1 shared connections)
+- [createClient](createClient.md) (2 shared connections)
+- [reports/actions.ts](reports-actions.ts.md) (1 shared connections)
 
 ## Source Files
 

@@ -31,9 +31,11 @@
 
 ## Relationships
 
-- [createClient](createClient.md) (8 shared connections)
-- [lucide-react](lucide-react.md) (6 shared connections)
-- [profile/actions.ts](profile-actions.ts.md) (3 shared connections)
+- [createClient](createClient.md) (5 shared connections)
+- [reports/actions.ts](reports-actions.ts.md) (4 shared connections)
+- [react](react.md) (3 shared connections)
+- [lucide-react](lucide-react.md) (3 shared connections)
+- [types/actions.ts](types-actions.ts.md) (2 shared connections)
 - [vitest](vitest.md) (2 shared connections)
 - [database.types.ts](database.types.ts.md) (1 shared connections)
 

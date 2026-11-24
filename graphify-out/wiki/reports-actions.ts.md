@@ -1,15 +1,17 @@
 # reports/actions.ts
 
-> 40 nodes
+> 44 nodes
 
 ## Key Concepts
 
 - **reports/actions.ts** (37 connections) — `src/features/reports/actions.ts`
+- **e2e_lifecycle.test.ts** (33 connections) — `tests/integration/e2e_lifecycle.test.ts`
 - **SafetyReportsFeed.tsx** (15 connections) — `src/features/reports/components/SafetyReportsFeed.tsx`
 - **ReportCard.tsx** (11 connections) — `src/features/reports/components/ReportCard.tsx`
 - **reports/types.ts** (11 connections) — `src/features/reports/types.ts`
 - **submitSafetyReportAction()** (10 connections) — `src/features/reports/actions.ts`
 - **IncidentSubmissionForm.tsx** (10 connections) — `src/features/reports/components/IncidentSubmissionForm.tsx`
+- **SubmitReportModal.tsx** (10 connections) — `src/features/reports/components/SubmitReportModal.tsx`
 - **reports/schemas.ts** (10 connections) — `src/features/reports/schemas.ts`
 - **FlagReportDialog.tsx** (9 connections) — `src/features/reports/components/FlagReportDialog.tsx`
 - **crowdsource_reports.test.ts** (9 connections) — `tests/unit/crowdsource_reports.test.ts`
@@ -22,27 +24,27 @@
 - **__resetMockReports()** (5 connections) — `src/features/reports/actions.ts`
 - **upvoteSafetyReportAction()** (5 connections) — `src/features/reports/actions.ts`
 - **SafetyReportsFeed()** (4 connections) — `src/features/reports/components/SafetyReportsFeed.tsx`
+- **SubmitReportModal()** (4 connections) — `src/features/reports/components/SubmitReportModal.tsx`
 - **FlagReportDialog()** (3 connections) — `src/features/reports/components/FlagReportDialog.tsx`
 - **IncidentSubmissionForm()** (3 connections) — `src/features/reports/components/IncidentSubmissionForm.tsx`
 - **ReportCard()** (3 connections) — `src/features/reports/components/ReportCard.tsx`
 - **submitSafetyReportSchema** (3 connections) — `src/features/reports/schemas.ts`
-- **ReportCardProps** (2 connections) — `src/features/reports/components/ReportCard.tsx`
-- **FlagReportInput** (2 connections) — `src/features/reports/schemas.ts`
-- **GetReportsQueryInput** (2 connections) — `src/features/reports/schemas.ts`
-- *... and 15 more nodes in this community*
+- *... and 19 more nodes in this community*
 
 ## Relationships
 
-- [createClient](createClient.md) (16 shared connections)
-- [lucide-react](lucide-react.md) (13 shared connections)
-- [database.types.ts](database.types.ts.md) (5 shared connections)
+- [admin/actions.ts](admin-actions.ts.md) (10 shared connections)
+- [createClient](createClient.md) (8 shared connections)
+- [lucide-react](lucide-react.md) (8 shared connections)
+- [react](react.md) (7 shared connections)
+- [database.types.ts](database.types.ts.md) (6 shared connections)
 - [map/actions.ts](map-actions.ts.md) (5 shared connections)
-- [explore/page.tsx](explore-page.tsx.md) (3 shared connections)
-- [profile/actions.ts](profile-actions.ts.md) (3 shared connections)
-- [emergency/page.tsx](emergency-page.tsx.md) (2 shared connections)
-- [vitest](vitest.md) (2 shared connections)
-- [MapCanvas.tsx](MapCanvas.tsx.md) (1 shared connections)
-- [auth/actions.ts](auth-actions.ts.md) (1 shared connections)
+- [trips/actions.ts](trips-actions.ts.md) (5 shared connections)
+- [map/types.ts](map-types.ts.md) (4 shared connections)
+- [contacts/actions.ts](contacts-actions.ts.md) (4 shared connections)
+- [checkins/actions.ts](checkins-actions.ts.md) (4 shared connections)
+- [emergency/actions.ts](emergency-actions.ts.md) (3 shared connections)
+- [vitest](vitest.md) (3 shared connections)
 
 ## Source Files
 
@@ -52,15 +54,17 @@
 - `src/features/reports/components/IncidentSubmissionForm.tsx`
 - `src/features/reports/components/ReportCard.tsx`
 - `src/features/reports/components/SafetyReportsFeed.tsx`
+- `src/features/reports/components/SubmitReportModal.tsx`
 - `src/features/reports/schemas.ts`
 - `src/features/reports/types.ts`
 - `src/types/database.types.ts`
+- `tests/integration/e2e_lifecycle.test.ts`
 - `tests/unit/crowdsource_reports.test.ts`
 - `tests/unit/reports.test.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 134 (100%)
+- EXTRACTED: 169 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

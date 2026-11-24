@@ -1,6 +1,6 @@
 # GeoPointModel
 
-> 85 nodes
+> 90 nodes
 
 ## Key Concepts
 
@@ -25,25 +25,26 @@
 - **.parseOsrmRoute()** (12 connections) — `legacy-android/app/src/main/java/com/example/data/remote/OpenRouteSafetyService.kt`
 - **RawRoadRoute** (11 connections) — `legacy-android/app/src/main/java/com/example/data/remote/OpenRouteSafetyService.kt`
 - **.requestDirectionsBatch()** (11 connections) — `legacy-android/app/src/main/java/com/example/data/remote/GoogleMapsRestService.kt`
+- **.computeSafeHomeRoutes()** (11 connections) — `legacy-android/app/src/main/java/com/example/viewmodel/SafeHerViewModel.kt`
 - **.detectDesignatedAndRouteGlowingZones()** (10 connections) — `legacy-android/app/src/main/java/com/example/core/SafeRouteScoringEngine.kt`
 - **ColoredRouteSegment** (9 connections) — `legacy-android/app/src/main/java/com/example/data/model/SafeHerModels.kt`
 - **LocalNetworkTransport** (9 connections) — `legacy-android/app/src/main/java/com/example/data/model/SafeHerModels.kt`
-- **RouteNavigationStep** (9 connections) — `legacy-android/app/src/main/java/com/example/data/model/SafeHerModels.kt`
-- *... and 60 more nodes in this community*
+- *... and 65 more nodes in this community*
 
 ## Relationships
 
-- [SafeRouteMapScreen.kt](SafeRouteMapScreen.kt.md) (36 shared connections)
 - [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (28 shared connections)
 - [SafeHerViewModel](SafeHerViewModel.md) (20 shared connections)
+- [SafeRouteMapScreen.kt](SafeRouteMapScreen.kt.md) (17 shared connections)
+- [SafeRouteOption](SafeRouteOption.md) (9 shared connections)
 - [SafeHerRepository](SafeHerRepository.md) (7 shared connections)
+- [SafeRouteMapCanvas.kt](SafeRouteMapCanvas.kt.md) (7 shared connections)
 - [DeviceSafetyHelpers](DeviceSafetyHelpers.md) (6 shared connections)
 - [LocalNetworkActivityMonitor](LocalNetworkActivityMonitor.md) (6 shared connections)
+- [RouteAnalysisOverlay.kt](RouteAnalysisOverlay.kt.md) (5 shared connections)
 - [DashboardScreen.kt](DashboardScreen.kt.md) (4 shared connections)
 - [TripCardResolution](TripCardResolution.md) (4 shared connections)
-- [E2eeCryptoManager](E2eeCryptoManager.md) (1 shared connections)
-- [.onCreate](onCreate.md) (1 shared connections)
-- [Success](Success.md) (1 shared connections)
+- [Success](Success.md) (2 shared connections)
 
 ## Source Files
 
@@ -57,7 +58,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 372 (100%)
+- EXTRACTED: 385 (100%)
 - INFERRED: 1 (0%)
 - AMBIGUOUS: 0 (0%)
 

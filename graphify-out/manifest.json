@@ -414,9 +414,9 @@
     "semantic_hash": ""
   },
   "src/app/(dashboard)/dashboard/page.tsx": {
-    "mtime": 1795467518.792771,
-    "seen": 1795510389.8249555,
-    "ast_hash": "890083c454d865ca452f4fb6167b67ee",
+    "mtime": 1795532009.82302,
+    "seen": 1795532260.4669685,
+    "ast_hash": "621871f33a856efa47508b65814c695c",
     "semantic_hash": ""
   },
   "src/app/(dashboard)/destinations/[slug]/page.tsx": {
@@ -564,9 +564,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/DashboardHeader.tsx": {
-    "mtime": 1795467506.044346,
-    "seen": 1795510389.8250148,
-    "ast_hash": "02dfc8089c43a931524499f4b1c3d6ab",
+    "mtime": 1795531985.6440704,
+    "seen": 1795532260.473779,
+    "ast_hash": "8693455c3f85b7c08d695f3a42c828e0",
     "semantic_hash": ""
   },
   "src/components/pwa/ServiceWorkerRegister.tsx": {
@@ -1497,6 +1497,72 @@
     "mtime": 1795439005.8878236,
     "seen": 1795510389.8253238,
     "ast_hash": "0bf15c64111a03ced6b5aa7b3f9ebc03",
+    "semantic_hash": ""
+  },
+  "src/app/(dashboard)/medical-emergency/page.tsx": {
+    "mtime": 1795531972.8055606,
+    "seen": 1795532260.4684067,
+    "ast_hash": "0ff006c862a138f2a16ecf18cd38c287",
+    "semantic_hash": ""
+  },
+  "src/app/(dashboard)/trip-dossier/page.tsx": {
+    "mtime": 1795510526.4161236,
+    "seen": 1795532260.4695194,
+    "ast_hash": "578820016f24221cb606ee0e553e255a",
+    "semantic_hash": ""
+  },
+  "src/app/(public)/share/medical/[token]/page.tsx": {
+    "mtime": 1795531860.9981434,
+    "seen": 1795532260.471561,
+    "ast_hash": "7823d93881af96737ef1eba717a5af8e",
+    "semantic_hash": ""
+  },
+  "src/features/dossier/components/TripDossierHub.tsx": {
+    "mtime": 1795510512.5679548,
+    "seen": 1795532260.4854896,
+    "ast_hash": "7b0f7082df6333b4258422b64c634d36",
+    "semantic_hash": ""
+  },
+  "src/features/dossier/data.ts": {
+    "mtime": 1795510617.7075012,
+    "seen": 1795532260.485493,
+    "ast_hash": "e42f237aaa2d667a6f70df6b31996e28",
+    "semantic_hash": ""
+  },
+  "src/features/dossier/types.ts": {
+    "mtime": 1795510443.7650175,
+    "seen": 1795532260.4854953,
+    "ast_hash": "30d765d915867236edcd66aa03e09b2b",
+    "semantic_hash": ""
+  },
+  "src/features/medical/components/MedicalEmergencyHub.tsx": {
+    "mtime": 1795531837.0549924,
+    "seen": 1795532260.4984436,
+    "ast_hash": "13a7493c326c54ce7bf51636ff506f4d",
+    "semantic_hash": ""
+  },
+  "src/features/medical/data.ts": {
+    "mtime": 1795531781.2132795,
+    "seen": 1795532260.4984524,
+    "ast_hash": "68bf9fbe5c049f49b0e7b30178d53908",
+    "semantic_hash": ""
+  },
+  "src/features/medical/types.ts": {
+    "mtime": 1795531763.7736402,
+    "seen": 1795532260.4984562,
+    "ast_hash": "d6a43dfba8392c4a004f86e44a89ded7",
+    "semantic_hash": ""
+  },
+  "tests/unit/medical_emergency.test.ts": {
+    "mtime": 1795532049.3527293,
+    "seen": 1795532260.5318177,
+    "ast_hash": "00580264df73d5330ac52260cbfc72d9",
+    "semantic_hash": ""
+  },
+  "tests/unit/trip_dossier.test.ts": {
+    "mtime": 1795510573.7135935,
+    "seen": 1795532260.5339794,
+    "ast_hash": "8a67b2cf9f39c9e7e60fddacbf044045",
     "semantic_hash": ""
   }
 }

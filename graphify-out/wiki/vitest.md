@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- **vitest** (23 connections) — `package.json`
+- **vitest** (25 connections) — `package.json`
 - **defensive_toolkit.test.ts** (4 connections) — `tests/unit/defensive_toolkit.test.ts`
 - **checkExitTrigger()** (1 connections) — `tests/unit/defensive_toolkit.test.ts`
 - **evaluateExpression()** (1 connections) — `tests/unit/defensive_toolkit.test.ts`
@@ -14,18 +14,18 @@
 
 ## Relationships
 
-- [createClient](createClient.md) (2 shared connections)
+- [reports/actions.ts](reports-actions.ts.md) (3 shared connections)
 - [contacts/actions.ts](contacts-actions.ts.md) (2 shared connections)
+- [auth/actions.ts](auth-actions.ts.md) (2 shared connections)
 - [checkins/actions.ts](checkins-actions.ts.md) (2 shared connections)
-- [reports/actions.ts](reports-actions.ts.md) (2 shared connections)
+- [map/actions.ts](map-actions.ts.md) (2 shared connections)
 - [package.json](package.json.md) (1 shared connections)
-- [auth/actions.ts](auth-actions.ts.md) (1 shared connections)
+- [admin/actions.ts](admin-actions.ts.md) (1 shared connections)
 - [destinations/actions.ts](destinations-actions.ts.md) (1 shared connections)
 - [emergency/actions.ts](emergency-actions.ts.md) (1 shared connections)
-- [ActiveJourneyDashboard.tsx](ActiveJourneyDashboard.tsx.md) (1 shared connections)
-- [legal/data.ts](legal-data.ts.md) (1 shared connections)
-- [map/actions.ts](map-actions.ts.md) (1 shared connections)
-- [profile/actions.ts](profile-actions.ts.md) (1 shared connections)
+- [legal-rights/page.tsx](legal-rights-page.tsx.md) (1 shared connections)
+- [medical/data.ts](medical-data.ts.md) (1 shared connections)
+- [createClient](createClient.md) (1 shared connections)
 
 ## Source Files
 
@@ -36,7 +36,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 26 (100%)
+- EXTRACTED: 28 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

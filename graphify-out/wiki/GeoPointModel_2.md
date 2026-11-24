@@ -35,7 +35,7 @@
 ### imports
 - [SafeHerViewModel.kt](SafeHerViewModel.kt.md) `EXTRACTED`
 - [SafeRouteMapScreen.kt](SafeRouteMapScreen.kt.md) `EXTRACTED`
-- SafeRouteMapCanvas.kt `EXTRACTED`
+- [SafeRouteMapCanvas.kt](SafeRouteMapCanvas.kt.md) `EXTRACTED`
 - SafeRouteScoringEngine.kt `EXTRACTED`
 - SafeRouteMapControls.kt `EXTRACTED`
 - SafeRouteScoringEngineTest.kt `EXTRACTED`

@@ -26,16 +26,16 @@
 
 ## Relationships
 
-- [reports/actions.ts](reports-actions.ts.md) (5 shared connections)
-- [createClient](createClient.md) (3 shared connections)
-- [trips/actions.ts](trips-actions.ts.md) (3 shared connections)
-- [profile/actions.ts](profile-actions.ts.md) (2 shared connections)
+- [reports/actions.ts](reports-actions.ts.md) (6 shared connections)
+- [createClient](createClient.md) (4 shared connections)
+- [\[id\]/page.tsx]([id]-page.tsx.md) (3 shared connections)
+- [map/types.ts](map-types.ts.md) (3 shared connections)
 - [checkins/actions.ts](checkins-actions.ts.md) (2 shared connections)
+- [trips/actions.ts](trips-actions.ts.md) (2 shared connections)
 - [check-ins/page.tsx](check-ins-page.tsx.md) (2 shared connections)
-- [explore/page.tsx](explore-page.tsx.md) (2 shared connections)
-- [trips/types.ts](trips-types.ts.md) (2 shared connections)
 - [package.json](package.json.md) (2 shared connections)
-- [admin/page.tsx](admin-page.tsx.md) (1 shared connections)
+- [lucide-react](lucide-react.md) (1 shared connections)
+- [admin/actions.ts](admin-actions.ts.md) (1 shared connections)
 - [auth/actions.ts](auth-actions.ts.md) (1 shared connections)
 - [contacts/actions.ts](contacts-actions.ts.md) (1 shared connections)
 

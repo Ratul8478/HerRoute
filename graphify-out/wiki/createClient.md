@@ -1,66 +1,69 @@
 # createClient
 
-> 27 nodes
+> 31 nodes
 
 ## Key Concepts
 
 - **createClient()** (51 connections) — `src/lib/supabase/server.ts`
-- **admin/actions.ts** (35 connections) — `src/features/admin/actions.ts`
-- **e2e_lifecycle.test.ts** (33 connections) — `tests/integration/e2e_lifecycle.test.ts`
-- **admin.test.ts** (11 connections) — `tests/unit/admin.test.ts`
+- **profile/actions.ts** (16 connections) — `src/features/profile/actions.ts`
+- **profile/page.tsx** (11 connections) — `src/app/(dashboard)/profile/page.tsx`
+- **zod** (9 connections) — `package.json`
 - **performModerationActionAction()** (8 connections) — `src/features/admin/actions.ts`
-- **admin/schemas.ts** (8 connections) — `src/features/admin/schemas.ts`
-- **getAdminOverviewStatsAction()** (6 connections) — `src/features/admin/actions.ts`
-- **getAuditLogsAction()** (6 connections) — `src/features/admin/actions.ts`
-- **getModerationQueueAction()** (6 connections) — `src/features/admin/actions.ts`
+- **DeleteAccountModal.tsx** (8 connections) — `src/features/profile/components/DeleteAccountModal.tsx`
+- **ConsentSettings.tsx** (7 connections) — `src/features/profile/components/ConsentSettings.tsx`
+- **ProfileForm.tsx** (7 connections) — `src/features/profile/components/ProfileForm.tsx`
+- **profile/schemas.ts** (7 connections) — `src/features/profile/schemas.ts`
 - **dashboard/page.tsx** (6 connections) — `src/app/(dashboard)/dashboard/page.tsx`
-- **AdminConsolePage()** (5 connections) — `src/app/admin/page.tsx`
-- **checkUserRoleAction()** (5 connections) — `src/features/admin/actions.ts`
-- **getAllReportsForModerationAction()** (5 connections) — `src/features/reports/actions.ts`
+- **cancelAccountDeletionAction()** (4 connections) — `src/features/profile/actions.ts`
+- **requestAccountDeletionAction()** (4 connections) — `src/features/profile/actions.ts`
+- **toggleConsentAction()** (4 connections) — `src/features/profile/actions.ts`
+- **updateProfileAction()** (4 connections) — `src/features/profile/actions.ts`
+- **DeleteAccountModal()** (4 connections) — `src/features/profile/components/DeleteAccountModal.tsx`
 - **updateReportStatusByModerator()** (4 connections) — `src/features/reports/actions.ts`
+- **profile.test.ts** (4 connections) — `tests/unit/profile.test.ts`
 - **recordAuditLogAction()** (3 connections) — `src/features/admin/actions.ts`
-- **__resetMockModeration()** (3 connections) — `src/features/admin/actions.ts`
-- **GetAuditLogsQueryInput** (2 connections) — `src/features/admin/schemas.ts`
-- **GetModerationQueueQueryInput** (2 connections) — `src/features/admin/schemas.ts`
-- **PerformModerationInput** (2 connections) — `src/features/admin/schemas.ts`
-- **ModerationRecord** (2 connections) — `src/features/admin/types.ts`
+- **ConsentSettings()** (3 connections) — `src/features/profile/components/ConsentSettings.tsx`
+- **ProfileForm()** (3 connections) — `src/features/profile/components/ProfileForm.tsx`
+- **ToggleConsentSchema** (3 connections) — `src/features/profile/schemas.ts`
+- **UpdateProfileSchema** (3 connections) — `src/features/profile/schemas.ts`
+- **ToggleConsentInput** (2 connections) — `src/features/profile/schemas.ts`
+- **UpdateProfileInput** (2 connections) — `src/features/profile/schemas.ts`
 - **DashboardPage()** (2 connections) — `src/app/(dashboard)/dashboard/page.tsx`
-- **getAuditLogsQuerySchema** (2 connections) — `src/features/admin/schemas.ts`
-- **getModerationQueueQuerySchema** (2 connections) — `src/features/admin/schemas.ts`
-- **performModerationSchema** (2 connections) — `src/features/admin/schemas.ts`
-- **metadata** (1 connections) — `src/app/(dashboard)/dashboard/page.tsx`
-- *... and 2 more nodes in this community*
+- *... and 6 more nodes in this community*
 
 ## Relationships
 
-- [admin/page.tsx](admin-page.tsx.md) (18 shared connections)
-- [reports/actions.ts](reports-actions.ts.md) (16 shared connections)
-- [profile/actions.ts](profile-actions.ts.md) (10 shared connections)
-- [trips/actions.ts](trips-actions.ts.md) (10 shared connections)
-- [contacts/actions.ts](contacts-actions.ts.md) (8 shared connections)
-- [checkins/actions.ts](checkins-actions.ts.md) (7 shared connections)
-- [map/actions.ts](map-actions.ts.md) (7 shared connections)
-- [auth/actions.ts](auth-actions.ts.md) (5 shared connections)
-- [destinations/actions.ts](destinations-actions.ts.md) (4 shared connections)
-- [check-ins/page.tsx](check-ins-page.tsx.md) (3 shared connections)
-- [lucide-react](lucide-react.md) (3 shared connections)
-- [database.types.ts](database.types.ts.md) (3 shared connections)
+- [admin/actions.ts](admin-actions.ts.md) (11 shared connections)
+- [reports/actions.ts](reports-actions.ts.md) (8 shared connections)
+- [trips/actions.ts](trips-actions.ts.md) (8 shared connections)
+- [lucide-react](lucide-react.md) (7 shared connections)
+- [auth/actions.ts](auth-actions.ts.md) (7 shared connections)
+- [contacts/actions.ts](contacts-actions.ts.md) (5 shared connections)
+- [checkins/actions.ts](checkins-actions.ts.md) (4 shared connections)
+- [database.types.ts](database.types.ts.md) (4 shared connections)
+- [map/actions.ts](map-actions.ts.md) (3 shared connections)
+- [react](react.md) (3 shared connections)
+- [check-ins/page.tsx](check-ins-page.tsx.md) (2 shared connections)
+- [destinations/actions.ts](destinations-actions.ts.md) (2 shared connections)
 
 ## Source Files
 
+- `package.json`
 - `src/app/(dashboard)/dashboard/page.tsx`
-- `src/app/admin/page.tsx`
+- `src/app/(dashboard)/profile/page.tsx`
 - `src/features/admin/actions.ts`
-- `src/features/admin/schemas.ts`
-- `src/features/admin/types.ts`
+- `src/features/profile/actions.ts`
+- `src/features/profile/components/ConsentSettings.tsx`
+- `src/features/profile/components/DeleteAccountModal.tsx`
+- `src/features/profile/components/ProfileForm.tsx`
+- `src/features/profile/schemas.ts`
 - `src/features/reports/actions.ts`
 - `src/lib/supabase/server.ts`
-- `tests/integration/e2e_lifecycle.test.ts`
-- `tests/unit/admin.test.ts`
+- `tests/unit/profile.test.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 157 (100%)
+- EXTRACTED: 128 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

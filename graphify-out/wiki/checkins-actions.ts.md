@@ -30,11 +30,12 @@
 ## Relationships
 
 - [check-ins/page.tsx](check-ins-page.tsx.md) (17 shared connections)
-- [createClient](createClient.md) (7 shared connections)
-- [profile/actions.ts](profile-actions.ts.md) (3 shared connections)
+- [createClient](createClient.md) (4 shared connections)
+- [reports/actions.ts](reports-actions.ts.md) (4 shared connections)
+- [types/actions.ts](types-actions.ts.md) (2 shared connections)
 - [database.types.ts](database.types.ts.md) (2 shared connections)
 - [vitest](vitest.md) (2 shared connections)
-- [trips/types.ts](trips-types.ts.md) (1 shared connections)
+- [trips/actions.ts](trips-actions.ts.md) (1 shared connections)
 
 ## Source Files
 

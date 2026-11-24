@@ -1,70 +1,68 @@
 # lucide-react
 
-> 27 nodes
+> 25 nodes
 
 ## Key Concepts
 
-- **lucide-react** (68 connections) — `package.json`
-- **react** (62 connections) — `package.json`
-- **legal-rights/page.tsx** (10 connections) — `src/app/(dashboard)/legal-rights/page.tsx`
-- **SubmitReportModal.tsx** (10 connections) — `src/features/reports/components/SubmitReportModal.tsx`
-- **getSharedTripByToken()** (6 connections) — `src/features/trips/actions.ts`
-- **[token]/page.tsx** (6 connections) — `src/app/(public)/share/[token]/page.tsx`
-- **LegalRightsCardDeck.tsx** (6 connections) — `src/features/legal/components/LegalRightsCardDeck.tsx`
-- **PoliceInteractionGuide.tsx** (6 connections) — `src/features/legal/components/PoliceInteractionGuide.tsx`
-- **FirComplaintBuilder.tsx** (4 connections) — `src/features/legal/components/FirComplaintBuilder.tsx`
-- **error.tsx** (3 connections) — `src/app/error.tsx`
-- **offline/page.tsx** (3 connections) — `src/app/offline/page.tsx`
-- **SharedTripPage()** (2 connections) — `src/app/(public)/share/[token]/page.tsx`
-- **FirComplaintBuilder()** (2 connections) — `src/features/legal/components/FirComplaintBuilder.tsx`
-- **LegalRightsCardDeck()** (2 connections) — `src/features/legal/components/LegalRightsCardDeck.tsx`
-- **PoliceInteractionGuide()** (2 connections) — `src/features/legal/components/PoliceInteractionGuide.tsx`
+- **lucide-react** (73 connections) — `package.json`
+- **emergency/page.tsx** (25 connections) — `src/app/emergency/page.tsx`
+- **DashboardHeader.tsx** (8 connections) — `src/components/layout/DashboardHeader.tsx`
+- **(dashboard)/layout.tsx** (7 connections) — `src/app/(dashboard)/layout.tsx`
+- **DashboardHeader()** (6 connections) — `src/components/layout/DashboardHeader.tsx`
+- **FakeCallSimulator.tsx** (6 connections) — `src/features/emergency/components/FakeCallSimulator.tsx`
+- **BottomNav.tsx** (5 connections) — `src/components/layout/BottomNav.tsx`
+- **BottomNav()** (4 connections) — `src/components/layout/BottomNav.tsx`
+- **signOutAction()** (4 connections) — `src/features/auth/actions.ts`
+- **EmergencyAudioSiren.tsx** (4 connections) — `src/features/emergency/components/EmergencyAudioSiren.tsx`
+- **StealthDisguiseModal.tsx** (4 connections) — `src/features/emergency/components/StealthDisguiseModal.tsx`
+- **DashboardLayout()** (2 connections) — `src/app/(dashboard)/layout.tsx`
+- **EmergencyAudioSiren()** (2 connections) — `src/features/emergency/components/EmergencyAudioSiren.tsx`
+- **FakeCallSimulator()** (2 connections) — `src/features/emergency/components/FakeCallSimulator.tsx`
+- **StealthDisguiseModal()** (2 connections) — `src/features/emergency/components/StealthDisguiseModal.tsx`
 - **(auth)/layout.tsx** (2 connections) — `src/app/(auth)/layout.tsx`
 - **not-found.tsx** (2 connections) — `src/app/not-found.tsx`
 - **(public)/page.tsx** (2 connections) — `src/app/(public)/page.tsx`
-- **SharePageProps** (1 connections) — `src/app/(public)/share/[token]/page.tsx`
-- **SubmitReportModalProps** (1 connections) — `src/features/reports/components/SubmitReportModal.tsx`
+- **CallStage** (1 connections) — `src/features/emergency/components/FakeCallSimulator.tsx`
 - **AuthLayout()** (1 connections) — `src/app/(auth)/layout.tsx`
-- **LegalRightsPage()** (1 connections) — `src/app/(dashboard)/legal-rights/page.tsx`
-- **ErrorBoundary()** (1 connections) — `src/app/error.tsx`
+- **EmergencyHubPage()** (1 connections) — `src/app/emergency/page.tsx`
 - **NotFound()** (1 connections) — `src/app/not-found.tsx`
-- **OfflineEmergencyPage()** (1 connections) — `src/app/offline/page.tsx`
-- *... and 2 more nodes in this community*
+- **LandingPage()** (1 connections) — `src/app/(public)/page.tsx`
+- **metadata** (1 connections) — `src/app/emergency/page.tsx`
+- **PRESET_CALLERS** (1 connections) — `src/features/emergency/components/FakeCallSimulator.tsx`
 
 ## Relationships
 
-- [reports/actions.ts](reports-actions.ts.md) (13 shared connections)
-- [trips/actions.ts](trips-actions.ts.md) (11 shared connections)
-- [check-ins/page.tsx](check-ins-page.tsx.md) (10 shared connections)
-- [explore/page.tsx](explore-page.tsx.md) (9 shared connections)
-- [admin/page.tsx](admin-page.tsx.md) (9 shared connections)
-- [emergency/page.tsx](emergency-page.tsx.md) (9 shared connections)
+- [emergency/actions.ts](emergency-actions.ts.md) (9 shared connections)
+- [admin/actions.ts](admin-actions.ts.md) (8 shared connections)
 - [auth/actions.ts](auth-actions.ts.md) (8 shared connections)
-- [stays/data.ts](stays-data.ts.md) (7 shared connections)
-- [transit-safety/page.tsx](transit-safety-page.tsx.md) (7 shared connections)
-- [trips/types.ts](trips-types.ts.md) (6 shared connections)
-- [contacts/actions.ts](contacts-actions.ts.md) (6 shared connections)
-- [profile/actions.ts](profile-actions.ts.md) (6 shared connections)
+- [reports/actions.ts](reports-actions.ts.md) (8 shared connections)
+- [createClient](createClient.md) (7 shared connections)
+- [react](react.md) (7 shared connections)
+- [transit-safety/page.tsx](transit-safety-page.tsx.md) (6 shared connections)
+- [\[id\]/page.tsx]([id]-page.tsx.md) (6 shared connections)
+- [check-ins/page.tsx](check-ins-page.tsx.md) (5 shared connections)
+- [legal-rights/page.tsx](legal-rights-page.tsx.md) (4 shared connections)
+- [stays/data.ts](stays-data.ts.md) (4 shared connections)
+- [map/types.ts](map-types.ts.md) (3 shared connections)
 
 ## Source Files
 
 - `package.json`
 - `src/app/(auth)/layout.tsx`
-- `src/app/(dashboard)/legal-rights/page.tsx`
+- `src/app/(dashboard)/layout.tsx`
 - `src/app/(public)/page.tsx`
-- `src/app/(public)/share/[token]/page.tsx`
-- `src/app/error.tsx`
+- `src/app/emergency/page.tsx`
 - `src/app/not-found.tsx`
-- `src/app/offline/page.tsx`
-- `src/features/legal/components/FirComplaintBuilder.tsx`
-- `src/features/legal/components/LegalRightsCardDeck.tsx`
-- `src/features/legal/components/PoliceInteractionGuide.tsx`
-- `src/features/reports/components/SubmitReportModal.tsx`
-- `src/features/trips/actions.ts`
+- `src/components/layout/BottomNav.tsx`
+- `src/components/layout/DashboardHeader.tsx`
+- `src/features/auth/actions.ts`
+- `src/features/emergency/components/EmergencyAudioSiren.tsx`
+- `src/features/emergency/components/FakeCallSimulator.tsx`
+- `src/features/emergency/components/StealthDisguiseModal.tsx`
 
 ## Audit Trail
 
-- EXTRACTED: 168 (100%)
+- EXTRACTED: 129 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

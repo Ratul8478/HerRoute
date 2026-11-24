@@ -33,7 +33,7 @@
 - [SafeHerViewModel.kt](SafeHerViewModel.kt.md) (6 shared connections)
 - [SafeHerViewModel](SafeHerViewModel.md) (6 shared connections)
 - [GeoPointModel](GeoPointModel.md) (4 shared connections)
-- [DashboardScreen.kt](DashboardScreen.kt.md) (3 shared connections)
+- [Canvas](Canvas.md) (3 shared connections)
 - [TripsScreen.kt](TripsScreen.kt.md) (1 shared connections)
 - [SafeHerRepository](SafeHerRepository.md) (1 shared connections)
 - [E2eeCryptoManager](E2eeCryptoManager.md) (1 shared connections)

@@ -35,12 +35,12 @@
 ### imports
 - [trips/actions.ts](trips-actions.ts.md) `EXTRACTED`
 - [reports/actions.ts](reports-actions.ts.md) `EXTRACTED`
-- admin/actions.ts `EXTRACTED`
+- [admin/actions.ts](admin-actions.ts.md) `EXTRACTED`
 - [checkins/actions.ts](checkins-actions.ts.md) `EXTRACTED`
 - [auth/actions.ts](auth-actions.ts.md) `EXTRACTED`
 - [contacts/actions.ts](contacts-actions.ts.md) `EXTRACTED`
 - [map/actions.ts](map-actions.ts.md) `EXTRACTED`
-- [profile/actions.ts](profile-actions.ts.md) `EXTRACTED`
+- profile/actions.ts `EXTRACTED`
 - [destinations/actions.ts](destinations-actions.ts.md) `EXTRACTED`
 - profile/page.tsx `EXTRACTED`
 - (dashboard)/layout.tsx `EXTRACTED`

@@ -57,11 +57,11 @@
 ### references
 - [GeoPointModel](GeoPointModel.md) `EXTRACTED`
 - [RouteTravelMode](RouteTravelMode.md) `EXTRACTED`
-- [SafetyArea](SafetyArea.md) `EXTRACTED`
+- SafetyArea `EXTRACTED`
 - GlowingSafeZone `EXTRACTED`
 - SafeRouteMapSection() `EXTRACTED`
-- SafeRouteOption `EXTRACTED`
-- [UiState](UiState.md) `EXTRACTED`
+- [SafeRouteOption](SafeRouteOption.md) `EXTRACTED`
+- UiState `EXTRACTED`
 - CompanionProfile `EXTRACTED`
 - SafetyReport `EXTRACTED`
 - AreaPresence `EXTRACTED`
