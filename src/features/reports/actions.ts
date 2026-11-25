@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedUser } from "@/lib/auth/session";
 import {
   submitSafetyReportSchema,
   flagReportSchema,
@@ -320,6 +321,17 @@ export async function flagSafetyReportAction(
  * Retrieves all reports (pending, approved, rejected, quarantined) for admin moderation.
  */
 export async function getAllReportsForModerationAction(): Promise<ActionResult<SafetyReportItem[]>> {
+  const user = await getAuthenticatedUser();
+  if (!user || (user.role !== "admin" && user.role !== "moderator")) {
+    return {
+      success: false,
+      error: {
+        code: "UNAUTHORIZED",
+        message: "Access denied. Administrator or moderator privileges required.",
+      },
+    };
+  }
+
   try {
     const supabase = await createClient();
     const { data, error } = await supabase
@@ -362,6 +374,11 @@ export async function updateReportStatusByModerator(
   status: "pending" | "approved" | "rejected" | "quarantined",
   isVerified: boolean
 ): Promise<boolean> {
+  const user = await getAuthenticatedUser();
+  if (!user || (user.role !== "admin" && user.role !== "moderator")) {
+    return false;
+  }
+
   try {
     const supabase = await createClient();
     await supabase

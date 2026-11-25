@@ -1,6 +1,8 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedUser } from "@/lib/auth/session";
+import { getTripOwner } from "@/features/trips/actions";
 import {
   createCheckInSchema,
   confirmCheckInSchema,
@@ -36,20 +38,19 @@ function enrichCheckIn(checkIn: CheckIn): CheckIn {
 }
 
 export async function getCheckIns(): Promise<ActionResult<CheckIn[]>> {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return {
+      success: false,
+      error: {
+        code: "UNAUTHENTICATED",
+        message: "Please sign in to view your scheduled check-ins.",
+      },
+    };
+  }
+
   try {
     const supabase = await createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return {
-        success: false,
-        error: {
-          code: "UNAUTHENTICATED",
-          message: "Please sign in to view your scheduled check-ins.",
-        },
-      };
-    }
-
     // Query trips owned by user
     const { data: trips } = await supabase
       .from("trips")
@@ -88,7 +89,14 @@ export async function getCheckIns(): Promise<ActionResult<CheckIn[]>> {
     // Fall back to in-memory store
   }
 
-  const enriched = mockCheckInsStore.map(enrichCheckIn);
+  const userCheckIns: CheckIn[] = [];
+  for (const c of mockCheckInsStore) {
+    const owner = await getTripOwner(c.tripId);
+    if (!owner || owner === user.id) {
+      userCheckIns.push(c);
+    }
+  }
+  const enriched = userCheckIns.map(enrichCheckIn);
   return { success: true, data: enriched };
 }
 
@@ -115,42 +123,61 @@ export async function createCheckIn(
     return { success: false, error: { code: "VALIDATION_FAILED", message: msg } };
   }
 
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return {
+      success: false,
+      error: { code: "UNAUTHENTICATED", message: "Please sign in to schedule check-ins." },
+    };
+  }
+
+  const tripOwner = await getTripOwner(parsed.data.tripId);
+  if (tripOwner && tripOwner !== user.id) {
+    return {
+      success: false,
+      error: {
+        code: "UNAUTHORIZED",
+        message: "You are not authorized to schedule check-ins for this trip.",
+      },
+    };
+  }
+
   try {
     const supabase = await createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return {
-        success: false,
-        error: { code: "UNAUTHENTICATED", message: "Please sign in to schedule check-ins." },
-      };
-    }
-
-    const { data, error } = await supabase
-      .from("trip_checkins")
-      .insert({
-        trip_id: parsed.data.tripId,
-        scheduled_for: parsed.data.scheduledFor,
-        grace_period_minutes: parsed.data.gracePeriodMinutes,
-        status: "pending",
-        check_in_note: parsed.data.note || null,
-      })
-      .select()
+    const { data: trip } = await supabase
+      .from("trips")
+      .select("id")
+      .eq("id", parsed.data.tripId)
+      .eq("user_id", user.id)
       .single();
 
-    if (!error && data) {
-      const created = enrichCheckIn({
-        id: data.id,
-        tripId: data.trip_id,
-        scheduledFor: data.scheduled_for,
-        gracePeriodMinutes: data.grace_period_minutes,
-        status: data.status,
-        completedAt: data.completed_at,
-        checkInNote: data.check_in_note,
-        escalatedAt: data.escalated_at,
-      });
+    if (trip) {
+      const { data, error } = await supabase
+        .from("trip_checkins")
+        .insert({
+          trip_id: parsed.data.tripId,
+          scheduled_for: parsed.data.scheduledFor,
+          grace_period_minutes: parsed.data.gracePeriodMinutes,
+          status: "pending",
+          check_in_note: parsed.data.note || null,
+        })
+        .select()
+        .single();
 
-      return { success: true, data: created };
+      if (!error && data) {
+        const created = enrichCheckIn({
+          id: data.id,
+          tripId: data.trip_id,
+          scheduledFor: data.scheduled_for,
+          gracePeriodMinutes: data.grace_period_minutes,
+          status: data.status,
+          completedAt: data.completed_at,
+          checkInNote: data.check_in_note,
+          escalatedAt: data.escalated_at,
+        });
+
+        return { success: true, data: created };
+      }
     }
   } catch {
     // Fallback
@@ -181,13 +208,42 @@ export async function confirmCheckIn(
     return { success: false, error: { code: "VALIDATION_FAILED", message: msg } };
   }
 
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return {
+      success: false,
+      error: { code: "UNAUTHENTICATED", message: "Please sign in to confirm check-ins." },
+    };
+  }
+
   const completedAt = new Date().toISOString();
 
   try {
     const supabase = await createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    const { data: checkInData } = await supabase
+      .from("trip_checkins")
+      .select("id, trip_id")
+      .eq("id", parsed.data.checkInId)
+      .single();
 
-    if (!authError && user) {
+    if (checkInData) {
+      const { data: trip } = await supabase
+        .from("trips")
+        .select("id")
+        .eq("id", checkInData.trip_id)
+        .eq("user_id", user.id)
+        .single();
+
+      if (!trip) {
+        return {
+          success: false,
+          error: {
+            code: "UNAUTHORIZED",
+            message: "You are not authorized to confirm this check-in.",
+          },
+        };
+      }
+
       const { data, error } = await supabase
         .from("trip_checkins")
         .update({
@@ -224,6 +280,17 @@ export async function confirmCheckIn(
     return { success: false, error: { code: "NOT_FOUND", message: "Check-In record not found." } };
   }
 
+  const owner = await getTripOwner(found.tripId);
+  if (owner && owner !== user.id) {
+    return {
+      success: false,
+      error: {
+        code: "UNAUTHORIZED",
+        message: "You are not authorized to confirm this check-in.",
+      },
+    };
+  }
+
   found.status = "completed";
   found.completedAt = completedAt;
   if (parsed.data.note) {
@@ -241,41 +308,62 @@ export async function cancelCheckIn(
     return { success: false, error: { code: "VALIDATION_FAILED", message: "Check-in ID is required." } };
   }
 
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return {
+      success: false,
+      error: { code: "UNAUTHENTICATED", message: "Please sign in to cancel check-ins." },
+    };
+  }
+
   try {
     const supabase = await createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    // Verify that this checkin belongs to a trip owned by the authenticated caller
+    const { data: checkInData } = await supabase
+      .from("trip_checkins")
+      .select("id, trip_id")
+      .eq("id", parsed.data.checkInId)
+      .single();
 
-    if (!authError && user) {
-      // Verify that this checkin belongs to a trip owned by the authenticated caller
-      const { data: checkInData } = await supabase
-        .from("trip_checkins")
-        .select("id, trip_id")
-        .eq("id", parsed.data.checkInId)
+    if (checkInData) {
+      const { data: trip } = await supabase
+        .from("trips")
+        .select("id")
+        .eq("id", checkInData.trip_id)
+        .eq("user_id", user.id)
         .single();
 
-      if (checkInData) {
-        const { data: trip } = await supabase
-          .from("trips")
-          .select("id")
-          .eq("id", checkInData.trip_id)
-          .eq("user_id", user.id)
-          .single();
-
-        if (trip) {
-          await supabase.from("trip_checkins").delete().eq("id", parsed.data.checkInId);
-        } else {
-          return {
-            success: false,
-            error: {
-              code: "UNAUTHORIZED",
-              message: "You are not authorized to cancel this check-in.",
-            },
-          };
-        }
+      if (trip) {
+        await supabase.from("trip_checkins").delete().eq("id", parsed.data.checkInId);
+        return { success: true, data: { id: parsed.data.checkInId } };
+      } else {
+        return {
+          success: false,
+          error: {
+            code: "UNAUTHORIZED",
+            message: "You are not authorized to cancel this check-in.",
+          },
+        };
       }
     }
   } catch {
     // Fallback
+  }
+
+  const found = mockCheckInsStore.find((c) => c.id === parsed.data.checkInId);
+  if (!found) {
+    return { success: false, error: { code: "NOT_FOUND", message: "Check-in not found." } };
+  }
+
+  const owner = await getTripOwner(found.tripId);
+  if (owner && owner !== user.id) {
+    return {
+      success: false,
+      error: {
+        code: "UNAUTHORIZED",
+        message: "You are not authorized to cancel this check-in.",
+      },
+    };
   }
 
   mockCheckInsStore = mockCheckInsStore.filter((c) => c.id !== parsed.data.checkInId);

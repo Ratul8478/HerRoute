@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
+import { sanitizeRedirectUrl } from "@/lib/security/redirect";
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
@@ -8,6 +9,9 @@ const PROTECTED_PREFIXES = [
   "/trusted-contacts",
   "/profile",
   "/admin",
+  "/active-journey",
+  "/report-incident",
+  "/trip-dossier",
 ];
 
 const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
@@ -34,7 +38,7 @@ export async function middleware(request: NextRequest) {
   // If attempting to access protected route without any auth token, redirect to login
   if (isProtected && !hasAuthToken) {
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("next", pathname);
+    loginUrl.searchParams.set("next", sanitizeRedirectUrl(pathname, "/dashboard"));
     return NextResponse.redirect(loginUrl);
   }
 

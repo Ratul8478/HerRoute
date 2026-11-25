@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedUser } from "@/lib/auth/session";
 import { createContactSchema, normalizeIndianPhoneNumber, type CreateContactInput } from "./schemas";
 import type { ActionResult } from "@/types/actions";
 import type { TrustedContact } from "./types";
@@ -9,20 +10,19 @@ import type { TrustedContact } from "./types";
 let mockContactsStore: TrustedContact[] = [];
 
 export async function getTrustedContacts(): Promise<ActionResult<TrustedContact[]>> {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return {
+      success: false,
+      error: {
+        code: "UNAUTHENTICATED",
+        message: "Please sign in to view your trusted contacts.",
+      },
+    };
+  }
+
   try {
     const supabase = await createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return {
-        success: false,
-        error: {
-          code: "UNAUTHENTICATED",
-          message: "Please sign in to view your trusted contacts.",
-        },
-      };
-    }
-
     const { data, error } = await supabase
       .from("trusted_contacts")
       .select("*")
@@ -49,7 +49,8 @@ export async function getTrustedContacts(): Promise<ActionResult<TrustedContact[
     // Fall back to in-memory store
   }
 
-  return { success: true, data: [...mockContactsStore] };
+  const userContacts = mockContactsStore.filter((c) => c.userId === user.id);
+  return { success: true, data: userContacts };
 }
 
 export async function addTrustedContact(
@@ -67,6 +68,17 @@ export async function addTrustedContact(
     };
   }
 
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return {
+      success: false,
+      error: {
+        code: "UNAUTHENTICATED",
+        message: "Please sign in to add trusted contacts.",
+      },
+    };
+  }
+
   const normalizedPhone = normalizeIndianPhoneNumber(parsed.data.phone);
   if (!normalizedPhone) {
     return {
@@ -80,18 +92,6 @@ export async function addTrustedContact(
 
   try {
     const supabase = await createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return {
-        success: false,
-        error: {
-          code: "UNAUTHENTICATED",
-          message: "Please sign in to add trusted contacts.",
-        },
-      };
-    }
-
     // Enforce 5-contact maximum invariant
     const { count, error: countError } = await supabase
       .from("trusted_contacts")
@@ -143,7 +143,8 @@ export async function addTrustedContact(
   }
 
   // Fallback for mock/test environments
-  if (mockContactsStore.length >= 5) {
+  const userContacts = mockContactsStore.filter((c) => c.userId === user.id);
+  if (userContacts.length >= 5) {
     return {
       success: false,
       error: {
@@ -155,7 +156,7 @@ export async function addTrustedContact(
 
   const fallbackContact: TrustedContact = {
     id: `contact-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    userId: "mock-user-id",
+    userId: user.id,
     name: parsed.data.name,
     relationship: parsed.data.relationship,
     phone: normalizedPhone,
@@ -180,11 +181,35 @@ export async function deleteTrustedContact(
     };
   }
 
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return {
+      success: false,
+      error: {
+        code: "UNAUTHENTICATED",
+        message: "Please sign in to delete trusted contacts.",
+      },
+    };
+  }
+
   try {
     const supabase = await createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    const { data: contact } = await supabase
+      .from("trusted_contacts")
+      .select("id, user_id")
+      .eq("id", contactId)
+      .single();
 
-    if (!authError && user) {
+    if (contact) {
+      if (contact.user_id !== user.id) {
+        return {
+          success: false,
+          error: {
+            code: "UNAUTHORIZED",
+            message: "You are not authorized to delete this contact.",
+          },
+        };
+      }
       const { error } = await supabase
         .from("trusted_contacts")
         .delete()
@@ -199,7 +224,21 @@ export async function deleteTrustedContact(
     // Fallback to in-memory
   }
 
-  mockContactsStore = mockContactsStore.filter((c) => c.id !== contactId);
+  const contact = mockContactsStore.find((c) => c.id === contactId);
+  if (contact) {
+    if (contact.userId !== user.id) {
+      return {
+        success: false,
+        error: {
+          code: "UNAUTHORIZED",
+          message: "You are not authorized to delete this contact.",
+        },
+      };
+    }
+    mockContactsStore = mockContactsStore.filter((c) => c.id !== contactId);
+    return { success: true, data: { id: contactId } };
+  }
+
   return { success: true, data: { id: contactId } };
 }
 

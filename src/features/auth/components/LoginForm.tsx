@@ -4,12 +4,19 @@ import { useState } from "react";
 import Link from "next/link";
 import { Shield, Lock, Mail, Loader2, AlertCircle, Sparkles, UserCheck, ShieldAlert } from "lucide-react";
 import { signInAction } from "../actions";
+import { sanitizeRedirectUrl } from "@/lib/security/redirect";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const getPostLoginDestination = () => {
+    if (typeof window === "undefined") return "/dashboard";
+    const params = new URLSearchParams(window.location.search);
+    return sanitizeRedirectUrl(params.get("next"), "/dashboard");
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,7 +29,7 @@ export function LoginForm() {
         setErrorMessage(res.error.message);
         setIsLoading(false);
       } else {
-        window.location.href = "/dashboard";
+        window.location.href = getPostLoginDestination();
       }
     } catch {
       setErrorMessage("An unexpected network error occurred. Please try again.");
@@ -42,7 +49,7 @@ export function LoginForm() {
         setErrorMessage(res.error.message);
         setIsLoading(false);
       } else {
-        window.location.href = "/dashboard";
+        window.location.href = getPostLoginDestination();
       }
     } catch {
       setErrorMessage("Could not sign in with demo credentials. Please try again.");
