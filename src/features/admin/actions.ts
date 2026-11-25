@@ -1,7 +1,12 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { getAuthenticatedUser, DEMO_USERS } from "@/lib/auth/session";
+import {
+  getAuthenticatedAuthContext,
+  getAuthenticatedUser,
+  DEMO_USERS,
+  isDemoAuthEnabled,
+} from "@/lib/auth/session";
 import {
   performModerationSchema,
   getAuditLogsQuerySchema,
@@ -11,9 +16,9 @@ import {
   type GetModerationQueueQueryInput,
 } from "./schemas";
 import {
-  getAllReportsForModerationAction,
-  updateReportStatusByModerator,
-} from "@/features/reports/actions";
+  fetchAllReportsInternal,
+  updateReportStatusInternal,
+} from "@/features/reports/store";
 import { VERIFIED_SAFETY_RESOURCES } from "@/features/map/seedData";
 import type { ActionResult } from "@/types/actions";
 import type {
@@ -24,7 +29,6 @@ import type {
   PlatformRole,
 } from "./types";
 
-// In-memory mock stores for resilient fallback & automated testing suites
 let mockAuditLogsStore: AuditLogEntry[] = [
   {
     id: "audit-init-1",
@@ -52,10 +56,10 @@ let mockAuditLogsStore: AuditLogEntry[] = [
 
 let mockModerationStore: ModerationRecord[] = [];
 
-/**
- * Resets the in-memory mock moderation and audit stores (Used for testing suites).
- */
 export async function __resetMockModeration(): Promise<void> {
+  if (process.env.NODE_ENV !== "test") {
+    throw new Error("Forbidden: test reset action cannot be called outside test environment.");
+  }
   mockAuditLogsStore = [
     {
       id: "audit-init-1",
@@ -73,46 +77,68 @@ export async function __resetMockModeration(): Promise<void> {
 }
 
 /**
- * Checks role-based access control (RBAC) permissions for the current user.
+ * Checks RBAC permissions for the caller (or a specified target user if caller is an admin).
+ * Prevents arbitrary user role enumeration by non-admins.
  */
 export async function checkUserRoleAction(
   userId?: string
 ): Promise<ActionResult<{ isAdmin: boolean; isModerator: boolean; role: PlatformRole }>> {
-  try {
-    // 1. Check current authenticated session
-    const authUser = await getAuthenticatedUser();
-    const effectiveUserId = userId || authUser?.id;
+  const ctx = await getAuthenticatedAuthContext();
+  const authUser = ctx?.user || null;
 
-    if (effectiveUserId) {
-      // Check known demo accounts by ID
-      const knownDemo = Object.values(DEMO_USERS).find((u) => u.id === effectiveUserId);
-      if (knownDemo) {
-        return {
-          success: true,
-          data: {
-            isAdmin: knownDemo.role === "admin",
-            isModerator: knownDemo.role === "moderator" || knownDemo.role === "admin",
-            role: knownDemo.role,
-          },
-        };
-      }
-    }
+  if (!authUser) {
+    return {
+      success: true,
+      data: {
+        isAdmin: false,
+        isModerator: false,
+        role: "user",
+      },
+    };
+  }
 
-    if (authUser && (!userId || userId === authUser.id)) {
-      const role = authUser.role || "user";
+  // Only administrators may inspect another user's role
+  if (userId && userId !== authUser.id && authUser.role !== "admin") {
+    return {
+      success: false,
+      error: {
+        code: "UNAUTHORIZED",
+        message: "Access denied. Only administrators may inspect other users' roles.",
+      },
+    };
+  }
+
+  const effectiveUserId = userId || authUser.id;
+
+  if (isDemoAuthEnabled()) {
+    const knownDemo = Object.values(DEMO_USERS).find((u) => u.id === effectiveUserId);
+    if (knownDemo) {
       return {
         success: true,
         data: {
-          isAdmin: role === "admin",
-          isModerator: role === "moderator" || role === "admin",
-          role,
+          isAdmin: knownDemo.role === "admin",
+          isModerator: knownDemo.role === "moderator" || knownDemo.role === "admin",
+          role: knownDemo.role,
         },
       };
     }
+  }
 
-    // 2. Query Supabase database if available
-    const supabase = await createClient();
-    if (effectiveUserId) {
+  if (!userId || userId === authUser.id) {
+    const role = authUser.role || "user";
+    return {
+      success: true,
+      data: {
+        isAdmin: role === "admin",
+        isModerator: role === "moderator" || role === "admin",
+        role,
+      },
+    };
+  }
+
+  if (ctx?.source === "supabase") {
+    try {
+      const supabase = await createClient();
       const { data, error } = await supabase
         .from("user_roles")
         .select("role")
@@ -130,24 +156,11 @@ export async function checkUserRoleAction(
           },
         };
       }
+    } catch {
+      // Safe fallback
     }
-  } catch {
-    // Fall back to safe evaluation
   }
 
-  // In test environment when running standalone without arguments or active session, default to admin for test mock
-  if (process.env.NODE_ENV === "test" && !userId) {
-    return {
-      success: true,
-      data: {
-        isAdmin: true,
-        isModerator: true,
-        role: "admin",
-      },
-    };
-  }
-
-  // Safe least-privilege default for unauthenticated or non-admin callers
   return {
     success: true,
     data: {
@@ -179,7 +192,7 @@ async function ensureAdminOrModerator(): Promise<{
 }
 
 /**
- * Records an immutable DPDP Act compliance audit log entry.
+ * Records an immutable DPDP Act compliance audit log entry (Admin / Moderator only).
  */
 export async function recordAuditLogAction(
   action: string,
@@ -187,48 +200,48 @@ export async function recordAuditLogAction(
   entityId: string,
   metadata: Record<string, unknown> = {}
 ): Promise<ActionResult<AuditLogEntry>> {
-  let actorId: string | null = null;
-  let actorEmail = "admin@herroute.org";
+  const auth = await ensureAdminOrModerator();
+  if (!auth.authorized && auth.error) {
+    return { success: false, error: auth.error };
+  }
 
-  try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (user) {
-      actorId = user.id;
-      actorEmail = user.email || actorEmail;
+  const ctx = await getAuthenticatedAuthContext();
+  const actorId = ctx?.user.id || null;
+  const actorEmail = ctx?.user.email || "admin@herroute.org";
+
+  if (ctx?.source === "supabase") {
+    try {
+      const supabase = await createClient();
+      const { data, error } = await supabase
+        .from("audit_logs")
+        .insert({
+          actor_id: actorId,
+          action,
+          entity_type: entityType,
+          entity_id: entityId,
+          metadata,
+        } as any)
+        .select("*")
+        .single();
+
+      if (!error && data) {
+        const created: AuditLogEntry = {
+          id: (data as any).id,
+          actorId: (data as any).actor_id,
+          actorEmail,
+          action: (data as any).action,
+          entityType: (data as any).entity_type,
+          entityId: (data as any).entity_id,
+          ipAddress: (data as any).ip_address,
+          metadata: (data as any).metadata || {},
+          createdAt: (data as any).created_at,
+        };
+        mockAuditLogsStore.unshift(created);
+        return { success: true, data: created };
+      }
+    } catch {
+      // Fall through to in-memory store
     }
-
-    const { data, error } = await supabase
-      .from("audit_logs")
-      .insert({
-        actor_id: actorId,
-        action,
-        entity_type: entityType,
-        entity_id: entityId,
-        metadata,
-      } as any)
-      .select("*")
-      .single();
-
-    if (!error && data) {
-      const created: AuditLogEntry = {
-        id: (data as any).id,
-        actorId: (data as any).actor_id,
-        actorEmail,
-        action: (data as any).action,
-        entityType: (data as any).entity_type,
-        entityId: (data as any).entity_id,
-        ipAddress: (data as any).ip_address,
-        metadata: (data as any).metadata || {},
-        createdAt: (data as any).created_at,
-      };
-      mockAuditLogsStore.unshift(created);
-      return { success: true, data: created };
-    }
-  } catch {
-    // Fall through to in-memory store
   }
 
   const mockEntry: AuditLogEntry = {
@@ -247,17 +260,14 @@ export async function recordAuditLogAction(
   return { success: true, data: mockEntry };
 }
 
-/**
- * Retrieves platform overview metrics for admin console.
- */
 export async function getAdminOverviewStatsAction(): Promise<ActionResult<AdminOverviewStats>> {
   const auth = await ensureAdminOrModerator();
   if (!auth.authorized && auth.error) {
     return { success: false, error: auth.error };
   }
 
-  const reportsRes = await getAllReportsForModerationAction();
-  const allReports = reportsRes.success ? reportsRes.data : [];
+  const ctx = await getAuthenticatedAuthContext();
+  const allReports = await fetchAllReportsInternal(ctx?.source === "supabase");
 
   const pendingCount = allReports.filter((r) => r.status === "pending").length;
   const quarantinedCount = allReports.filter((r) => r.status === "quarantined").length;
@@ -271,15 +281,12 @@ export async function getAdminOverviewStatsAction(): Promise<ActionResult<AdminO
       quarantinedReportsCount: quarantinedCount,
       approvedReportsCount: approvedCount,
       verifiedResourcesCount: VERIFIED_SAFETY_RESOURCES.length,
-      activeTripsCount: 2, // Active demonstration trips
+      activeTripsCount: 2,
       auditEventsCount: mockAuditLogsStore.length,
     },
   };
 }
 
-/**
- * Retrieves the moderation queue with filtering options.
- */
 export async function getModerationQueueAction(
   queryInput?: GetModerationQueueQueryInput
 ): Promise<ActionResult<ModerationQueueItem[]>> {
@@ -299,14 +306,11 @@ export async function getModerationQueueAction(
     };
   }
 
+  const ctx = await getAuthenticatedAuthContext();
   const { statusFilter, limit } = parsed.data;
-  const reportsRes = await getAllReportsForModerationAction();
+  const reports = await fetchAllReportsInternal(ctx?.source === "supabase");
 
-  if (!reportsRes.success) {
-    return { success: false, error: reportsRes.error };
-  }
-
-  let items: ModerationQueueItem[] = reportsRes.data.map((r) => ({
+  let items: ModerationQueueItem[] = reports.map((r) => ({
     id: r.id,
     reportId: r.id,
     title: r.title,
@@ -335,10 +339,6 @@ export async function getModerationQueueAction(
   };
 }
 
-/**
- * Performs a moderation action (approve, reject, quarantine, delete) on a community safety report.
- * Automatically generates an immutable audit log for compliance.
- */
 export async function performModerationActionAction(
   input: PerformModerationInput
 ): Promise<ActionResult<ModerationRecord>> {
@@ -358,9 +358,10 @@ export async function performModerationActionAction(
     };
   }
 
+  const ctx = await getAuthenticatedAuthContext();
+  const moderatorId = ctx?.user.id || "00000000-0000-0000-0000-000000000001";
   const { reportId, action, reasonNotes } = parsed.data;
 
-  // Determine target report status
   let newStatus: "pending" | "approved" | "rejected" | "quarantined" = "approved";
   let isVerified = false;
 
@@ -375,27 +376,25 @@ export async function performModerationActionAction(
     isVerified = false;
   }
 
-  // Update report status
-  await updateReportStatusByModerator(reportId, newStatus, isVerified);
+  await updateReportStatusInternal(
+    reportId,
+    newStatus,
+    isVerified,
+    ctx?.source === "supabase"
+  );
 
-  let moderatorId = "00000000-0000-0000-0000-000000000001";
-  try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (user) {
-      moderatorId = user.id;
+  if (ctx?.source === "supabase") {
+    try {
+      const supabase = await createClient();
+      await (supabase.from("moderation_actions") as any).insert({
+        moderator_id: moderatorId,
+        report_id: reportId,
+        action,
+        reason_notes: reasonNotes,
+      });
+    } catch {
+      // Resilient fallback
     }
-
-    await (supabase.from("moderation_actions") as any).insert({
-      moderator_id: moderatorId,
-      report_id: reportId,
-      action,
-      reason_notes: reasonNotes,
-    });
-  } catch {
-    // Resilient fallback
   }
 
   const record: ModerationRecord = {
@@ -409,7 +408,6 @@ export async function performModerationActionAction(
 
   mockModerationStore.unshift(record);
 
-  // Record DPDP Compliance Audit Log
   await recordAuditLogAction(`report_${action}`, "safety_report", reportId, {
     action,
     reasonNotes,
@@ -419,9 +417,6 @@ export async function performModerationActionAction(
   return { success: true, data: record };
 }
 
-/**
- * Retrieves compliance audit logs.
- */
 export async function getAuditLogsAction(
   queryInput?: GetAuditLogsQueryInput
 ): Promise<ActionResult<AuditLogEntry[]>> {
@@ -441,39 +436,42 @@ export async function getAuditLogsAction(
     };
   }
 
+  const ctx = await getAuthenticatedAuthContext();
   const { entityType, action, limit } = parsed.data;
 
-  try {
-    const supabase = await createClient();
-    let query = supabase
-      .from("audit_logs")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(limit);
+  if (ctx?.source === "supabase") {
+    try {
+      const supabase = await createClient();
+      let query = supabase
+        .from("audit_logs")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(limit);
 
-    if (entityType) {
-      query = query.eq("entity_type", entityType);
-    }
-    if (action) {
-      query = query.eq("action", action);
-    }
+      if (entityType) {
+        query = query.eq("entity_type", entityType);
+      }
+      if (action) {
+        query = query.eq("action", action);
+      }
 
-    const { data, error } = await query;
-    if (!error && data && data.length > 0) {
-      const mapped: AuditLogEntry[] = data.map((d: any) => ({
-        id: d.id,
-        actorId: d.actor_id,
-        action: d.action,
-        entityType: d.entity_type,
-        entityId: d.entity_id,
-        ipAddress: d.ip_address,
-        metadata: d.metadata || {},
-        createdAt: d.created_at,
-      }));
-      return { success: true, data: mapped };
+      const { data, error } = await query;
+      if (!error && data && data.length > 0) {
+        const mapped: AuditLogEntry[] = data.map((d: any) => ({
+          id: d.id,
+          actorId: d.actor_id,
+          action: d.action,
+          entityType: d.entity_type,
+          entityId: d.entity_id,
+          ipAddress: d.ip_address,
+          metadata: d.metadata || {},
+          createdAt: d.created_at,
+        }));
+        return { success: true, data: mapped };
+      }
+    } catch {
+      // Fall through to in-memory store
     }
-  } catch {
-    // Fall through to in-memory store
   }
 
   let filtered = [...mockAuditLogsStore];

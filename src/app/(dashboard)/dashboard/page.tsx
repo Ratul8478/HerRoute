@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Shield, Clock, MapPin, PhoneCall, Plus, CheckCircle2, Navigation, HeartPulse } from "lucide-react";
 import { getAuthenticatedUser } from "@/lib/auth/session";
 
@@ -10,7 +11,10 @@ export const metadata: Metadata = {
 
 export default async function DashboardPage() {
   const user = await getAuthenticatedUser();
-  const displayName = user?.displayName || "Traveler";
+  if (!user) {
+    redirect("/login?next=/dashboard");
+  }
+  const displayName = user.displayName || "Traveler";
 
   return (
     <div className="space-y-6">

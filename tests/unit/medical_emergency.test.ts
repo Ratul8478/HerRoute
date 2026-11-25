@@ -100,12 +100,11 @@ describe("Phase 22: First-Responder Emergency Medical & Allergy QR Lockscreen Pa
       expect(retrieved?.shareToken).toBe("med-priya-2026-safe");
     });
 
-    it("dynamically returns fallback profile for unknown tokens to support live preview", () => {
-      const dynamicToken = "med-test-token-998877";
-      const result = getMedicalProfileByToken(dynamicToken);
-      expect(result).not.toBeNull();
-      expect(result?.shareToken).toBe(dynamicToken);
-      expect(result?.fullName).toBe("Priya Sharma");
+    it("fails closed and returns null for unregistered or unknown medical tokens", () => {
+      const unknownToken = "med-test-token-998877";
+      const result = getMedicalProfileByToken(unknownToken);
+      expect(result).toBeNull();
+      expect(getMedicalProfileByToken("short")).toBeNull();
     });
 
     it("allows registering and retrieving updated custom medical profiles", () => {

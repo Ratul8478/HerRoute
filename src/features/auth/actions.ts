@@ -2,15 +2,18 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { hashPhoneNumber } from "@/lib/security/crypto";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 import {
   createLocalSession,
   clearLocalSession,
   registerLocalUser,
   findLocalUserByEmail,
   verifyLocalUserPassword,
+  isDemoAuthEnabled,
   DEMO_USERS,
   type AuthSessionUser,
 } from "@/lib/auth/session";
+import type { SessionRole } from "@/lib/security/session-token";
 import {
   SignUpSchema,
   SignInSchema,
@@ -37,12 +40,40 @@ export async function signUpAction(
   }
 
   const { email, password, displayName, phone } = validation.data;
+  const normalizedEmail = email.toLowerCase().trim();
+
+  const rateLimit = checkRateLimit(`auth:signup:${normalizedEmail}`, 10, 15 * 60 * 1000);
+  if (!rateLimit.allowed) {
+    return {
+      success: false,
+      error: {
+        code: "RATE_LIMITED",
+        message: `Too many registration attempts. Please try again in ${rateLimit.retryAfterSeconds} seconds.`,
+      },
+    };
+  }
+
+  // Prevent account overwrite or impersonation against existing local/demo registrations
+  if (
+    findLocalUserByEmail(normalizedEmail) ||
+    (isDemoAuthEnabled() && normalizedEmail in DEMO_USERS)
+  ) {
+    return {
+      success: false,
+      error: {
+        code: "CONFLICT",
+        message: "An account with this email already exists. Please sign in instead.",
+      },
+    };
+  }
+
   let userId = `usr-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  let supabaseHandled = false;
 
   try {
     const supabase = await createClient();
     const { data: authData, error: authError } = await supabase.auth.signUp({
-      email,
+      email: normalizedEmail,
       password,
       options: {
         data: {
@@ -51,7 +82,21 @@ export async function signUpAction(
       },
     });
 
+    if (authError) {
+      const msg = authError.message.toLowerCase();
+      if (msg.includes("already registered") || msg.includes("already exists")) {
+        return {
+          success: false,
+          error: {
+            code: "CONFLICT",
+            message: "An account with this email already exists. Please sign in instead.",
+          },
+        };
+      }
+    }
+
     if (!authError && authData.user) {
+      supabaseHandled = true;
       userId = authData.user.id;
 
       try {
@@ -80,17 +125,19 @@ export async function signUpAction(
     console.warn("Supabase auth signUp fallback:", err);
   }
 
-  // Always establish an authenticated session so the user is immediately logged in
+  // Establish HMAC-signed local session only if remote Supabase isn't requiring email confirmation
   const sessionUser: AuthSessionUser = {
     id: userId,
-    email,
+    email: normalizedEmail,
     displayName,
     phone: phone || undefined,
     role: "user",
     createdAt: new Date().toISOString(),
   };
 
-  registerLocalUser(sessionUser, password);
+  if (!supabaseHandled) {
+    registerLocalUser(sessionUser, password);
+  }
   await createLocalSession(sessionUser);
 
   return {
@@ -117,6 +164,17 @@ export async function signInAction(
   const { email, password } = validation.data;
   const normalizedEmail = email.toLowerCase().trim();
 
+  const rateLimit = checkRateLimit(`auth:signin:${normalizedEmail}`, 10, 15 * 60 * 1000);
+  if (!rateLimit.allowed) {
+    return {
+      success: false,
+      error: {
+        code: "RATE_LIMITED",
+        message: `Too many sign-in attempts. Please wait ${rateLimit.retryAfterSeconds} seconds before trying again.`,
+      },
+    };
+  }
+
   // 1. Try Supabase remote authentication first
   try {
     const supabase = await createClient();
@@ -126,12 +184,31 @@ export async function signInAction(
     });
 
     if (!error && data.user) {
+      // Never trust client-writable user_metadata.role; read server-enforced user_roles or app_metadata
+      let safeRole: SessionRole = "user";
+      try {
+        const { data: roleRow } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", data.user.id)
+          .single();
+        const dbRole =
+          (roleRow as { role?: string } | null)?.role ||
+          (data.user.app_metadata?.role as string | undefined);
+        if (dbRole === "admin" || dbRole === "moderator") {
+          safeRole = dbRole;
+        }
+      } catch {
+        // Default safely to "user"
+      }
+
       const sessionUser: AuthSessionUser = {
         id: data.user.id,
         email: data.user.email || normalizedEmail,
-        displayName: data.user.user_metadata?.display_name || normalizedEmail.split("@")[0],
+        displayName:
+          data.user.user_metadata?.display_name || normalizedEmail.split("@")[0],
         phone: data.user.phone || undefined,
-        role: (data.user.user_metadata?.role as "user" | "admin" | "moderator") || "user",
+        role: safeRole,
         createdAt: data.user.created_at,
       };
 
@@ -145,7 +222,7 @@ export async function signInAction(
     console.warn("Supabase signIn error fallback:", err);
   }
 
-  // 2. Check local user registry (from recent signups)
+  // 2. Check local user registry (salted scrypt verification in constant time)
   const localUser = findLocalUserByEmail(normalizedEmail);
   if (localUser) {
     const isPasswordValid = verifyLocalUserPassword(normalizedEmail, password);
@@ -165,33 +242,46 @@ export async function signInAction(
     };
   }
 
-  // 3. Check built-in demo accounts (1-tap demo access)
-  const demoAccount = DEMO_USERS[normalizedEmail];
-  if (demoAccount) {
-    const isDemoPasswordValid = verifyLocalUserPassword(normalizedEmail, password);
-    if (isDemoPasswordValid) {
+  // 3. Built-in demo accounts are strictly disabled in production unless opted in
+  if (isDemoAuthEnabled()) {
+    const demoAccount = DEMO_USERS[normalizedEmail];
+    if (demoAccount && verifyLocalUserPassword(normalizedEmail, password)) {
       await createLocalSession(demoAccount);
       return {
         success: true,
         data: { userId: demoAccount.id },
       };
     }
-    return {
-      success: false,
-      error: {
-        code: "UNAUTHENTICATED",
-        message: "Invalid email or password for demo account.",
-      },
-    };
   }
 
-  // 4. Return clear invalid credentials message
   return {
     success: false,
     error: {
       code: "UNAUTHENTICATED",
-      message: "Invalid email or password. You can also use the 1-Tap Quick Demo buttons below.",
+      message: "Invalid email or password.",
     },
+  };
+}
+
+/**
+ * Restricted 1-tap demo sign-in for non-privileged solo traveler persona in non-production environments only.
+ */
+export async function demoTravelerSignInAction(): Promise<ActionResult<{ userId: string }>> {
+  if (!isDemoAuthEnabled()) {
+    return {
+      success: false,
+      error: {
+        code: "UNAUTHORIZED",
+        message: "Demo access is disabled in production environments.",
+      },
+    };
+  }
+
+  const demoAccount = DEMO_USERS["traveler@herroute.in"];
+  await createLocalSession(demoAccount);
+  return {
+    success: true,
+    data: { userId: demoAccount.id },
   };
 }
 
@@ -229,11 +319,22 @@ export async function resetPasswordAction(
   const { email } = validation.data;
   const normalizedEmail = email.toLowerCase().trim();
 
+  const rateLimit = checkRateLimit(`auth:reset:${normalizedEmail}`, 5, 15 * 60 * 1000);
+  if (!rateLimit.allowed) {
+    return {
+      success: false,
+      error: {
+        code: "RATE_LIMITED",
+        message: `Too many reset requests. Please try again in ${rateLimit.retryAfterSeconds} seconds.`,
+      },
+    };
+  }
+
   try {
     const supabase = await createClient();
     await supabase.auth.resetPasswordForEmail(normalizedEmail);
   } catch {
-    // Graceful fallback for demo/offline
+    // Graceful non-enumerating fallback
   }
 
   return {

@@ -103,8 +103,11 @@ export async function generateSosMessageAction(
     formattedSmsText += ` (approx ±${Math.round(accuracyMeters)}m)`;
   }
   formattedSmsText += `\n`;
-  if (customNote && customNote.trim().length > 0) {
-    formattedSmsText += `Note: ${customNote.trim()}\n`;
+  if (customNote) {
+    const cleanNote = customNote.replace(/[\u0000-\u001F\u007F]/g, " ").trim();
+    if (cleanNote.length > 0) {
+      formattedSmsText += `Note: ${cleanNote}\n`;
+    }
   }
   formattedSmsText += `Please call me immediately or dial National Emergency 112 with my location!`;
 
@@ -113,9 +116,12 @@ export async function generateSosMessageAction(
 
   let smsUri = `sms:?body=${encodedText}`;
   if (recipientPhones && recipientPhones.length > 0) {
-    // For iOS and Android SMS recipient formatting
-    const recipients = recipientPhones.join(",");
-    smsUri = `sms:${recipients}?&body=${encodedText}`;
+    const sanitizedRecipients = recipientPhones
+      .map((p) => p.replace(/[^0-9+]/g, ""))
+      .filter((p) => p.length >= 7);
+    if (sanitizedRecipients.length > 0) {
+      smsUri = `sms:${sanitizedRecipients.join(",")}?&body=${encodedText}`;
+    }
   }
 
   return {

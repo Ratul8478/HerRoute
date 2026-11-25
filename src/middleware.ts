@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import { sanitizeRedirectUrl } from "@/lib/security/redirect";
+import { verifySessionTokenEdge } from "@/lib/security/session-token";
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
@@ -19,31 +20,37 @@ const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Update session cookies via Supabase SSR
-  const response = await updateSession(request);
+  // 1. Validate Supabase SSR session (real server-side verification, never trusting cookie names)
+  const { response, user: supabaseUser } = await updateSession(request);
 
-  // Check if session exists in cookies (Supabase chunked + application session)
-  const allCookies = request.cookies.getAll();
-  const hasAuthToken =
-    request.cookies.has("herroute-session") ||
-    request.cookies.has("supabase-auth-token") ||
-    request.cookies.has("sb-local-auth-token") ||
-    allCookies.some(
-      (c) => c.name.startsWith("sb-") && (c.name.includes("-auth-token") || c.name.includes("auth-token"))
-    );
+  // 2. Cryptographically verify signed application session cookie if present
+  const rawSessionCookie = request.cookies.get("herroute-session")?.value;
+  const verifiedLocalUser = await verifySessionTokenEdge(rawSessionCookie);
 
+  const isAuthenticated = Boolean(supabaseUser || verifiedLocalUser);
   const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   const isAuthRoute = AUTH_ROUTES.some((route) => pathname.startsWith(route));
 
-  // If attempting to access protected route without any auth token, redirect to login
-  if (isProtected && !hasAuthToken) {
+  // 3. Reject unauthenticated access to protected routes cleanly and purge any forged cookie
+  if (isProtected && !isAuthenticated) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", sanitizeRedirectUrl(pathname, "/dashboard"));
-    return NextResponse.redirect(loginUrl);
+    const redirectRes = NextResponse.redirect(loginUrl);
+    if (rawSessionCookie) {
+      redirectRes.cookies.delete("herroute-session");
+    }
+    return redirectRes;
   }
 
-  // If already authenticated and visiting login/register, redirect to dashboard
-  if (isAuthRoute && hasAuthToken) {
+  // 4. Enforce edge RBAC for /admin routes when verified token role is known
+  if (pathname.startsWith("/admin") && verifiedLocalUser && !supabaseUser) {
+    if (verifiedLocalUser.role !== "admin" && verifiedLocalUser.role !== "moderator") {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
+  }
+
+  // 5. If validly authenticated and visiting login/register, redirect to dashboard
+  if (isAuthRoute && isAuthenticated) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
@@ -57,8 +64,8 @@ export const config = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
-     * - public files (manifest.json, icons, images)
+     * - public files (manifest.json, icons, images, sw.js)
      */
-    "/((?!_next/static|_next/image|favicon.ico|manifest.json|icons|images|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|manifest.json|sw.js|icons|images|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

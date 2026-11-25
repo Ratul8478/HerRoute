@@ -64,24 +64,22 @@ export const SAMPLE_MEDICAL_PROFILE: EmergencyMedicalProfile = {
   lastUpdated: "2026-11-24",
 };
 
-/**
- * In-memory fallback registry for public emergency token lookups.
- */
+const MEDICAL_TOKEN_REGEX = /^[a-zA-Z0-9_-]{12,64}$/;
+
 const profileRegistry: Record<string, EmergencyMedicalProfile> = {
   "med-priya-2026-safe": SAMPLE_MEDICAL_PROFILE,
 };
 
 export function getMedicalProfileByToken(token: string): EmergencyMedicalProfile | null {
-  if (profileRegistry[token]) {
-    return profileRegistry[token];
+  if (!token || typeof token !== "string" || !MEDICAL_TOKEN_REGEX.test(token)) {
+    return null;
   }
-  // Return sample with current token for dynamic preview support
-  return {
-    ...SAMPLE_MEDICAL_PROFILE,
-    shareToken: token,
-  };
+  return profileRegistry[token] || null;
 }
 
 export function saveMedicalProfile(profile: EmergencyMedicalProfile): void {
+  if (!profile?.shareToken || !MEDICAL_TOKEN_REGEX.test(profile.shareToken)) {
+    throw new Error("Invalid medical pass share token format.");
+  }
   profileRegistry[profile.shareToken] = profile;
 }

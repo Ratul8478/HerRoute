@@ -1,14 +1,20 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
   submitSafetyReportAction,
   getSafetyReportsFeedAction,
   flagSafetyReportAction,
   __resetMockReports,
 } from "@/features/reports/actions";
+import { __setTestSessionUser, __clearTestSessionUser } from "@/lib/auth/session";
 
 describe("Community Safety Reports & Hazard Alerts", () => {
   beforeEach(async () => {
     await __resetMockReports();
+    __clearTestSessionUser();
+  });
+
+  afterEach(() => {
+    __clearTestSessionUser();
   });
 
   it("should successfully submit a valid community safety report", async () => {
@@ -95,7 +101,7 @@ describe("Community Safety Reports & Hazard Alerts", () => {
     }
   });
 
-  it("should flag an inaccurate report and auto-quarantine after 3 flags", async () => {
+  it("should flag an inaccurate report across 3 distinct users and auto-quarantine after 3 flags", async () => {
     // 1. Get initial reports
     const initialRes = await getSafetyReportsFeedAction();
     expect(initialRes.success).toBe(true);
@@ -104,7 +110,14 @@ describe("Community Safety Reports & Hazard Alerts", () => {
     const targetReport = initialRes.data[0];
     expect(targetReport).toBeDefined();
 
-    // 2. Submit Flag 1
+    // 2. Submit Flag 1 (User 1)
+    __setTestSessionUser({
+      id: "flagger-user-1",
+      email: "flagger1@herroute.in",
+      displayName: "User 1",
+      role: "user",
+      createdAt: "2026-01-01T00:00:00.000Z",
+    });
     const flag1 = await flagSafetyReportAction({
       reportId: targetReport.id,
       reason: "misinformation",
@@ -114,7 +127,14 @@ describe("Community Safety Reports & Hazard Alerts", () => {
     if (!flag1.success) return;
     expect(flag1.data.quarantined).toBe(false);
 
-    // 3. Submit Flag 2
+    // 3. Submit Flag 2 (User 2)
+    __setTestSessionUser({
+      id: "flagger-user-2",
+      email: "flagger2@herroute.in",
+      displayName: "User 2",
+      role: "user",
+      createdAt: "2026-01-01T00:00:00.000Z",
+    });
     const flag2 = await flagSafetyReportAction({
       reportId: targetReport.id,
       reason: "outdated",
@@ -123,7 +143,14 @@ describe("Community Safety Reports & Hazard Alerts", () => {
     if (!flag2.success) return;
     expect(flag2.data.quarantined).toBe(false);
 
-    // 4. Submit Flag 3 -> Should trigger auto-quarantine!
+    // 4. Submit Flag 3 (User 3) -> Should trigger auto-quarantine!
+    __setTestSessionUser({
+      id: "flagger-user-3",
+      email: "flagger3@herroute.in",
+      displayName: "User 3",
+      role: "user",
+      createdAt: "2026-01-01T00:00:00.000Z",
+    });
     const flag3 = await flagSafetyReportAction({
       reportId: targetReport.id,
       reason: "spam",

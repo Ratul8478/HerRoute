@@ -20,6 +20,19 @@ const PRECACHE_ASSETS = [
   "/icons/icon-512x512.png",
 ];
 
+const SENSITIVE_PREFIXES = [
+  "/api/",
+  "/admin",
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/profile",
+  "/trusted-contacts",
+  "/trips",
+  "/check-ins",
+  "/_next/data/",
+];
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -46,12 +59,17 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
-  // Bypass non-GET and chrome-extension/external requests
-  if (req.method !== "GET" || !url.protocol.startsWith("http")) {
+  // Bypass non-GET, cross-origin, Next-Action RPCs, and sensitive authenticated paths
+  if (
+    req.method !== "GET" ||
+    url.origin !== self.location.origin ||
+    req.headers.has("Next-Action") ||
+    SENSITIVE_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))
+  ) {
     return;
   }
 
-  // Handle HTML navigation requests
+  // Handle HTML navigation requests (network-first; fallback to precached safety/offline pages only)
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req).catch(async () => {
@@ -65,7 +83,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Handle static assets & icons (cache-first with network update)
+  // Handle static assets & icons only (cache-first for immutable assets)
   if (
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icons/") ||
@@ -86,9 +104,4 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
-
-  // Default: Network with cache fallback
-  event.respondWith(
-    fetch(req).catch(() => caches.match(req))
-  );
 });

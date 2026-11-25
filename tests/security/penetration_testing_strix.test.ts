@@ -25,13 +25,29 @@ import {
 import {
   getAllReportsForModerationAction,
   updateReportStatusByModerator,
+  submitSafetyReportAction,
+  flagSafetyReportAction,
+  upvoteSafetyReportAction,
   __resetMockReports,
 } from "@/features/reports/actions";
 import {
+  recordAuditLogAction,
+  checkUserRoleAction,
+  __resetMockModeration,
+} from "@/features/admin/actions";
+import { signUpAction, signInAction } from "@/features/auth/actions";
+import { generateSosMessageAction } from "@/features/emergency/actions";
+import { getMedicalProfileByToken } from "@/features/medical/data";
+import { hashPassword, verifyPassword } from "@/lib/security/crypto";
+import { verifySessionTokenEdge } from "@/lib/security/session-token";
+import { __resetRateLimits } from "@/lib/security/rate-limit";
+import {
+  decodeSession,
   __setTestSessionUser,
   __clearTestSessionUser,
   type AuthSessionUser,
 } from "@/lib/auth/session";
+import nextConfig from "../../next.config";
 
 const VICTIM_USER: AuthSessionUser = {
   id: "usr-victim-safety-1",
@@ -59,10 +75,12 @@ const ADMIN_USER: AuthSessionUser = {
 
 describe("Strix Penetration Testing & Exploit Verification Suite", () => {
   beforeEach(async () => {
+    __resetRateLimits();
     await __resetMockTrips();
     await __resetMockCheckIns();
     await __resetMockContacts();
     await __resetMockReports();
+    await __resetMockModeration();
     __clearTestSessionUser();
   });
 
@@ -360,6 +378,167 @@ describe("Strix Penetration Testing & Exploit Verification Suite", () => {
         true
       );
       expect(updated).toBe(true);
+    });
+  });
+
+  describe("6. Unsigned Session Forgery & Credential Security (CWE-347 / CWE-256 / CWE-307)", () => {
+    it("rejects forged dotless unsigned base64url admin session cookies in both Node and Edge verifiers", async () => {
+      const forgedAdminPayload = Buffer.from(
+        JSON.stringify({
+          user: {
+            id: "usr-forged-admin",
+            email: "forged@evil.com",
+            displayName: "Forged Admin",
+            role: "admin",
+            createdAt: "2026-01-01T00:00:00.000Z",
+          },
+          iat: Date.now(),
+          exp: Date.now() + 86400000,
+        }),
+        "utf-8"
+      ).toString("base64url");
+
+      expect(decodeSession(forgedAdminPayload)).toBeNull();
+      expect(await verifySessionTokenEdge(forgedAdminPayload)).toBeNull();
+      expect(decodeSession(`${forgedAdminPayload}.invalidsignature`)).toBeNull();
+      expect(await verifySessionTokenEdge(`${forgedAdminPayload}.invalidsignature`)).toBeNull();
+    });
+
+    it("hashes local passwords with salted scrypt KDF rather than plaintext", () => {
+      const hashA = hashPassword("SecretPass123!");
+      const hashB = hashPassword("SecretPass123!");
+      expect(hashA).not.toContain("SecretPass123!");
+      expect(hashA.startsWith("scrypt$")).toBe(true);
+      expect(hashA).not.toBe(hashB); // unique per-password random salt
+      expect(verifyPassword("SecretPass123!", hashA)).toBe(true);
+      expect(verifyPassword("WrongPass!", hashA)).toBe(false);
+    });
+
+    it("prevents account overwrite via duplicate signUpAction calls", async () => {
+      const email = `unique_takeover_${Date.now()}@herroute.in`;
+      const first = await signUpAction({
+        displayName: "Original User",
+        email,
+        password: "Password123!",
+        consentAccepted: true,
+      });
+      expect(first.success).toBe(true);
+
+      const overwrite = await signUpAction({
+        displayName: "Attacker",
+        email,
+        password: "NewPassword999!",
+        consentAccepted: true,
+      });
+      expect(overwrite.success).toBe(false);
+      if (!overwrite.success) {
+        expect(overwrite.error.code).toBe("CONFLICT");
+      }
+    });
+
+    it("enforces sign-in rate limiting against brute-force password guessing", async () => {
+      const email = `bruteforce_${Date.now()}@herroute.in`;
+      for (let i = 0; i < 10; i++) {
+        await signInAction({ email, password: `WrongAttempt${i}!` });
+      }
+      const blocked = await signInAction({ email, password: "WrongAttempt11!" });
+      expect(blocked.success).toBe(false);
+      if (!blocked.success) {
+        expect(blocked.error.code).toBe("RATE_LIMITED");
+      }
+    });
+  });
+
+  describe("7. Audit Forgery, Role Enumeration & Report Censorship DoS Prevention", () => {
+    it("blocks unprivileged or unauthenticated callers from forging audit logs", async () => {
+      __setTestSessionUser(ATTACKER_USER);
+      const res = await recordAuditLogAction("fake_event", "system", "00000000-0000-0000-0000-000000000000");
+      expect(res.success).toBe(false);
+      if (!res.success) {
+        expect(res.error.code).toBe("UNAUTHORIZED");
+      }
+    });
+
+    it("blocks non-admin callers from enumerating another user's platform role", async () => {
+      __setTestSessionUser(ATTACKER_USER);
+      const res = await checkUserRoleAction(VICTIM_USER.id);
+      expect(res.success).toBe(false);
+      if (!res.success) {
+        expect(res.error.code).toBe("UNAUTHORIZED");
+      }
+    });
+
+    it("blocks unauthenticated safety report submissions, flags, and upvotes", async () => {
+      __setTestSessionUser(null);
+
+      const submitRes = await submitSafetyReportAction({
+        category: "harassment",
+        severity: 4,
+        title: "Unauthenticated spoof report",
+        description: "Attempting to submit fake alerts without an authenticated account.",
+        latitude: 26.9124,
+        longitude: 75.7873,
+        consentToPublish: true,
+      });
+      expect(submitRes.success).toBe(false);
+      if (!submitRes.success) expect(submitRes.error.code).toBe("UNAUTHENTICATED");
+
+      const flagRes = await flagSafetyReportAction({
+        reportId: "10000000-0000-0000-0000-000000000001",
+        reason: "spam",
+      });
+      expect(flagRes.success).toBe(false);
+      if (!flagRes.success) expect(flagRes.error.code).toBe("UNAUTHENTICATED");
+
+      const upvoteRes = await upvoteSafetyReportAction("10000000-0000-0000-0000-000000000001");
+      expect(upvoteRes.success).toBe(false);
+      if (!upvoteRes.success) expect(upvoteRes.error.code).toBe("UNAUTHENTICATED");
+    });
+
+    it("prevents single-user multi-flag report censorship DoS and duplicate upvote manipulation", async () => {
+      __setTestSessionUser(ATTACKER_USER);
+      const targetId = "10000000-0000-0000-0000-000000000001";
+
+      const firstFlag = await flagSafetyReportAction({ reportId: targetId, reason: "spam" });
+      expect(firstFlag.success).toBe(true);
+
+      const dupFlag = await flagSafetyReportAction({ reportId: targetId, reason: "misinformation" });
+      expect(dupFlag.success).toBe(false);
+      if (!dupFlag.success) expect(dupFlag.error.code).toBe("CONFLICT");
+
+      const firstUp = await upvoteSafetyReportAction(targetId);
+      expect(firstUp.success).toBe(true);
+
+      const dupUp = await upvoteSafetyReportAction(targetId);
+      expect(dupUp.success).toBe(false);
+      if (!dupUp.success) expect(dupUp.error.code).toBe("CONFLICT");
+    });
+  });
+
+  describe("8. Medical PII Token Scoping, SOS URI Sanitization & Strict CSP", () => {
+    it("fails closed on invalid or unknown medical emergency share tokens", () => {
+      expect(getMedicalProfileByToken("nonexistent-unknown-token-999")).toBeNull();
+      expect(getMedicalProfileByToken("<script>alert(1)</script>")).toBeNull();
+    });
+
+    it("rejects SMS recipient URI parameter injection payloads", async () => {
+      const res = await generateSosMessageAction({
+        latitude: 26.9124,
+        longitude: 75.7873,
+        recipientPhones: ["9876543210?&body=phishing"],
+      });
+      expect(res.success).toBe(false);
+      if (!res.success) expect(res.error.code).toBe("VALIDATION_FAILED");
+    });
+
+    it("declares Content-Security-Policy and Cross-Origin-Resource-Policy headers", async () => {
+      const headers = (await nextConfig.headers?.()) || [];
+      const globalRule = headers.find((h) => h.source === "/(.*)");
+      expect(globalRule).toBeDefined();
+      const map = Object.fromEntries((globalRule?.headers || []).map((h) => [h.key, h.value]));
+      expect(map["Content-Security-Policy"]).toContain("frame-ancestors 'none'");
+      expect(map["Content-Security-Policy"]).toContain("object-src 'none'");
+      expect(map["Cross-Origin-Resource-Policy"]).toBe("same-origin");
     });
   });
 });

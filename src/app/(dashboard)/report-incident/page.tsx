@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { AlertTriangle, ShieldCheck, MapPin, PhoneCall, Sparkles, PlusCircle } from "lucide-react";
+import { getAuthenticatedUser } from "@/lib/auth/session";
 import { SafetyReportsFeed } from "@/features/reports/components/SafetyReportsFeed";
 import { IncidentSubmissionForm } from "@/features/reports/components/IncidentSubmissionForm";
 
@@ -10,7 +12,11 @@ export const metadata: Metadata = {
     "Crowdsourced safety reporting for solo female travelers in India: report unlit streets, harassment spots, police aid booths, and verified safe havens.",
 };
 
-export default function ReportIncidentPage() {
+export default async function ReportIncidentPage() {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    redirect("/login?next=/report-incident");
+  }
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Page Title & Hero */}

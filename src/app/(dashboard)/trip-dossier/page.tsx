@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { FileText, PhoneCall, Printer, Shield, CreditCard, Sparkles } from "lucide-react";
+import { getAuthenticatedUser } from "@/lib/auth/session";
 import { TripDossierHub } from "@/features/dossier/components/TripDossierHub";
 
 export const metadata: Metadata = {
@@ -9,7 +11,11 @@ export const metadata: Metadata = {
     "Generate printable wallet-sized emergency safety cards and full A4 dossiers for solo women travelers in India: emergency contacts, local police stations, medical bio, and BNSS Zero FIR notices.",
 };
 
-export default function TripDossierPage() {
+export default async function TripDossierPage() {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    redirect("/login?next=/trip-dossier");
+  }
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Page Title & Hero */}

@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import {
   createCheckIn,
-  triggerEscalationCheck,
   __resetMockCheckIns,
 } from "@/features/checkins/actions";
+import { triggerEscalationCheck } from "@/features/checkins/escalation";
 import { GET, POST } from "@/app/api/cron/check-missed-checkins/route";
 
 describe("Automated Escalation Logic & Background Worker", () => {

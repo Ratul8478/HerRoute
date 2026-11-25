@@ -1,17 +1,41 @@
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
-import { signPayload, verifySignature, timingSafeEqualString } from "@/lib/security/crypto";
+import {
+  signPayload,
+  verifySignature,
+  hashPassword,
+  verifyPassword,
+} from "@/lib/security/crypto";
+import {
+  getSessionSecretString,
+  verifySessionTokenEdge,
+  type SessionRole,
+} from "@/lib/security/session-token";
 
 export const SESSION_COOKIE_NAME = "herroute-session";
 export const SB_LOCAL_COOKIE_NAME = "sb-local-auth-token";
+const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
+const SESSION_TTL_MS = SESSION_MAX_AGE_SECONDS * 1000;
 
 export interface AuthSessionUser {
   id: string;
   email: string;
   displayName: string;
   phone?: string;
-  role: "user" | "admin" | "moderator";
+  role: SessionRole;
   createdAt: string;
+}
+
+export interface AuthContext {
+  user: AuthSessionUser;
+  source: "supabase" | "local_session" | "test_fallback";
+}
+
+export function isDemoAuthEnabled(): boolean {
+  return (
+    process.env.NODE_ENV !== "production" ||
+    process.env.ENABLE_DEMO_AUTH === "true"
+  );
 }
 
 export const DEMO_USERS: Record<string, AuthSessionUser> = {
@@ -42,64 +66,105 @@ export const DEMO_USERS: Record<string, AuthSessionUser> = {
 };
 
 /**
- * In-memory fallback user registry for users registered in local/dev sessions
+ * In-memory user registry with salted scrypt password hashes (never plaintext).
+ * Demo accounts are only initialized/accepted when demo auth is explicitly enabled.
  */
-const localUserRegistry: Record<string, { user: AuthSessionUser; passwordHash?: string }> = {
-  ...Object.fromEntries(
-    Object.entries(DEMO_USERS).map(([email, user]) => [
-      email.toLowerCase(),
-      { user, passwordHash: user.role === "admin" ? "AdminSafe123!" : "SafePassword123!" },
-    ])
-  ),
-};
+const localUserRegistry: Record<string, { user: AuthSessionUser; passwordHash?: string }> =
+  isDemoAuthEnabled()
+    ? Object.fromEntries(
+        Object.entries(DEMO_USERS).map(([email, user]) => [
+          email.toLowerCase(),
+          {
+            user,
+            passwordHash: hashPassword(
+              user.role === "admin" ? "AdminSafe123!" : "SafePassword123!"
+            ),
+          },
+        ])
+      )
+    : {};
 
 export function registerLocalUser(user: AuthSessionUser, password?: string): void {
   localUserRegistry[user.email.toLowerCase()] = {
-    user,
-    passwordHash: password,
+    user: { ...user, role: "user" }, // Local self-registration never grants elevated privileges
+    passwordHash: password ? hashPassword(password) : undefined,
   };
 }
 
 export function findLocalUserByEmail(email: string): AuthSessionUser | null {
-  const entry = localUserRegistry[email.toLowerCase()];
+  const normalized = email.toLowerCase().trim();
+  if (normalized in DEMO_USERS && !isDemoAuthEnabled()) {
+    return null;
+  }
+  const entry = localUserRegistry[normalized];
   return entry ? entry.user : null;
 }
 
 /**
- * Verifies local user credentials using constant-time comparison to prevent timing leaks.
+ * Verifies local user credentials using salted scrypt and constant-time comparison.
  */
 export function verifyLocalUserPassword(email: string, passwordAttempt: string): boolean {
-  const entry = localUserRegistry[email.toLowerCase()];
-  if (!entry) return false;
-  if (!entry.passwordHash) return false;
-  return timingSafeEqualString(entry.passwordHash, passwordAttempt);
+  const normalized = email.toLowerCase().trim();
+  if (normalized in DEMO_USERS && !isDemoAuthEnabled()) {
+    return false;
+  }
+  const entry = localUserRegistry[normalized];
+  if (!entry || !entry.passwordHash) return false;
+  return verifyPassword(passwordAttempt, entry.passwordHash);
 }
 
-const SESSION_SECRET = process.env.SESSION_SECRET || "herroute_prod_session_secret_hmac_2026_sign";
-
 function encodeSession(user: AuthSessionUser): string {
-  const payload = Buffer.from(JSON.stringify(user), "utf-8").toString("base64url");
-  const signature = signPayload(payload, SESSION_SECRET);
+  const now = Date.now();
+  const envelope = {
+    user,
+    iat: now,
+    exp: now + SESSION_TTL_MS,
+  };
+  const payload = Buffer.from(JSON.stringify(envelope), "utf-8").toString("base64url");
+  const signature = signPayload(payload, getSessionSecretString());
   return `${payload}.${signature}`;
 }
 
-function decodeSession(raw: string): AuthSessionUser | null {
+/**
+ * Strictly verifies signed `<payload>.<signature>` cookies; rejects unsigned, expired, or malformed tokens.
+ */
+export function decodeSession(raw: string): AuthSessionUser | null {
   try {
     if (!raw || typeof raw !== "string") return null;
 
-    let payloadStr = raw;
-    if (raw.includes(".")) {
-      const [payload, signature] = raw.split(".");
-      if (!payload || !signature) return null;
-      if (!verifySignature(payload, signature, SESSION_SECRET)) {
-        return null;
-      }
-      payloadStr = payload;
+    const parts = raw.split(".");
+    if (parts.length !== 2 || !parts[0] || !parts[1]) {
+      return null;
     }
 
-    const json = Buffer.from(payloadStr, "base64url").toString("utf-8");
-    const user = JSON.parse(json) as AuthSessionUser;
-    if (user && user.id && user.email) {
+    const [payload, signature] = parts;
+    if (!verifySignature(payload, signature, getSessionSecretString())) {
+      return null;
+    }
+
+    const json = Buffer.from(payload, "base64url").toString("utf-8");
+    const parsed = JSON.parse(json) as {
+      user?: AuthSessionUser;
+      exp?: number;
+    };
+
+    if (
+      !parsed ||
+      typeof parsed.exp !== "number" ||
+      parsed.exp <= Date.now() ||
+      !parsed.user
+    ) {
+      return null;
+    }
+
+    const { user } = parsed;
+    if (
+      typeof user.id === "string" &&
+      user.id.length > 0 &&
+      typeof user.email === "string" &&
+      user.email.includes("@") &&
+      (user.role === "user" || user.role === "moderator" || user.role === "admin")
+    ) {
       return user;
     }
     return null;
@@ -109,39 +174,27 @@ function decodeSession(raw: string): AuthSessionUser | null {
 }
 
 /**
- * Establishes both the application session cookie and the Supabase-compatible cookie
+ * Establishes an HTTP-only HMAC-SHA256 signed application session cookie.
  */
 export async function createLocalSession(user: AuthSessionUser): Promise<void> {
   try {
     const cookieStore = await cookies();
     const token = encodeSession(user);
 
-    // 30 days session expiration
-    const maxAge = 60 * 60 * 24 * 30;
-
     cookieStore.set(SESSION_COOKIE_NAME, token, {
       path: "/",
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge,
-    });
-
-    // Also set a simulated sb-local-auth-token for any layer inspecting Supabase cookies
-    cookieStore.set(SB_LOCAL_COOKIE_NAME, token, {
-      path: "/",
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge,
+      maxAge: SESSION_MAX_AGE_SECONDS,
     });
   } catch {
-    // Non-blocking in testing environments where next/headers is unavailable
+    // Non-blocking in unit tests outside Next.js HTTP request context
   }
 }
 
 /**
- * Clears all active session tokens
+ * Clears all active session tokens.
  */
 export async function clearLocalSession(): Promise<void> {
   try {
@@ -164,64 +217,89 @@ export function __clearTestSessionUser(): void {
 }
 
 /**
- * Unified session resolver:
- * 1. Checks Supabase auth session
- * 2. Falls back to herroute-session cookie
+ * Unified session resolver with caller source attribution.
+ * 1. Checks Supabase auth session + server-controlled `user_roles` / `app_metadata`
+ * 2. Falls back strictly to HMAC-verified `herroute-session` cookie
  */
-export async function getAuthenticatedUser(): Promise<AuthSessionUser | null> {
+export async function getAuthenticatedAuthContext(): Promise<AuthContext | null> {
   if (process.env.NODE_ENV === "test" && testSessionOverride !== undefined) {
-    return testSessionOverride;
+    return testSessionOverride
+      ? { user: testSessionOverride, source: "test_fallback" }
+      : null;
   }
 
   try {
-    // 1. Try Supabase SSR client
     const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (user && user.email) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("display_name")
-        .eq("id", user.id)
-        .single();
+      const [{ data: profile }, { data: roleRow }] = await Promise.all([
+        supabase.from("profiles").select("display_name").eq("id", user.id).single(),
+        supabase.from("user_roles").select("role").eq("user_id", user.id).single(),
+      ]);
+
+      // NEVER trust user_metadata.role (user-writable); only server user_roles table or app_metadata
+      const rawRole =
+        (roleRow as { role?: string } | null)?.role ||
+        (user.app_metadata?.role as string | undefined) ||
+        "user";
+      const safeRole: SessionRole =
+        rawRole === "admin" || rawRole === "moderator" ? rawRole : "user";
 
       return {
-        id: user.id,
-        email: user.email,
-        displayName: profile?.display_name || user.user_metadata?.display_name || user.email.split("@")[0],
-        phone: user.phone || undefined,
-        role: (user.user_metadata?.role as "user" | "admin" | "moderator") || "user",
-        createdAt: user.created_at,
+        source: "supabase",
+        user: {
+          id: user.id,
+          email: user.email,
+          displayName:
+            profile?.display_name ||
+            user.user_metadata?.display_name ||
+            user.email.split("@")[0],
+          phone: user.phone || undefined,
+          role: safeRole,
+          createdAt: user.created_at,
+        },
       };
     }
   } catch {
-    // Supabase unavailable or unconfigured, proceed to session cookie
+    // Supabase unavailable or unconfigured, proceed to signed session cookie
   }
 
-  // 2. Try application session cookie
   try {
     const cookieStore = await cookies();
     const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME);
     if (sessionCookie?.value) {
-      const decoded = decodeSession(sessionCookie.value);
+      const decoded =
+        decodeSession(sessionCookie.value) ||
+        (await verifySessionTokenEdge(sessionCookie.value));
       if (decoded) {
-        return decoded;
+        return { user: decoded, source: "local_session" };
       }
     }
   } catch {
     // Not running in request context
   }
 
-  // Fallback for isolated unit tests running outside Next.js request context
+  // Default fallback strictly limited to standalone Vitest execution outside HTTP context
   if (process.env.NODE_ENV === "test") {
     return {
-      id: "mock-user-id",
-      email: "admin@herroute.in",
-      displayName: "ACP Meera Roy (Test)",
-      role: "admin",
-      createdAt: "2026-01-01T00:00:00.000Z",
+      source: "test_fallback",
+      user: {
+        id: "mock-user-id",
+        email: "admin@herroute.in",
+        displayName: "ACP Meera Roy (Test)",
+        role: "admin",
+        createdAt: "2026-01-01T00:00:00.000Z",
+      },
     };
   }
 
   return null;
+}
+
+export async function getAuthenticatedUser(): Promise<AuthSessionUser | null> {
+  const ctx = await getAuthenticatedAuthContext();
+  return ctx ? ctx.user : null;
 }

@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Shield, Lock, Mail, Loader2, AlertCircle, Sparkles, UserCheck, ShieldAlert } from "lucide-react";
-import { signInAction } from "../actions";
+import { Shield, Lock, Mail, Loader2, AlertCircle, Sparkles, UserCheck } from "lucide-react";
+import { signInAction, demoTravelerSignInAction } from "../actions";
 import { sanitizeRedirectUrl } from "@/lib/security/redirect";
 
-export function LoginForm() {
+export function LoginForm({ enableDemo = false }: { enableDemo?: boolean }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -37,14 +37,12 @@ export function LoginForm() {
     }
   };
 
-  const handleQuickLogin = async (demoEmail: string, demoPass: string) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
+  const handleQuickDemoTraveler = async () => {
     setErrorMessage(null);
     setIsLoading(true);
 
     try {
-      const res = await signInAction({ email: demoEmail, password: demoPass });
+      const res = await demoTravelerSignInAction();
       if (!res.success) {
         setErrorMessage(res.error.message);
         setIsLoading(false);
@@ -52,7 +50,7 @@ export function LoginForm() {
         window.location.href = getPostLoginDestination();
       }
     } catch {
-      setErrorMessage("Could not sign in with demo credentials. Please try again.");
+      setErrorMessage("Could not sign in with demo account. Please try again.");
       setIsLoading(false);
     }
   };
@@ -67,46 +65,33 @@ export function LoginForm() {
         <p className="text-sm text-gray-400 mt-1">Sign in to your HerRoute safety portal</p>
       </div>
 
-      {/* 1-Tap Quick Demo Login Section */}
-      <div className="mb-6 p-3.5 rounded-2xl bg-gradient-to-br from-rose-950/40 via-gray-950 to-gray-900 border border-rose-900/40 space-y-2.5">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-rose-300 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-rose-400" />
-            1-Tap Demo Access
-          </span>
-          <span className="text-[10px] uppercase font-mono tracking-wider text-gray-400 bg-gray-800/80 px-2 py-0.5 rounded-md">
-            Instant Login
-          </span>
-        </div>
+      {/* Non-production demo convenience button (non-privileged user only, zero hardcoded credentials) */}
+      {enableDemo && (
+        <div className="mb-6 p-3.5 rounded-2xl bg-gradient-to-br from-rose-950/40 via-gray-950 to-gray-900 border border-rose-900/40 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-rose-300 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-rose-400" />
+              Preview Mode Demo Access
+            </span>
+            <span className="text-[10px] uppercase font-mono tracking-wider text-gray-400 bg-gray-800/80 px-2 py-0.5 rounded-md">
+              Dev Sandbox
+            </span>
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button
             type="button"
             disabled={isLoading}
-            onClick={() => handleQuickLogin("traveler@herroute.in", "SafePassword123!")}
-            className="p-2.5 rounded-xl bg-gray-800/80 hover:bg-gray-700/80 border border-gray-700 text-left transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            onClick={handleQuickDemoTraveler}
+            className="w-full p-2.5 rounded-xl bg-gray-800/80 hover:bg-gray-700/80 border border-gray-700 text-left transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <UserCheck className="w-4 h-4 text-emerald-400 shrink-0" />
             <div className="overflow-hidden">
-              <div className="text-xs font-bold text-white truncate">Solo Traveler</div>
-              <div className="text-[10px] text-gray-400 truncate">Priya Sharma</div>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            disabled={isLoading}
-            onClick={() => handleQuickLogin("admin@herroute.in", "AdminSafe123!")}
-            className="p-2.5 rounded-xl bg-gray-800/80 hover:bg-gray-700/80 border border-gray-700 text-left transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
-          >
-            <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0" />
-            <div className="overflow-hidden">
-              <div className="text-xs font-bold text-white truncate">Safety Admin</div>
-              <div className="text-[10px] text-gray-400 truncate">ACP Meera Roy</div>
+              <div className="text-xs font-bold text-white truncate">Continue as Demo Traveler</div>
+              <div className="text-[10px] text-gray-400 truncate">Standard non-admin preview account</div>
             </div>
           </button>
         </div>
-      </div>
+      )}
 
       {errorMessage && (
         <div className="p-3.5 mb-6 rounded-xl bg-rose-950/40 border border-rose-800/50 text-rose-300 text-xs flex items-center gap-2">
@@ -157,7 +142,7 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full mt-2 py-3 rounded-xl bg-rose-700 hover:bg-rose-600 disabled:opacity-50 text-white font-semibold text-sm shadow-lg shadow-rose-950/60 transition flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full py-3 rounded-xl bg-rose-700 hover:bg-rose-600 disabled:opacity-50 text-white font-semibold text-sm shadow-lg shadow-rose-950/60 transition flex items-center justify-center gap-2 cursor-pointer"
         >
           {isLoading ? (
             <>
@@ -173,7 +158,7 @@ export function LoginForm() {
       <div className="mt-6 text-center text-xs text-gray-400">
         Don&apos;t have an account?{" "}
         <Link href="/register" className="text-rose-400 font-semibold hover:text-rose-300 transition">
-          Create an account
+          Create safe account
         </Link>
       </div>
     </div>

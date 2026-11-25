@@ -171,7 +171,10 @@ export function buildInfoWindowHtml(resource: NearbyResource): string {
     ? `<span style="background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700;">VERIFIED</span>`
     : "";
 
-  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${resource.latitude},${resource.longitude}`;
+  const safeLat = Number.isFinite(resource.latitude) ? Number(resource.latitude).toFixed(6) : "0";
+  const safeLng = Number.isFinite(resource.longitude) ? Number(resource.longitude).toFixed(6) : "0";
+  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${safeLat},${safeLng}`;
+  const safeTel = resource.phonePrimary.replace(/[^0-9+*#-]/g, "");
 
   return `
     <div style="font-family: system-ui, -apple-system, sans-serif; background: #111827; color: #f3f4f6; padding: 12px; border-radius: 12px; max-width: 260px; line-height: 1.4; border: 1px solid #374151;">
@@ -182,7 +185,7 @@ export function buildInfoWindowHtml(resource: NearbyResource): string {
       <h4 style="margin: 0 0 4px 0; font-size: 14px; font-weight: 700; color: #ffffff;">${escapeHtml(resource.name)}</h4>
       <p style="margin: 0 0 8px 0; font-size: 11px; color: #9ca3af;">${escapeHtml(resource.address)}</p>
       <div style="display: flex; gap: 6px; margin-top: 8px;">
-        <a href="tel:${escapeHtml(resource.phonePrimary)}" style="flex: 1; text-align: center; background: #e11d48; color: #ffffff; text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;">
+        <a href="tel:${safeTel}" style="flex: 1; text-align: center; background: #e11d48; color: #ffffff; text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;">
           📞 Call ${escapeHtml(resource.phonePrimary)}
         </a>
         <a href="${directionsUrl}" target="_blank" rel="noopener noreferrer" style="background: #1f2937; color: #60a5fa; border: 1px solid #374151; text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;">

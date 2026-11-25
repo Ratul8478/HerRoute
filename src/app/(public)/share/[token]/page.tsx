@@ -197,7 +197,7 @@ export default async function SharedTripPage({ params }: SharePageProps) {
             {trip.emergencyHotlines.map((contact, idx) => (
               <a
                 key={idx}
-                href={`tel:${contact.number}`}
+                href={`tel:${contact.number.replace(/[^0-9+*#-]/g, "")}`}
                 className="flex items-center justify-between p-3.5 rounded-xl bg-white/90 hover:bg-white border border-rose-200 shadow-sm text-slate-900 transition-all group"
               >
                 <span className="text-xs font-bold">{contact.name}</span>

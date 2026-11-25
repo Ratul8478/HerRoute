@@ -2,7 +2,7 @@
 
 import crypto from "crypto";
 import { createClient } from "@/lib/supabase/server";
-import { getAuthenticatedUser } from "@/lib/auth/session";
+import { getAuthenticatedAuthContext } from "@/lib/auth/session";
 import {
   createTripSchema,
   addStopSchema,
@@ -11,34 +11,26 @@ import {
   type AddStopInput,
   type UpdateTripStatusInput,
 } from "./schemas";
+import {
+  mockTripsStore,
+  mockStopsStore,
+  resetMockTripsStore,
+  setMockTripsStore,
+  setMockStopsStore,
+  getTripOwnerInternal,
+} from "./store";
 import { CURATED_DESTINATIONS } from "@/features/destinations/seedData";
 import type { ActionResult } from "@/types/actions";
 import type { Trip, TripStop, SharedTripView } from "./types";
 import type { TripStatus } from "@/types/database.types";
-
-// In-memory fallback stores
-let mockTripsStore: Trip[] = [];
-let mockStopsStore: TripStop[] = [];
-
-export async function getTripOwner(tripId: string): Promise<string | null> {
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase.from("trips").select("user_id").eq("id", tripId).single();
-    if (data?.user_id) return data.user_id;
-  } catch {
-    // Fallback
-  }
-  const found = mockTripsStore.find((t) => t.id === tripId);
-  return found?.userId || null;
-}
 
 function generateShareToken(): string {
   return crypto.randomBytes(24).toString("hex");
 }
 
 export async function getTrips(): Promise<ActionResult<Trip[]>> {
-  const user = await getAuthenticatedUser();
-  if (!user) {
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx) {
     return {
       success: false,
       error: {
@@ -47,123 +39,140 @@ export async function getTrips(): Promise<ActionResult<Trip[]>> {
       },
     };
   }
+  const { user, source } = ctx;
 
-  try {
-    const supabase = await createClient();
-    const { data: tripsData, error: tripsError } = await supabase
-      .from("trips")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("start_date", { ascending: false });
-
-    if (!tripsError && tripsData) {
-      const tripIds = tripsData.map((t) => t.id);
-
-      const { data: stopsData } = await supabase
-        .from("trip_stops")
+  if (source === "supabase") {
+    try {
+      const supabase = await createClient();
+      const { data: tripsData, error: tripsError } = await supabase
+        .from("trips")
         .select("*")
-        .in("trip_id", tripIds)
-        .order("stop_order", { ascending: true });
+        .eq("user_id", user.id)
+        .order("start_date", { ascending: false });
 
-      const mapped: Trip[] = tripsData.map((t) => {
-        const dest = CURATED_DESTINATIONS.find((d) => d.id === t.destination_id);
-        const stops = (stopsData || [])
-          .filter((s) => s.trip_id === t.id)
-          .map((s) => ({
-            id: s.id,
-            tripId: s.trip_id,
-            stopOrder: s.stop_order,
-            name: s.name,
-            arrivalTime: s.arrival_time,
-            departureTime: s.departure_time,
-          }));
+      if (!tripsError && tripsData) {
+        const tripIds = tripsData.map((t) => t.id);
+        const { data: stopsData } =
+          tripIds.length > 0
+            ? await supabase
+                .from("trip_stops")
+                .select("*")
+                .in("trip_id", tripIds)
+                .order("stop_order", { ascending: true })
+            : { data: [] };
 
-        return {
-          id: t.id,
-          userId: t.user_id,
-          destinationId: t.destination_id,
-          destinationName: dest ? dest.name : undefined,
-          title: t.title,
-          startDate: t.start_date,
-          endDate: t.end_date,
-          status: t.status,
-          shareToken: t.share_token,
-          notes: t.notes,
-          stops,
-          createdAt: t.created_at,
-          updatedAt: t.updated_at,
-        };
-      });
+        const mapped: Trip[] = tripsData.map((t) => {
+          const dest = CURATED_DESTINATIONS.find((d) => d.id === t.destination_id);
+          const stops = (stopsData || [])
+            .filter((s) => s.trip_id === t.id)
+            .map((s) => ({
+              id: s.id,
+              tripId: s.trip_id,
+              stopOrder: s.stop_order,
+              name: s.name,
+              arrivalTime: s.arrival_time,
+              departureTime: s.departure_time,
+            }));
 
-      return { success: true, data: mapped };
+          return {
+            id: t.id,
+            userId: t.user_id,
+            destinationId: t.destination_id,
+            destinationName: dest ? dest.name : undefined,
+            title: t.title,
+            startDate: t.start_date,
+            endDate: t.end_date,
+            status: t.status,
+            shareToken: t.share_token,
+            notes: t.notes,
+            stops,
+            createdAt: t.created_at,
+            updatedAt: t.updated_at,
+          };
+        });
+
+        return { success: true, data: mapped };
+      }
+    } catch {
+      // Fallback
     }
-  } catch {
-    // Fall back to mock
   }
 
-  const userTrips = mockTripsStore.filter((t) => t.userId === user.id);
-  return { success: true, data: userTrips };
+  return {
+    success: true,
+    data: mockTripsStore.filter((t) => t.userId === user.id),
+  };
 }
 
 export async function getTripById(tripId: string): Promise<ActionResult<Trip>> {
   if (!tripId) {
-    return { success: false, error: { code: "VALIDATION_FAILED", message: "Trip ID is required." } };
+    return {
+      success: false,
+      error: { code: "VALIDATION_FAILED", message: "Trip ID is required." },
+    };
   }
 
-  const user = await getAuthenticatedUser();
-  if (!user) {
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx) {
     return {
       success: false,
       error: { code: "UNAUTHENTICATED", message: "Please sign in to view trip details." },
     };
   }
+  const { user, source } = ctx;
 
-  try {
-    const supabase = await createClient();
-    const { data: tripData, error: tripError } = await supabase
-      .from("trips")
-      .select("*")
-      .eq("id", tripId)
-      .eq("user_id", user.id)
-      .single();
-
-    if (!tripError && tripData) {
-      const { data: stopsData } = await supabase
-        .from("trip_stops")
+  if (source === "supabase") {
+    try {
+      const supabase = await createClient();
+      const { data: tripData, error: tripError } = await supabase
+        .from("trips")
         .select("*")
-        .eq("trip_id", tripId)
-        .order("stop_order", { ascending: true });
+        .eq("id", tripId)
+        .eq("user_id", user.id)
+        .single();
 
-      const dest = CURATED_DESTINATIONS.find((d) => d.id === tripData.destination_id);
-      const stops: TripStop[] = (stopsData || []).map((s) => ({
-        id: s.id,
-        tripId: s.trip_id,
-        stopOrder: s.stop_order,
-        name: s.name,
-        arrivalTime: s.arrival_time,
-        departureTime: s.departure_time,
-      }));
+      if (!tripError && tripData) {
+        const { data: stopsData } = await supabase
+          .from("trip_stops")
+          .select("*")
+          .eq("trip_id", tripId)
+          .order("stop_order", { ascending: true });
 
-      const trip: Trip = {
-        id: tripData.id,
-        userId: tripData.user_id,
-        destinationId: tripData.destination_id,
-        destinationName: dest ? dest.name : undefined,
-        title: tripData.title,
-        startDate: tripData.start_date,
-        endDate: tripData.end_date,
-        status: tripData.status,
-        shareToken: tripData.share_token,
-        notes: tripData.notes,
-        stops,
-        createdAt: tripData.created_at,
-        updatedAt: tripData.updated_at,
+        const dest = CURATED_DESTINATIONS.find((d) => d.id === tripData.destination_id);
+        const stops: TripStop[] = (stopsData || []).map((s) => ({
+          id: s.id,
+          tripId: s.trip_id,
+          stopOrder: s.stop_order,
+          name: s.name,
+          arrivalTime: s.arrival_time,
+          departureTime: s.departure_time,
+        }));
+
+        const trip: Trip = {
+          id: tripData.id,
+          userId: tripData.user_id,
+          destinationId: tripData.destination_id,
+          destinationName: dest ? dest.name : undefined,
+          title: tripData.title,
+          startDate: tripData.start_date,
+          endDate: tripData.end_date,
+          status: tripData.status,
+          shareToken: tripData.share_token,
+          notes: tripData.notes,
+          stops,
+          createdAt: tripData.created_at,
+          updatedAt: tripData.updated_at,
+        };
+
+        return { success: true, data: trip };
+      }
+      return {
+        success: false,
+        error: { code: "UNAUTHORIZED", message: "You are not authorized to view this trip." },
       };
-
-      return { success: true, data: trip };
+    } catch {
+      // Fallback
     }
-  } catch {
-    // Fallback
   }
 
   const found = mockTripsStore.find((t) => t.id === tripId);
@@ -186,60 +195,63 @@ export async function createTrip(input: CreateTripInput): Promise<ActionResult<T
     return { success: false, error: { code: "VALIDATION_FAILED", message: msg } };
   }
 
-  const user = await getAuthenticatedUser();
-  if (!user) {
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx) {
     return {
       success: false,
       error: { code: "UNAUTHENTICATED", message: "Please sign in to create trips." },
     };
   }
+  const { user, source } = ctx;
 
   const shareToken = generateShareToken();
 
-  try {
-    const supabase = await createClient();
-    const { data: tripData, error: tripError } = await supabase
-      .from("trips")
-      .insert({
-        user_id: user.id,
-        destination_id: parsed.data.destinationId || null,
-        title: parsed.data.title,
-        start_date: parsed.data.startDate,
-        end_date: parsed.data.endDate,
-        status: "planned",
-        share_token: shareToken,
-        notes: parsed.data.notes || null,
-      })
-      .select()
-      .single();
+  if (source === "supabase") {
+    try {
+      const supabase = await createClient();
+      const { data: tripData, error: tripError } = await supabase
+        .from("trips")
+        .insert({
+          user_id: user.id,
+          destination_id: parsed.data.destinationId || null,
+          title: parsed.data.title,
+          start_date: parsed.data.startDate,
+          end_date: parsed.data.endDate,
+          status: "planned",
+          share_token: shareToken,
+          notes: parsed.data.notes || null,
+        })
+        .select()
+        .single();
 
-    if (!tripError && tripData) {
-      const dest = CURATED_DESTINATIONS.find((d) => d.id === tripData.destination_id);
-      const createdTrip: Trip = {
-        id: tripData.id,
-        userId: tripData.user_id,
-        destinationId: tripData.destination_id,
-        destinationName: dest ? dest.name : undefined,
-        title: tripData.title,
-        startDate: tripData.start_date,
-        endDate: tripData.end_date,
-        status: tripData.status,
-        shareToken: tripData.share_token,
-        notes: tripData.notes,
-        stops: [],
-        createdAt: tripData.created_at,
-        updatedAt: tripData.updated_at,
-      };
+      if (!tripError && tripData) {
+        const dest = CURATED_DESTINATIONS.find((d) => d.id === tripData.destination_id);
+        const createdTrip: Trip = {
+          id: tripData.id,
+          userId: tripData.user_id,
+          destinationId: tripData.destination_id,
+          destinationName: dest ? dest.name : undefined,
+          title: tripData.title,
+          startDate: tripData.start_date,
+          endDate: tripData.end_date,
+          status: tripData.status,
+          shareToken: tripData.share_token,
+          notes: tripData.notes,
+          stops: [],
+          createdAt: tripData.created_at,
+          updatedAt: tripData.updated_at,
+        };
 
-      return { success: true, data: createdTrip };
+        return { success: true, data: createdTrip };
+      }
+    } catch {
+      // Fallback
     }
-  } catch {
-    // Fallback
   }
 
   const dest = CURATED_DESTINATIONS.find((d) => d.id === parsed.data.destinationId);
   const fallbackTrip: Trip = {
-    id: `trip-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    id: `trip-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`,
     userId: user.id,
     destinationId: parsed.data.destinationId || null,
     destinationName: dest ? dest.name : "Custom Route",
@@ -254,7 +266,7 @@ export async function createTrip(input: CreateTripInput): Promise<ActionResult<T
     updatedAt: new Date().toISOString(),
   };
 
-  mockTripsStore.unshift(fallbackTrip);
+  setMockTripsStore([fallbackTrip, ...mockTripsStore]);
   return { success: true, data: fallbackTrip };
 }
 
@@ -270,24 +282,32 @@ export async function updateTripStatus(
     };
   }
 
-  const user = await getAuthenticatedUser();
-  if (!user) {
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx) {
     return {
       success: false,
       error: { code: "UNAUTHENTICATED", message: "Please sign in to update trip status." },
     };
   }
+  const { user, source } = ctx;
 
-  try {
-    const supabase = await createClient();
-    const { data: trip } = await supabase
-      .from("trips")
-      .select("id")
-      .eq("id", tripId)
-      .eq("user_id", user.id)
-      .single();
+  if (source === "supabase") {
+    try {
+      const supabase = await createClient();
+      const { data: trip } = await supabase
+        .from("trips")
+        .select("id")
+        .eq("id", tripId)
+        .eq("user_id", user.id)
+        .single();
 
-    if (trip) {
+      if (!trip) {
+        return {
+          success: false,
+          error: { code: "UNAUTHORIZED", message: "You are not authorized to update this trip." },
+        };
+      }
+
       const { error } = await supabase
         .from("trips")
         .update({ status: parsed.data.status, updated_at: new Date().toISOString() })
@@ -297,24 +317,27 @@ export async function updateTripStatus(
       if (!error) {
         return { success: true, data: { status: parsed.data.status } };
       }
+    } catch {
+      // Fallback
     }
-  } catch {
-    // Fallback
   }
 
-  const trip = mockTripsStore.find((t) => t.id === tripId);
-  if (!trip) {
+  const ownerId = await getTripOwnerInternal(tripId, false);
+  if (!ownerId) {
     return { success: false, error: { code: "NOT_FOUND", message: "Trip not found." } };
   }
-  if (trip.userId !== user.id) {
+  if (ownerId !== user.id) {
     return {
       success: false,
       error: { code: "UNAUTHORIZED", message: "You are not authorized to update this trip." },
     };
   }
 
-  trip.status = parsed.data.status;
-  trip.updatedAt = new Date().toISOString();
+  const trip = mockTripsStore.find((t) => t.id === tripId);
+  if (trip) {
+    trip.status = parsed.data.status;
+    trip.updatedAt = new Date().toISOString();
+  }
   return { success: true, data: { status: parsed.data.status } };
 }
 
@@ -328,71 +351,72 @@ export async function addTripStop(
     return { success: false, error: { code: "VALIDATION_FAILED", message: msg } };
   }
 
-  const user = await getAuthenticatedUser();
-  if (!user) {
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx) {
     return {
       success: false,
       error: { code: "UNAUTHENTICATED", message: "Please sign in to add stops." },
     };
   }
+  const { user, source } = ctx;
 
-  try {
-    const supabase = await createClient();
-    // Enforce trip ownership before inserting stop
-    const { data: trip } = await supabase
-      .from("trips")
-      .select("id")
-      .eq("id", tripId)
-      .eq("user_id", user.id)
-      .single();
+  if (source === "supabase") {
+    try {
+      const supabase = await createClient();
+      const { data: trip } = await supabase
+        .from("trips")
+        .select("id")
+        .eq("id", tripId)
+        .eq("user_id", user.id)
+        .single();
 
-    if (!trip) {
-      return {
-        success: false,
-        error: {
-          code: "UNAUTHORIZED",
-          message: "You are not authorized to modify stops for this trip.",
-        },
-      };
+      if (!trip) {
+        return {
+          success: false,
+          error: {
+            code: "UNAUTHORIZED",
+            message: "You are not authorized to modify stops for this trip.",
+          },
+        };
+      }
+
+      const { data: stops } = await supabase
+        .from("trip_stops")
+        .select("stop_order")
+        .eq("trip_id", tripId)
+        .order("stop_order", { ascending: false })
+        .limit(1);
+
+      const nextOrder = (stops && stops[0] ? stops[0].stop_order : 0) + 1;
+
+      const { data: createdStop, error } = await supabase
+        .from("trip_stops")
+        .insert({
+          trip_id: tripId,
+          stop_order: nextOrder,
+          name: parsed.data.name,
+          arrival_time: parsed.data.arrivalTime || null,
+          departure_time: parsed.data.departureTime || null,
+        })
+        .select()
+        .single();
+
+      if (!error && createdStop) {
+        return {
+          success: true,
+          data: {
+            id: createdStop.id,
+            tripId: createdStop.trip_id,
+            stopOrder: createdStop.stop_order,
+            name: createdStop.name,
+            arrivalTime: createdStop.arrival_time,
+            departureTime: createdStop.departure_time,
+          },
+        };
+      }
+    } catch {
+      // Fallback
     }
-
-    // Find current max stop order
-    const { data: stops } = await supabase
-      .from("trip_stops")
-      .select("stop_order")
-      .eq("trip_id", tripId)
-      .order("stop_order", { ascending: false })
-      .limit(1);
-
-    const nextOrder = (stops && stops[0] ? stops[0].stop_order : 0) + 1;
-
-    const { data: createdStop, error } = await supabase
-      .from("trip_stops")
-      .insert({
-        trip_id: tripId,
-        stop_order: nextOrder,
-        name: parsed.data.name,
-        arrival_time: parsed.data.arrivalTime || null,
-        departure_time: parsed.data.departureTime || null,
-      })
-      .select()
-      .single();
-
-    if (!error && createdStop) {
-      return {
-        success: true,
-        data: {
-          id: createdStop.id,
-          tripId: createdStop.trip_id,
-          stopOrder: createdStop.stop_order,
-          name: createdStop.name,
-          arrivalTime: createdStop.arrival_time,
-          departureTime: createdStop.departure_time,
-        },
-      };
-    }
-  } catch {
-    // Fallback
   }
 
   const trip = mockTripsStore.find((t) => t.id === tripId);
@@ -411,7 +435,7 @@ export async function addTripStop(
 
   const nextOrder = trip.stops.length + 1;
   const fallbackStop: TripStop = {
-    id: `stop-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    id: `stop-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`,
     tripId,
     stopOrder: nextOrder,
     name: parsed.data.name,
@@ -420,34 +444,41 @@ export async function addTripStop(
   };
 
   trip.stops.push(fallbackStop);
-  mockStopsStore.push(fallbackStop);
+  setMockStopsStore([...mockStopsStore, fallbackStop]);
 
   return { success: true, data: fallbackStop };
 }
 
 export async function deleteTripStop(stopId: string): Promise<ActionResult<{ id: string }>> {
   if (!stopId) {
-    return { success: false, error: { code: "VALIDATION_FAILED", message: "Stop ID is required." } };
+    return {
+      success: false,
+      error: { code: "VALIDATION_FAILED", message: "Stop ID is required." },
+    };
   }
 
-  const user = await getAuthenticatedUser();
-  if (!user) {
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx) {
     return {
       success: false,
       error: { code: "UNAUTHENTICATED", message: "Please sign in to delete trip stops." },
     };
   }
+  const { user, source } = ctx;
 
-  try {
-    const supabase = await createClient();
-    // Enforce object-level authorization: ensure target stop belongs to a trip owned by caller
-    const { data: stopData } = await supabase
-      .from("trip_stops")
-      .select("id, trip_id")
-      .eq("id", stopId)
-      .single();
+  if (source === "supabase") {
+    try {
+      const supabase = await createClient();
+      const { data: stopData } = await supabase
+        .from("trip_stops")
+        .select("id, trip_id")
+        .eq("id", stopId)
+        .single();
 
-    if (stopData) {
+      if (!stopData) {
+        return { success: false, error: { code: "NOT_FOUND", message: "Stop not found." } };
+      }
+
       const { data: trip } = await supabase
         .from("trips")
         .select("id")
@@ -455,10 +486,7 @@ export async function deleteTripStop(stopId: string): Promise<ActionResult<{ id:
         .eq("user_id", user.id)
         .single();
 
-      if (trip) {
-        await supabase.from("trip_stops").delete().eq("id", stopId);
-        return { success: true, data: { id: stopId } };
-      } else {
+      if (!trip) {
         return {
           success: false,
           error: {
@@ -467,13 +495,21 @@ export async function deleteTripStop(stopId: string): Promise<ActionResult<{ id:
           },
         };
       }
+
+      await supabase.from("trip_stops").delete().eq("id", stopId);
+      return { success: true, data: { id: stopId } };
+    } catch {
+      // Fallback
     }
-  } catch {
-    // Fallback
   }
 
-  const tripContainingStop = mockTripsStore.find((t) => t.stops.some((s) => s.id === stopId));
-  if (tripContainingStop && tripContainingStop.userId !== user.id) {
+  const tripContainingStop = mockTripsStore.find((t) =>
+    t.stops.some((s) => s.id === stopId)
+  );
+  if (!tripContainingStop) {
+    return { success: false, error: { code: "NOT_FOUND", message: "Stop not found." } };
+  }
+  if (tripContainingStop.userId !== user.id) {
     return {
       success: false,
       error: {
@@ -486,49 +522,40 @@ export async function deleteTripStop(stopId: string): Promise<ActionResult<{ id:
   mockTripsStore.forEach((t) => {
     t.stops = t.stops.filter((s) => s.id !== stopId);
   });
-  mockStopsStore = mockStopsStore.filter((s) => s.id !== stopId);
+  setMockStopsStore(mockStopsStore.filter((s) => s.id !== stopId));
 
   return { success: true, data: { id: stopId } };
 }
 
 /**
  * Public Family Tracking Action for /share/[token]
- * Does NOT require authentication. Reads scoped trip information safely.
+ * Uses cryptographically random 48-char hex tokens; exposes only non-PII scoped trip view.
  */
 export async function getSharedTripByToken(
   shareToken: string
 ): Promise<ActionResult<SharedTripView>> {
-  if (!shareToken || shareToken.trim().length === 0) {
-    return { success: false, error: { code: "VALIDATION_FAILED", message: "Invalid share token." } };
+  if (!shareToken || !/^[a-f0-9]{32,64}$/i.test(shareToken.trim())) {
+    return {
+      success: false,
+      error: {
+        code: "NOT_FOUND",
+        message: "The shared trip link is invalid or has expired.",
+      },
+    };
   }
+
+  const normalizedToken = shareToken.trim();
 
   try {
     const supabase = await createClient();
+    const { data: tripData, error: tripError } = await (supabase.rpc as any)(
+      "get_shared_trip_by_token",
+      { p_share_token: normalizedToken }
+    );
 
-    const { data: tripData, error: tripError } = await supabase
-      .from("trips")
-      .select("id, title, start_date, end_date, status, notes, destination_id, user_id")
-      .eq("share_token", shareToken)
-      .single();
-
-    if (!tripError && tripData) {
-      const [profileRes, stopsRes] = await Promise.all([
-        supabase.from("profiles").select("display_name").eq("id", tripData.user_id).single(),
-        supabase.from("trip_stops").select("*").eq("trip_id", tripData.id).order("stop_order", { ascending: true }),
-      ]);
-
-      const dest = CURATED_DESTINATIONS.find((d) => d.id === tripData.destination_id);
-      const travelerName = profileRes.data?.display_name || "Solo Traveler";
-
-      const stops: TripStop[] = (stopsRes.data || []).map((s) => ({
-        id: s.id,
-        tripId: s.trip_id,
-        stopOrder: s.stop_order,
-        name: s.name,
-        arrivalTime: s.arrival_time,
-        departureTime: s.departure_time,
-      }));
-
+    if (!tripError && tripData && Array.isArray(tripData) && tripData.length > 0) {
+      const row = tripData[0] as any;
+      const dest = CURATED_DESTINATIONS.find((d) => d.id === row.destination_id);
       const hotlines = dest
         ? dest.emergencyContacts.map((c) => ({ name: c.name, number: c.number }))
         : [
@@ -539,25 +566,25 @@ export async function getSharedTripByToken(
       return {
         success: true,
         data: {
-          tripTitle: tripData.title,
-          travelerDisplayName: travelerName,
+          tripTitle: row.title,
+          travelerDisplayName: row.traveler_display_name || "Solo Traveler",
           destinationName: dest ? dest.name : "India Tour",
           destinationState: dest ? dest.state : "India",
-          startDate: tripData.start_date,
-          endDate: tripData.end_date,
-          status: tripData.status,
-          stops,
-          notes: tripData.notes,
+          startDate: row.start_date,
+          endDate: row.end_date,
+          status: row.status,
+          stops: Array.isArray(row.stops) ? row.stops : [],
+          notes: row.notes,
           emergencyHotlines: hotlines,
           verifiedAt: new Date().toISOString(),
         },
       };
     }
   } catch {
-    // Fallback to mock
+    // Fallback to in-memory shared trips
   }
 
-  const found = mockTripsStore.find((t) => t.shareToken === shareToken);
+  const found = mockTripsStore.find((t) => t.shareToken === normalizedToken);
   if (found) {
     const dest = CURATED_DESTINATIONS.find((d) => d.id === found.destinationId);
     return {
@@ -565,17 +592,19 @@ export async function getSharedTripByToken(
       data: {
         tripTitle: found.title,
         travelerDisplayName: "Solo Traveler",
-        destinationName: dest ? dest.name : "Jaipur",
-        destinationState: dest ? dest.state : "Rajasthan",
+        destinationName: dest ? dest.name : "India Route",
+        destinationState: dest ? dest.state : "India",
         startDate: found.startDate,
         endDate: found.endDate,
         status: found.status,
         stops: found.stops,
         notes: found.notes,
-        emergencyHotlines: [
-          { name: "Jaipur Police Emergency", number: "112" },
-          { name: "Women Power Line", number: "1090" },
-        ],
+        emergencyHotlines: dest
+          ? dest.emergencyContacts.map((c) => ({ name: c.name, number: c.number }))
+          : [
+              { name: "National Emergency", number: "112" },
+              { name: "Women Power Line", number: "1090" },
+            ],
         verifiedAt: new Date().toISOString(),
       },
     };
@@ -591,6 +620,8 @@ export async function getSharedTripByToken(
 }
 
 export async function __resetMockTrips(): Promise<void> {
-  mockTripsStore = [];
-  mockStopsStore = [];
+  if (process.env.NODE_ENV !== "test") {
+    throw new Error("Forbidden: test reset action cannot be called outside test environment.");
+  }
+  resetMockTripsStore();
 }

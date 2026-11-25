@@ -1,7 +1,10 @@
 "use server";
 
+import crypto from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
-import { getAuthenticatedUser } from "@/lib/auth/session";
+import { getAuthenticatedAuthContext } from "@/lib/auth/session";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+import { calculateHaversineDistance } from "@/lib/geo/haversine";
 import {
   submitSafetyReportSchema,
   flagReportSchema,
@@ -10,58 +13,30 @@ import {
   type FlagReportInput,
   type GetReportsQueryInput,
 } from "./schemas";
-import { calculateHaversineDistance } from "@/lib/geo/haversine";
+import {
+  mockReportsStore,
+  mockFlagsStore,
+  mockUpvotesStore,
+  resetMockReportsStore,
+  setMockFlagsStore,
+  fetchAllReportsInternal,
+  updateReportStatusInternal,
+} from "./store";
 import type { ActionResult } from "@/types/actions";
-import type { SafetyReportItem, ReportFlagItem } from "./types";
-import { VERIFIED_SAFETY_REPORTS } from "@/features/map/seedData";
-
-// Resilient in-memory store for fallback & automated testing environments
-let mockReportsStore: SafetyReportItem[] = VERIFIED_SAFETY_REPORTS.map((r, idx) => ({
-  id: r.id.startsWith("rep-") ? `10000000-0000-0000-0000-00000000000${idx + 1}` : r.id,
-  userId: "00000000-0000-0000-0000-000000000001",
-  destinationId: null,
-  category: r.category,
-  severity: (Math.min(Math.max(r.severity, 1), 5) as 1 | 2 | 3 | 4 | 5),
-  title: r.title,
-  description: r.description,
-  latitude: r.latitude,
-  longitude: r.longitude,
-  isVerified: r.isVerified,
-  status: "approved",
-  upvotesCount: 3 + idx * 2,
-  flagsCount: 0,
-  createdAt: r.createdAt,
-  updatedAt: r.createdAt,
-}));
-
-let mockFlagsStore: ReportFlagItem[] = [];
+import type { SafetyReportItem } from "./types";
 
 /**
- * Resets the in-memory mock store (Used for automated testing suites).
+ * Resets the in-memory mock store (strictly restricted to test environment).
  */
 export async function __resetMockReports(): Promise<void> {
-  mockReportsStore = VERIFIED_SAFETY_REPORTS.map((r, idx) => ({
-    id: r.id.startsWith("rep-") ? `10000000-0000-0000-0000-00000000000${idx + 1}` : r.id,
-    userId: "00000000-0000-0000-0000-000000000001",
-    destinationId: null,
-    category: r.category,
-    severity: (Math.min(Math.max(r.severity, 1), 5) as 1 | 2 | 3 | 4 | 5),
-    title: r.title,
-    description: r.description,
-    latitude: r.latitude,
-    longitude: r.longitude,
-    isVerified: r.isVerified,
-    status: "approved",
-    upvotesCount: 3 + idx * 2,
-    flagsCount: 0,
-    createdAt: r.createdAt,
-    updatedAt: r.createdAt,
-  }));
-  mockFlagsStore = [];
+  if (process.env.NODE_ENV !== "test") {
+    throw new Error("Forbidden: test reset action cannot be called outside test environment.");
+  }
+  resetMockReportsStore();
 }
 
 /**
- * Submits a new community safety report or safe haven observation.
+ * Submits a new community safety report or safe haven observation (Authenticated callers only).
  */
 export async function submitSafetyReportAction(
   input: SubmitSafetyReportInput
@@ -77,61 +52,80 @@ export async function submitSafetyReportAction(
     };
   }
 
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx) {
+    return {
+      success: false,
+      error: {
+        code: "UNAUTHENTICATED",
+        message: "Please sign in to submit community safety reports.",
+      },
+    };
+  }
+  const { user, source } = ctx;
+
+  const rateLimit = checkRateLimit(`reports:submit:${user.id}`, 10, 10 * 60 * 1000);
+  if (!rateLimit.allowed) {
+    return {
+      success: false,
+      error: {
+        code: "RATE_LIMITED",
+        message: `You are submitting reports too quickly. Please try again in ${rateLimit.retryAfterSeconds} seconds.`,
+      },
+    };
+  }
+
   const { category, severity, title, description, latitude, longitude, destinationId } = parsed.data;
 
-  try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+  if (source === "supabase") {
+    try {
+      const supabase = await createClient();
+      const { data, error } = await supabase
+        .from("safety_reports")
+        .insert({
+          user_id: user.id,
+          destination_id: destinationId || null,
+          category,
+          severity,
+          title,
+          description,
+          coordinates: `POINT(${longitude} ${latitude})`,
+          is_verified: false,
+          status: "approved",
+        } as any)
+        .select("*")
+        .single();
 
-    const userId = user?.id || "00000000-0000-0000-0000-000000000001";
+      if (!error && data) {
+        const createdItem: SafetyReportItem = {
+          id: (data as any).id,
+          userId: (data as any).user_id,
+          destinationId: (data as any).destination_id,
+          category: (data as any).category,
+          severity: (data as any).severity,
+          title: (data as any).title,
+          description: (data as any).description,
+          latitude,
+          longitude,
+          isVerified: (data as any).is_verified,
+          status: (data as any).status,
+          upvotesCount: 0,
+          flagsCount: 0,
+          createdAt: (data as any).created_at,
+          updatedAt: (data as any).updated_at,
+        };
 
-    const { data, error } = await supabase
-      .from("safety_reports")
-      .insert({
-        user_id: userId,
-        destination_id: destinationId || null,
-        category,
-        severity,
-        title,
-        description,
-        coordinates: `POINT(${longitude} ${latitude})`,
-        is_verified: false,
-        status: "approved", // Community feed approval default for trusted platform
-      } as any)
-      .select("*")
-      .single();
-
-    if (!error && data) {
-      const createdItem: SafetyReportItem = {
-        id: (data as any).id,
-        userId: (data as any).user_id,
-        destinationId: (data as any).destination_id,
-        category: (data as any).category,
-        severity: (data as any).severity,
-        title: (data as any).title,
-        description: (data as any).description,
-        latitude,
-        longitude,
-        isVerified: (data as any).is_verified,
-        status: (data as any).status,
-        upvotesCount: 0,
-        flagsCount: 0,
-        createdAt: (data as any).created_at,
-        updatedAt: (data as any).updated_at,
-      };
-
-      mockReportsStore.unshift(createdItem);
-      return { success: true, data: createdItem };
+        mockReportsStore.unshift(createdItem);
+        return { success: true, data: createdItem };
+      }
+    } catch {
+      // Fallback to in-memory store
     }
-  } catch {
-    // Fallback to resilient in-memory store
   }
 
   const mockItem: SafetyReportItem = {
-    id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `rep-${Date.now()}`,
-    userId: "00000000-0000-0000-0000-000000000001",
+    id: crypto.randomUUID(),
+    userId: user.id,
     destinationId: destinationId || null,
     category,
     severity: severity as 1 | 2 | 3 | 4 | 5,
@@ -175,7 +169,7 @@ export async function getSafetyReportsFeedAction(
 
     let query = supabase
       .from("safety_reports")
-      .select("*")
+      .select("id, user_id, destination_id, category, severity, title, description, is_verified, status, created_at, updated_at")
       .eq("status", "approved")
       .order("created_at", { ascending: false })
       .limit(limit);
@@ -208,7 +202,6 @@ export async function getSafetyReportsFeedAction(
         updatedAt: d.updated_at,
       }));
 
-      // Spatial radius filter if coordinates provided
       if (latitude !== undefined && longitude !== undefined) {
         results = results.filter((r) => {
           const dist = calculateHaversineDistance(latitude, longitude, r.latitude, r.longitude);
@@ -222,7 +215,6 @@ export async function getSafetyReportsFeedAction(
     // Fall through to resilient fallback
   }
 
-  // Filter in-memory fallback
   let filtered = mockReportsStore.filter((r) => r.status === "approved");
 
   if (category !== "all") {
@@ -246,7 +238,7 @@ export async function getSafetyReportsFeedAction(
 
 /**
  * Flags an inappropriate, inaccurate, or spam report for moderator review.
- * Automatically quarantines reports exceeding the flag threshold.
+ * Requires authentication and enforces 1 flag per (reportId, flaggerId) to prevent censorship DoS.
  */
 export async function flagSafetyReportAction(
   input: FlagReportInput
@@ -262,37 +254,80 @@ export async function flagSafetyReportAction(
     };
   }
 
-  const { reportId, reason, notes } = parsed.data;
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx) {
+    return {
+      success: false,
+      error: {
+        code: "UNAUTHENTICATED",
+        message: "Please sign in to flag a community report.",
+      },
+    };
+  }
+  const { user, source } = ctx;
 
-  try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    const flaggerId = user?.id || "00000000-0000-0000-0000-000000000001";
-
-    await (supabase.from("report_flags") as any).insert({
-      report_id: reportId,
-      flagger_id: flaggerId,
-      reason,
-      notes: notes || null,
-    });
-  } catch {
-    // Resilient fallback handling
+  const rateLimit = checkRateLimit(`reports:flag:${user.id}`, 15, 10 * 60 * 1000);
+  if (!rateLimit.allowed) {
+    return {
+      success: false,
+      error: {
+        code: "RATE_LIMITED",
+        message: `Too many moderation flag requests. Please wait ${rateLimit.retryAfterSeconds} seconds.`,
+      },
+    };
   }
 
-  // Record in mock flags store
-  mockFlagsStore.push({
-    id: `flag-${Date.now()}`,
-    reportId,
-    flaggerId: "00000000-0000-0000-0000-000000000001",
-    reason,
-    notes,
-    createdAt: new Date().toISOString(),
-  });
+  const { reportId, reason, notes } = parsed.data;
 
-  // Calculate total flags for this report
+  // Enforce 1 flag per user per report (matches PostgreSQL UNIQUE(report_id, flagger_id))
+  const alreadyFlagged = mockFlagsStore.some(
+    (f) => f.reportId === reportId && f.flaggerId === user.id
+  );
+  if (alreadyFlagged) {
+    return {
+      success: false,
+      error: {
+        code: "CONFLICT",
+        message: "You have already flagged this report for moderation.",
+      },
+    };
+  }
+
+  if (source === "supabase") {
+    try {
+      const supabase = await createClient();
+      const { error } = await (supabase.from("report_flags") as any).insert({
+        report_id: reportId,
+        flagger_id: user.id,
+        reason,
+        notes: notes || null,
+      });
+      if (error && error.code === "23505") {
+        return {
+          success: false,
+          error: {
+            code: "CONFLICT",
+            message: "You have already flagged this report for moderation.",
+          },
+        };
+      }
+    } catch {
+      // Resilient fallback handling
+    }
+  }
+
+  setMockFlagsStore([
+    ...mockFlagsStore,
+    {
+      id: `flag-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
+      reportId,
+      flaggerId: user.id,
+      reason,
+      notes,
+      createdAt: new Date().toISOString(),
+    },
+  ]);
+
   const totalFlags = mockFlagsStore.filter((f) => f.reportId === reportId).length;
   const targetReport = mockReportsStore.find((r) => r.id === reportId);
 
@@ -321,8 +356,8 @@ export async function flagSafetyReportAction(
  * Retrieves all reports (pending, approved, rejected, quarantined) for admin moderation.
  */
 export async function getAllReportsForModerationAction(): Promise<ActionResult<SafetyReportItem[]>> {
-  const user = await getAuthenticatedUser();
-  if (!user || (user.role !== "admin" && user.role !== "moderator")) {
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx || (ctx.user.role !== "admin" && ctx.user.role !== "moderator")) {
     return {
       success: false,
       error: {
@@ -332,79 +367,33 @@ export async function getAllReportsForModerationAction(): Promise<ActionResult<S
     };
   }
 
-  try {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("safety_reports")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (!error && data && data.length > 0) {
-      const mapped: SafetyReportItem[] = data.map((d: any) => ({
-        id: d.id,
-        userId: d.user_id,
-        destinationId: d.destination_id,
-        category: d.category,
-        severity: d.severity,
-        title: d.title,
-        description: d.description,
-        latitude: d.latitude || 26.9124,
-        longitude: d.longitude || 75.7873,
-        isVerified: d.is_verified,
-        status: d.status,
-        upvotesCount: 0,
-        flagsCount: 0,
-        createdAt: d.created_at,
-        updatedAt: d.updated_at,
-      }));
-      return { success: true, data: mapped };
-    }
-  } catch {
-    // Fall back to in-memory store
-  }
-
-  return { success: true, data: [...mockReportsStore] };
+  const items = await fetchAllReportsInternal(ctx.source === "supabase");
+  return { success: true, data: items };
 }
 
 /**
- * Updates a report's status and verification flag (Used by moderator actions).
+ * Updates a report's status and verification flag (Admin/Moderator only).
  */
 export async function updateReportStatusByModerator(
   reportId: string,
   status: "pending" | "approved" | "rejected" | "quarantined",
   isVerified: boolean
 ): Promise<boolean> {
-  const user = await getAuthenticatedUser();
-  if (!user || (user.role !== "admin" && user.role !== "moderator")) {
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx || (ctx.user.role !== "admin" && ctx.user.role !== "moderator")) {
     return false;
   }
 
-  try {
-    const supabase = await createClient();
-    await supabase
-      .from("safety_reports")
-      .update({
-        status,
-        is_verified: isVerified,
-        updated_at: new Date().toISOString(),
-      } as any)
-      .eq("id", reportId);
-  } catch {
-    // Fall back to in-memory store
-  }
-
-  const found = mockReportsStore.find((r) => r.id === reportId);
-  if (found) {
-    found.status = status;
-    found.isVerified = isVerified;
-    found.updatedAt = new Date().toISOString();
-    return true;
-  }
-  return false;
+  return updateReportStatusInternal(
+    reportId,
+    status,
+    isVerified,
+    ctx.source === "supabase"
+  );
 }
 
 /**
- * Confirms or upvotes a community safety report as helpful/verified by peers.
+ * Confirms or upvotes a community safety report once per authenticated user.
  */
 export async function upvoteSafetyReportAction(
   reportId: string
@@ -416,27 +405,51 @@ export async function upvoteSafetyReportAction(
     };
   }
 
-  try {
-    const supabase = await createClient();
-    // RPC or direct increment if table has upvotes_count column
-    await (supabase.rpc as any)("increment_report_upvotes", { report_id: reportId });
-  } catch {
-    // Fall back to in-memory store
-  }
-
-  const found = mockReportsStore.find((r) => r.id === reportId);
-  if (found) {
-    found.upvotesCount = (found.upvotesCount || 0) + 1;
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx) {
     return {
-      success: true,
-      data: { reportId, upvotesCount: found.upvotesCount },
+      success: false,
+      error: {
+        code: "UNAUTHENTICATED",
+        message: "Please sign in to confirm community safety reports.",
+      },
+    };
+  }
+  const { user, source } = ctx;
+
+  const upvoteKey = `${reportId}:${user.id}`;
+  if (mockUpvotesStore.has(upvoteKey)) {
+    return {
+      success: false,
+      error: {
+        code: "CONFLICT",
+        message: "You have already confirmed this safety report.",
+      },
     };
   }
 
+  if (source === "supabase") {
+    try {
+      const supabase = await createClient();
+      await (supabase.rpc as any)("increment_report_upvotes", { report_id: reportId });
+    } catch {
+      // Fall back to in-memory store
+    }
+  }
+
+  const found = mockReportsStore.find((r) => r.id === reportId);
+  if (!found) {
+    return {
+      success: false,
+      error: { code: "NOT_FOUND", message: "Safety report not found." },
+    };
+  }
+
+  mockUpvotesStore.add(upvoteKey);
+  found.upvotesCount = (found.upvotesCount || 0) + 1;
+
   return {
     success: true,
-    data: { reportId, upvotesCount: 1 },
+    data: { reportId, upvotesCount: found.upvotesCount },
   };
 }
-
-

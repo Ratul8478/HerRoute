@@ -1,20 +1,27 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { getNearbySafetyResources } from "@/features/map/actions";
 import { getDestinationBySlug } from "@/features/destinations/actions";
 import { getEmergencyHelplinesAction, generateSosMessageAction } from "@/features/emergency/actions";
 import { addTrustedContact, getTrustedContacts, __resetMockContacts } from "@/features/contacts/actions";
 import { createTrip, getTripById, getSharedTripByToken, __resetMockTrips } from "@/features/trips/actions";
-import { createCheckIn, confirmCheckIn, triggerEscalationCheck, __resetMockCheckIns } from "@/features/checkins/actions";
+import { createCheckIn, confirmCheckIn, __resetMockCheckIns } from "@/features/checkins/actions";
+import { triggerEscalationCheck } from "@/features/checkins/escalation";
 import { submitSafetyReportAction, flagSafetyReportAction, getSafetyReportsFeedAction, __resetMockReports } from "@/features/reports/actions";
 import { getAdminOverviewStatsAction, getModerationQueueAction, performModerationActionAction, getAuditLogsAction, __resetMockModeration } from "@/features/admin/actions";
+import { __setTestSessionUser, __clearTestSessionUser } from "@/lib/auth/session";
 
 describe("E2E Full Platform Life-Cycle: Solo Female Traveler Journey", () => {
   beforeEach(async () => {
+    __clearTestSessionUser();
     await __resetMockContacts();
     await __resetMockTrips();
     await __resetMockCheckIns();
     await __resetMockReports();
     await __resetMockModeration();
+  });
+
+  afterEach(() => {
+    __clearTestSessionUser();
   });
 
   it("1. Step 1: Browse safety intel & explore destinations before traveling", async () => {
@@ -170,10 +177,34 @@ describe("E2E Full Platform Life-Cycle: Solo Female Traveler Journey", () => {
 
     const reportId = reportRes.data.id;
 
-    // 2. Community flags spam 3 times -> triggers auto-quarantine
+    // 2. Community flags spam 3 times from distinct users -> triggers auto-quarantine
+    __setTestSessionUser({
+      id: "e2e-flagger-1",
+      email: "f1@herroute.in",
+      displayName: "F1",
+      role: "user",
+      createdAt: "2026-01-01T00:00:00.000Z",
+    });
     await flagSafetyReportAction({ reportId, reason: "spam", notes: "Fake commercial promotion" });
+
+    __setTestSessionUser({
+      id: "e2e-flagger-2",
+      email: "f2@herroute.in",
+      displayName: "F2",
+      role: "user",
+      createdAt: "2026-01-01T00:00:00.000Z",
+    });
     await flagSafetyReportAction({ reportId, reason: "misinformation" });
+
+    __setTestSessionUser({
+      id: "e2e-flagger-3",
+      email: "f3@herroute.in",
+      displayName: "F3",
+      role: "user",
+      createdAt: "2026-01-01T00:00:00.000Z",
+    });
     const finalFlag = await flagSafetyReportAction({ reportId, reason: "abusive_language" });
+    __clearTestSessionUser();
 
     expect(finalFlag.success).toBe(true);
     if (!finalFlag.success) return;

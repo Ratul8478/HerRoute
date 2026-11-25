@@ -11,6 +11,7 @@ export type ActionError = {
       | "UNAUTHORIZED"
       | "VALIDATION_FAILED"
       | "NOT_FOUND"
+      | "CONFLICT"
       | "RATE_LIMITED"
       | "INTERNAL_ERROR";
     message: string;

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Navigation, PhoneCall, ShieldCheck, AlertTriangle, ShieldAlert, Sparkles, MapPin } from "lucide-react";
+import { getAuthenticatedUser } from "@/lib/auth/session";
 import { ActiveJourneyDashboard } from "@/features/guardian/components/ActiveJourneyDashboard";
 
 export const metadata: Metadata = {
@@ -9,7 +11,11 @@ export const metadata: Metadata = {
     "Real-time GPS journey tracking, cab route deviance detection, prolonged stop sentinel, and automated 120s emergency escalation for women travelers in India.",
 };
 
-export default function ActiveJourneyPage() {
+export default async function ActiveJourneyPage() {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    redirect("/login?next=/active-journey");
+  }
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Page Title & Hero */}

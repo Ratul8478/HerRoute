@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { getAuthenticatedUser } from "@/lib/auth/session";
+import { getAuthenticatedAuthContext } from "@/lib/auth/session";
 import {
   UpdateProfileSchema,
   ToggleConsentSchema,
@@ -26,9 +26,8 @@ export async function updateProfileAction(
     };
   }
 
-  const user = await getAuthenticatedUser();
-
-  if (!user) {
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx) {
     return {
       success: false,
       error: {
@@ -37,32 +36,40 @@ export async function updateProfileAction(
       },
     };
   }
-
+  const { user, source } = ctx;
   const { displayName, emergencyBio, city } = validation.data;
 
-  try {
-    const supabase = await createClient();
-    const { error } = await supabase
-      .from("profiles")
-      .update({
-        display_name: displayName,
-        emergency_bio: emergencyBio || null,
-        city: city || null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", user.id);
+  if (source === "supabase") {
+    try {
+      const supabase = await createClient();
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          display_name: displayName,
+          emergency_bio: emergencyBio || null,
+          city: city || null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", user.id);
 
-    if (error) {
+      if (error) {
+        return {
+          success: false,
+          error: {
+            code: "INTERNAL_ERROR",
+            message: "Unable to save profile updates. Please try again.",
+          },
+        };
+      }
+    } catch {
       return {
         success: false,
         error: {
           code: "INTERNAL_ERROR",
-          message: error.message,
+          message: "Unable to save profile updates.",
         },
       };
     }
-  } catch {
-    // Non-blocking fallback for local sessions
   }
 
   user.displayName = displayName;
@@ -89,9 +96,8 @@ export async function toggleConsentAction(
     };
   }
 
-  const user = await getAuthenticatedUser();
-
-  if (!user) {
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx) {
     return {
       success: false,
       error: {
@@ -100,30 +106,32 @@ export async function toggleConsentAction(
       },
     };
   }
-
+  const { user, source } = ctx;
   const { purposeCode, granted } = validation.data;
 
-  try {
-    const supabase = await createClient();
-    if (granted) {
-      await supabase.from("user_consents").insert({
-        user_id: user.id,
-        purpose_code: purposeCode,
-        notice_version: "v1.0",
-        granted_at: new Date().toISOString(),
-        withdrawn_at: null,
-      });
-    } else {
-      await supabase
-        .from("user_consents")
-        .update({
-          withdrawn_at: new Date().toISOString(),
-        })
-        .eq("user_id", user.id)
-        .eq("purpose_code", purposeCode);
+  if (source === "supabase") {
+    try {
+      const supabase = await createClient();
+      if (granted) {
+        await supabase.from("user_consents").insert({
+          user_id: user.id,
+          purpose_code: purposeCode,
+          notice_version: "v1.0",
+          granted_at: new Date().toISOString(),
+          withdrawn_at: null,
+        });
+      } else {
+        await supabase
+          .from("user_consents")
+          .update({
+            withdrawn_at: new Date().toISOString(),
+          })
+          .eq("user_id", user.id)
+          .eq("purpose_code", purposeCode);
+      }
+    } catch {
+      // Non-blocking fallback
     }
-  } catch {
-    // Non-blocking fallback
   }
 
   revalidatePath("/profile");
@@ -133,10 +141,11 @@ export async function toggleConsentAction(
   };
 }
 
-export async function requestAccountDeletionAction(): Promise<ActionResult<{ scheduledPurgeAt: string }>> {
-  const user = await getAuthenticatedUser();
-
-  if (!user) {
+export async function requestAccountDeletionAction(): Promise<
+  ActionResult<{ scheduledPurgeAt: string }>
+> {
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx) {
     return {
       success: false,
       error: {
@@ -145,28 +154,30 @@ export async function requestAccountDeletionAction(): Promise<ActionResult<{ sch
       },
     };
   }
-
+  const { user, source } = ctx;
   const scheduledPurgeAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
-  try {
-    const supabase = await createClient();
-    const { error } = await supabase.from("deletion_requests").insert({
-      user_id: user.id,
-      status: "pending",
-      scheduled_purge_at: scheduledPurgeAt,
-    });
+  if (source === "supabase") {
+    try {
+      const supabase = await createClient();
+      const { error } = await supabase.from("deletion_requests").insert({
+        user_id: user.id,
+        status: "pending",
+        scheduled_purge_at: scheduledPurgeAt,
+      });
 
-    if (error) {
-      return {
-        success: false,
-        error: {
-          code: "INTERNAL_ERROR",
-          message: error.message,
-        },
-      };
+      if (error) {
+        return {
+          success: false,
+          error: {
+            code: "INTERNAL_ERROR",
+            message: "Unable to schedule deletion request.",
+          },
+        };
+      }
+    } catch {
+      // Non-blocking fallback
     }
-  } catch {
-    // Non-blocking fallback
   }
 
   revalidatePath("/profile");
@@ -178,9 +189,8 @@ export async function requestAccountDeletionAction(): Promise<ActionResult<{ sch
 }
 
 export async function cancelAccountDeletionAction(): Promise<ActionResult<void>> {
-  const user = await getAuthenticatedUser();
-
-  if (!user) {
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx) {
     return {
       success: false,
       error: {
@@ -189,26 +199,29 @@ export async function cancelAccountDeletionAction(): Promise<ActionResult<void>>
       },
     };
   }
+  const { user, source } = ctx;
 
-  try {
-    const supabase = await createClient();
-    const { error } = await supabase
-      .from("deletion_requests")
-      .update({ status: "cancelled" })
-      .eq("user_id", user.id)
-      .eq("status", "pending");
+  if (source === "supabase") {
+    try {
+      const supabase = await createClient();
+      const { error } = await supabase
+        .from("deletion_requests")
+        .update({ status: "cancelled" })
+        .eq("user_id", user.id)
+        .eq("status", "pending");
 
-    if (error) {
-      return {
-        success: false,
-        error: {
-          code: "INTERNAL_ERROR",
-          message: error.message,
-        },
-      };
+      if (error) {
+        return {
+          success: false,
+          error: {
+            code: "INTERNAL_ERROR",
+            message: "Unable to cancel deletion request.",
+          },
+        };
+      }
+    } catch {
+      // Non-blocking fallback
     }
-  } catch {
-    // Non-blocking fallback
   }
 
   revalidatePath("/profile");

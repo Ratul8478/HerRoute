@@ -157,7 +157,10 @@ export default async function PublicMedicalSharePage({ params }: MedicalSharePag
             {profile.insuranceTpaPhone && (
               <div className="flex items-center justify-between font-mono text-gray-200">
                 <span>TPA Emergency Desk:</span>
-                <a href={`tel:${profile.insuranceTpaPhone}`} className="text-rose-400 underline font-bold">
+                <a
+                  href={`tel:${profile.insuranceTpaPhone.replace(/[^0-9+*#-]/g, "")}`}
+                  className="text-rose-400 underline font-bold"
+                >
                   {profile.insuranceTpaPhone}
                 </a>
               </div>
