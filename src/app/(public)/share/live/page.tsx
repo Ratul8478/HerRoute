@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { MapPin, Navigation, PhoneCall, Clock, ExternalLink, Shield } from "lucide-react";
+import { sanitizeLiveShareParams } from "@/lib/security/share-params";
 
 export const metadata: Metadata = {
   title: "Live Journey Share — HerRoute",
   description: "Trusted contact live GPS coordinate snapshot shared via HerRoute.",
+  robots: { index: false, follow: false },
 };
 
 interface LiveSharePageProps {
@@ -21,19 +23,16 @@ interface LiveSharePageProps {
 
 export default async function LiveSharePage({ searchParams }: LiveSharePageProps) {
   const params = await searchParams;
-  const latNum = params.lat ? Number(params.lat) : NaN;
-  const lngNum = params.lng ? Number(params.lng) : NaN;
-  const hasCoords = Number.isFinite(latNum) && Number.isFinite(lngNum);
-  const travelerName = params.name?.slice(0, 60) || "HerRoute Traveler";
-  const destination = params.dest?.slice(0, 120) || "Active transit route";
-  const speed = params.speed ? `${params.speed} km/h` : "Live";
-  const sharedAt = params.ts
-    ? new Date(Number(params.ts) || params.ts).toLocaleString("en-IN")
-    : "Just now";
-
-  const mapsHref = hasCoords
-    ? `https://maps.google.com/?q=${latNum.toFixed(6)},${lngNum.toFixed(6)}`
-    : "https://maps.google.com";
+  const {
+    hasCoords,
+    latNum,
+    lngNum,
+    travelerName,
+    destination,
+    speedLabel: speed,
+    sharedAt,
+    mapsHref,
+  } = sanitizeLiveShareParams(params);
 
   return (
     <div className="min-h-screen bg-[#F5EFE6] text-[#1F1B16] pb-14">

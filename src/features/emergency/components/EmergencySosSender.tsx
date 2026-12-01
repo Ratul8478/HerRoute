@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Navigation, MapPin, Send, MessageSquare, Copy, Check, AlertOctagon, RefreshCw, Camera, Download } from "lucide-react";
 import { generateSosMessageAction } from "../actions";
+import { buildClientSosMessage } from "@/lib/offline/sos";
+import { getVaultSnapshot, saveLastKnownGpsToVault } from "@/lib/offline/vault";
 import type { SosMessageData } from "../types";
 
 export function EmergencySosSender() {
@@ -64,20 +66,41 @@ export function EmergencySosSender() {
         const accuracy = pos.coords.accuracy;
 
         setCoordinates({ lat, lng, accuracy });
+        void saveLastKnownGpsToVault(lat, lng, accuracy);
 
-        const res = await generateSosMessageAction({
-          latitude: lat,
-          longitude: lng,
-          accuracyMeters: accuracy,
-          customNote: customNote || undefined,
-        });
+        const vault = await getVaultSnapshot();
+        const recipientPhones = vault.trustedContacts.map((c) => c.phone);
+
+        let resultData: SosMessageData | null = null;
+        if (typeof navigator !== "undefined" && navigator.onLine) {
+          try {
+            const res = await generateSosMessageAction({
+              latitude: lat,
+              longitude: lng,
+              accuracyMeters: accuracy,
+              customNote: customNote || undefined,
+              recipientPhones: recipientPhones.length > 0 ? recipientPhones : undefined,
+            });
+            if (res.success) {
+              resultData = res.data;
+            }
+          } catch {
+            // Fall back to deterministic client-side SOS builder
+          }
+        }
+
+        if (!resultData) {
+          resultData = buildClientSosMessage({
+            latitude: lat,
+            longitude: lng,
+            accuracyMeters: accuracy,
+            customNote: customNote || undefined,
+            recipientPhones: recipientPhones.length > 0 ? recipientPhones : undefined,
+          });
+        }
 
         setLoadingLocation(false);
-        if (res.success) {
-          setSosData(res.data);
-        } else {
-          setErrorMsg(res.error.message);
-        }
+        setSosData(resultData);
       },
       () => {
         setLoadingLocation(false);

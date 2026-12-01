@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { BottomNav } from "./BottomNav";
+import { OfflineStatusBanner } from "@/components/pwa/OfflineStatusBanner";
 import { signOutAction } from "@/features/auth/actions";
 
 interface NavItem {
@@ -364,6 +365,7 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
               : "flex-1 pb-24 lg:pb-12 max-w-[1200px] w-full mx-auto px-4 sm:px-8 pt-6 sm:pt-8"
           }
         >
+          <OfflineStatusBanner userEmail={userEmail} />
           {children}
         </main>
       </div>

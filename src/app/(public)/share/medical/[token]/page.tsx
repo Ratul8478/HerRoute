@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import React from "react";
 import { notFound } from "next/navigation";
 import {
@@ -9,6 +10,11 @@ import {
 } from "lucide-react";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { getMedicalProfileByToken } from "@/features/medical/data";
+
+export const metadata: Metadata = {
+  title: "Emergency Medical Pass — HerRoute",
+  robots: { index: false, follow: false },
+};
 
 interface MedicalSharePageProps {
   params: Promise<{ token: string }>;

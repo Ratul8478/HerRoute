@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import { Shield, Building2, Phone, MapPin, ExternalLink } from "lucide-react";
 import { getNearbyEmergencyStationsAction } from "../actions";
+import { findNearestOfflineResources } from "@/lib/offline/sos";
+import { getVaultSnapshot } from "@/lib/offline/vault";
 import type { NearbyResource } from "@/features/map/types";
 
 export function NearestStationsList() {
@@ -13,24 +15,44 @@ export function NearestStationsList() {
   useEffect(() => {
     const loadNearby = async (lat: number, lng: number) => {
       setLoading(true);
-      const res = await getNearbyEmergencyStationsAction({
-        latitude: lat,
-        longitude: lng,
-        radiusMeters: 25000,
-        resourceType: "all",
-      });
-      if (res.success) setResources(res.data.all);
+      if (typeof navigator !== "undefined" && navigator.onLine) {
+        try {
+          const res = await getNearbyEmergencyStationsAction({
+            latitude: lat,
+            longitude: lng,
+            radiusMeters: 25000,
+            resourceType: "all",
+          });
+          if (res.success) {
+            setResources(res.data.all);
+            setLoading(false);
+            return;
+          }
+        } catch {
+          // Fall back to offline Haversine lookup
+        }
+      }
+      setResources(findNearestOfflineResources(lat, lng, 50000));
       setLoading(false);
+    };
+
+    const loadFallbackCoords = async () => {
+      const vault = await getVaultSnapshot();
+      if (vault.lastKnownGps) {
+        void loadNearby(vault.lastKnownGps.latitude, vault.lastKnownGps.longitude);
+      } else {
+        void loadNearby(26.9124, 75.7873);
+      }
     };
 
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (pos) => loadNearby(pos.coords.latitude, pos.coords.longitude),
-        () => loadNearby(26.9124, 75.7873),
+        () => void loadFallbackCoords(),
         { timeout: 6000 }
       );
     } else {
-      loadNearby(26.9124, 75.7873);
+      void loadFallbackCoords();
     }
   }, []);
 

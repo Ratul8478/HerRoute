@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import React from "react";
 import { notFound } from "next/navigation";
 import { getSharedTripByToken } from "@/features/trips/actions";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { Calendar, MapPin, PhoneCall, HeartHandshake } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Shared Trip Itinerary — HerRoute",
+  robots: { index: false, follow: false },
+};
 
 interface SharePageProps {
   params: Promise<{ token: string }>;
