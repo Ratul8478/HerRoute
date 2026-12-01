@@ -156,7 +156,7 @@ export default function OfflineEmergencyPage() {
     <div className="min-h-screen bg-[#F5EFE6] text-[#1F1B16] p-4 sm:p-8 flex flex-col items-center">
       <div className="max-w-3xl w-full space-y-6">
         {/* Offline Survival Header */}
-        <div className="rounded-[16px] bg-[#0E4D52] border border-[#09363A] p-5 sm:p-6 text-[#FFFFFF] space-y-4">
+        <div className="rounded-[18px] apple-glass-peacock border border-[#09363A] p-5 sm:p-6 text-[#FFFFFF] space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <BrandMark href="/" size="sm" variant="onDark" />
             <div className="flex items-center gap-2">
@@ -182,7 +182,7 @@ export default function OfflineEmergencyPage() {
         </div>
 
         {/* 1-Tap Official Helplines */}
-        <div className="rounded-[16px] bg-[#FFFFFF] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#B8332A] p-5 sm:p-6 shadow-[0_2px_8px_rgba(31,27,22,0.05)]">
+        <div className="rounded-[18px] apple-glass-card border-t-[3px] border-t-[#B8332A] p-5 sm:p-6">
           <h2 className="text-[16px] font-semibold text-[#1F1B16] mb-4">
             1-Tap Indian emergency helplines (no data needed)
           </h2>
@@ -224,7 +224,7 @@ export default function OfflineEmergencyPage() {
         </div>
 
         {/* Offline GPS SMS Dispatch */}
-        <div className="rounded-[16px] bg-[#FFFFFF] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#D97706] p-5 sm:p-6 shadow-[0_2px_8px_rgba(31,27,22,0.05)] space-y-3.5">
+        <div className="rounded-[18px] apple-glass-card border-t-[3px] border-t-[#D97706] p-5 sm:p-6 space-y-3.5">
           <div>
             <h2 className="text-[16px] font-semibold text-[#1F1B16]">
               Offline satellite GPS SMS dispatch
@@ -403,7 +403,7 @@ export default function OfflineEmergencyPage() {
         )}
 
         {/* Offline Check-In Outbox */}
-        <div className="rounded-[16px] bg-[#FFFFFF] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#15803D] p-5 shadow-[0_2px_8px_rgba(31,27,22,0.05)] space-y-3">
+        <div className="rounded-[18px] apple-glass-card border-t-[3px] border-t-[#15803D] p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-[#15803D]" strokeWidth={1.6} />
@@ -440,7 +440,7 @@ export default function OfflineEmergencyPage() {
         </div>
 
         {/* Offline Legal & Transit Quick Reference */}
-        <div className="rounded-[16px] bg-[#FFFFFF] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#2B4C8C] p-5 shadow-[0_2px_8px_rgba(31,27,22,0.05)]">
+        <div className="rounded-[18px] apple-glass-card border-t-[3px] border-t-[#2B4C8C] p-5">
           <div className="flex items-center justify-between gap-2 mb-3">
             <h3 className="text-[14.5px] font-semibold text-[#1F1B16] flex items-center gap-2">
               <Scale className="w-4 h-4 text-[#2B4C8C]" />

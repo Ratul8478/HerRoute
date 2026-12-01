@@ -317,16 +317,18 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F5EFE6] text-[#1F1B16]">
-      {/* Desktop Deep Peacock Sidebar */}
-      <aside className="hidden lg:block w-[252px] shrink-0 bg-[#0E4D52] border-r border-[#09363A] sticky top-0 h-screen">
-        {renderNavContent()}
+    <div className="min-h-screen flex text-[#1F1B16]">
+      {/* Desktop Floating Liquid Glass Sidebar */}
+      <aside className="hidden lg:block w-[256px] shrink-0 p-3 sticky top-0 h-screen">
+        <div className="h-full rounded-[26px] liquid-glass-dark overflow-hidden">
+          {renderNavContent()}
+        </div>
       </aside>
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Mobile/Tablet Top Bar */}
-        <header className="lg:hidden sticky top-0 z-40 h-14 px-4 bg-[#0E4D52] border-b border-white/12 flex items-center justify-between text-[#FDFBF7]">
+        {/* Mobile/Tablet Floating Liquid Glass Top Bar */}
+        <header className="lg:hidden sticky top-2 z-40 mx-3 mt-2 h-14 px-4 rounded-[20px] liquid-glass-dark flex items-center justify-between text-[#FDFBF7]">
           <BrandMark href={userEmail ? "/dashboard" : "/"} size="sm" variant="onDark" />
           <div className="flex items-center gap-2">
             <Link

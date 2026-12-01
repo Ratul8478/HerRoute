@@ -35,13 +35,13 @@ const CAPABILITIES = [
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5EFE6] text-[#1F1B16]">
-      {/* Rich Peacock Teal Top Bar */}
-      <header className="sticky top-0 z-50 bg-[#0E4D52] border-b border-white/12 text-[#FDFBF7]">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+    <div className="min-h-screen flex flex-col text-[#1F1B16]">
+      {/* Floating Apple Liquid Glass Pill Header */}
+      <div className="sticky top-3 z-50 px-3 sm:px-6 pointer-events-none">
+        <header className="pointer-events-auto max-w-[1200px] mx-auto px-4 sm:px-6 h-15 rounded-full liquid-glass-dark text-[#FDFBF7] flex items-center justify-between gap-4">
           <BrandMark href="/" variant="onDark" />
 
-          <nav aria-label="Public navigation" className="hidden md:flex items-center gap-7 text-[14px] text-[#D7F2EE]">
+          <nav aria-label="Public navigation" className="hidden md:flex items-center gap-6 text-[13.5px] text-[#D7F2EE]">
             <Link href="/destinations" className="hover:text-[#FFFFFF] transition-[color] duration-150">
               State dossiers
             </Link>
@@ -50,29 +50,29 @@ export default function LandingPage() {
             </Link>
             <Link
               href="/emergency"
-              className="px-3 py-1 rounded-[7px] bg-[#D9382E] hover:bg-[#B8332A] text-[#FFFFFF] font-medium text-[13px] font-mono tabular-nums transition-[background-color] duration-150"
+              className="px-3.5 py-1.5 rounded-full bg-[#D9382E] hover:bg-[#B8332A] text-[#FFFFFF] font-medium text-[12.5px] font-mono tabular-nums shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] transition-[background-color] duration-150"
             >
               Emergency 112
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <Link
               href="/login"
-              className="text-[13.5px] font-medium text-[#D7F2EE] hover:text-[#FFFFFF] px-3 py-1.5 rounded-[8px] hover:bg-white/10 transition-[color,background-color] duration-150"
+              className="text-[13.5px] font-medium text-[#D7F2EE] hover:text-[#FFFFFF] px-3 py-1.5 rounded-full hover:bg-white/12 transition-[color,background-color] duration-150"
             >
               Sign in
             </Link>
             <Link
               href="/register"
-              className="h-9 px-4 rounded-[8px] bg-[#D97706] hover:bg-[#B45309] text-[#FFFFFF] text-[13.5px] font-medium inline-flex items-center gap-1.5 transition-[background-color,transform] duration-150 active:scale-[0.98]"
+              className="h-9 px-4 rounded-full bg-[#D97706] hover:bg-[#B45309] text-[#FFFFFF] text-[13.5px] font-medium inline-flex items-center gap-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] transition-[background-color,transform] duration-150 active:scale-[0.98]"
             >
               <span>Get started</span>
               <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.6} />
             </Link>
           </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
       <main className="flex-1">
         {/* Hero with Saturated Veranda Artwork & Jewel Preview Window */}
@@ -112,14 +112,14 @@ export default function LandingPage() {
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   href="/destinations"
-                  className="h-11 px-5 rounded-[10px] bg-[#B8332A] hover:bg-[#9B271F] text-[#FFFFFF] text-[14.5px] font-medium inline-flex items-center gap-2 shadow-[0_2px_8px_rgba(184,51,42,0.22)] transition-[background-color,transform] duration-150 active:scale-[0.98]"
+                  className="h-11 px-5.5 rounded-full bg-[#B8332A] hover:bg-[#9B271F] text-[#FFFFFF] text-[14.5px] font-medium inline-flex items-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_8px_22px_rgba(184,51,42,0.28)] transition-[background-color,transform] duration-200 active:scale-[0.98]"
                 >
                   <span>Explore state dossiers</span>
                   <ArrowRight className="w-4 h-4" strokeWidth={1.6} />
                 </Link>
                 <Link
                   href="/explore"
-                  className="h-11 px-5 rounded-[10px] bg-[#FFFFFF] hover:bg-[#E6F4F4] border border-[#0F6D72]/30 text-[#0E4D52] text-[14.5px] font-medium inline-flex items-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.98]"
+                  className="h-11 px-5.5 rounded-full liquid-pill text-[#0E4D52] text-[14.5px] font-medium inline-flex items-center gap-2"
                 >
                   <MapPin className="w-4 h-4 text-[#0F6D72]" strokeWidth={1.6} />
                   <span>Open live safety map</span>
@@ -178,7 +178,7 @@ export default function LandingPage() {
                 return (
                   <div
                     key={cap.title}
-                    className="p-5 rounded-[14px] bg-[#FFFFFF] border border-[rgba(31,27,22,0.1)] shadow-[0_2px_6px_rgba(14,77,82,0.04)] flex items-start gap-4"
+                    className="p-5 sm:p-6 rounded-[22px] liquid-glass-interactive flex items-start gap-4"
                   >
                     <span
                       className={`w-10 h-10 rounded-[10px] border flex items-center justify-center shrink-0 mt-0.5 ${cap.iconBox}`}
