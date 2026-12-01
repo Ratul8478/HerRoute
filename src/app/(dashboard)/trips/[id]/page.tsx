@@ -2,23 +2,14 @@
 
 import React, { useState, useEffect, use } from "react";
 import Link from "next/link";
-import { notFound, useRouter } from "next/navigation";
+import { notFound } from "next/navigation";
 import { getTripById, updateTripStatus, deleteTripStop } from "@/features/trips/actions";
 import { TripTimeline } from "@/features/trips/components/TripTimeline";
 import { AddStopModal } from "@/features/trips/components/AddStopModal";
 import { ShareTripModal } from "@/features/trips/components/ShareTripModal";
 import type { Trip, TripStop } from "@/features/trips/types";
 import type { TripStatus } from "@/types/database.types";
-import {
-  Calendar,
-  MapPin,
-  Share2,
-  Plus,
-  ArrowLeft,
-  CheckCircle2,
-  Clock,
-  Shield,
-} from "lucide-react";
+import { Calendar, MapPin, Share2, Plus, ArrowLeft, RefreshCw } from "lucide-react";
 
 interface TripDetailPageProps {
   params: Promise<{ id: string }>;
@@ -26,8 +17,6 @@ interface TripDetailPageProps {
 
 export default function TripDetailPage({ params }: TripDetailPageProps) {
   const { id } = use(params);
-  const router = useRouter();
-
   const [trip, setTrip] = useState<Trip | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isAddStopOpen, setIsAddStopOpen] = useState(false);
@@ -37,9 +26,7 @@ export default function TripDetailPage({ params }: TripDetailPageProps) {
   useEffect(() => {
     let isMounted = true;
     getTripById(id).then((res) => {
-      if (isMounted && res.success && res.data) {
-        setTrip(res.data);
-      }
+      if (isMounted && res.success && res.data) setTrip(res.data);
       if (isMounted) setIsLoading(false);
     });
     return () => {
@@ -56,9 +43,7 @@ export default function TripDetailPage({ params }: TripDetailPageProps) {
     setIsUpdatingStatus(true);
     const res = await updateTripStatus(trip.id, { status: newStatus });
     setIsUpdatingStatus(false);
-    if (res.success) {
-      setTrip((prev) => (prev ? { ...prev, status: newStatus } : null));
-    }
+    if (res.success) setTrip((prev) => (prev ? { ...prev, status: newStatus } : null));
   };
 
   const handleStopAdded = (newStop: TripStop) => {
@@ -88,60 +73,58 @@ export default function TripDetailPage({ params }: TripDetailPageProps) {
 
   if (isLoading || !trip) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-12 text-center">
-        <div className="w-8 h-8 border-3 border-terracotta border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-        <p className="text-xs font-semibold text-slate-500">Loading Journey Itinerary...</p>
+      <div className="py-14 text-center text-[#5E554A] text-[13px] flex flex-col items-center gap-2">
+        <RefreshCw className="w-5 h-5 text-[#2B4C8C] animate-spin" strokeWidth={1.5} />
+        <span>Loading itinerary</span>
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
-      {/* Back button */}
-      <div className="mb-6">
+    <div className="space-y-6">
+      <div>
         <Link
           href="/trips"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors"
+          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#1E3A6E] hover:text-[#0E4D52] transition-[color] duration-150"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to All Journeys</span>
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.6} />
+          <span>Back to journeys</span>
         </Link>
       </div>
 
-      {/* Main Header Banner */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm mb-8">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-6 border-b border-slate-100">
+      <div className="bg-[#FFFFFF] rounded-[16px] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#2B4C8C] p-6 shadow-[0_2px_8px_rgba(31,27,22,0.04)]">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-5 pb-5 border-b border-[rgba(31,27,22,0.08)]">
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs font-bold text-terracotta uppercase tracking-wider flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5" />
-                {trip.destinationName || "India Route"}
+            <div className="flex items-center gap-2 text-[12.5px] text-[#6E655A] mb-1.5">
+              <span className="inline-flex items-center gap-1 text-[#1E3A6E] bg-[#EAEFFA] px-2.5 py-0.5 rounded-full font-semibold">
+                <MapPin className="w-3.5 h-3.5" strokeWidth={1.6} />
+                {trip.destinationName || "India route"}
               </span>
-              <span>•</span>
-              <span className="text-xs font-medium text-slate-500">
+              <span>·</span>
+              <span className="font-mono text-[11.5px] tabular-nums">
                 Created {new Date(trip.createdAt).toLocaleDateString("en-IN")}
               </span>
             </div>
 
-            <h1 className="text-3xl font-black text-slate-900 leading-tight">
+            <h1 className="font-display text-[30px] sm:text-[36px] font-normal leading-[1.12] tracking-[-0.02em] text-[#1F1B16]">
               {trip.title}
             </h1>
 
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-600 mt-2">
-              <Calendar className="w-4 h-4 text-slate-400" />
+            <div className="flex items-center gap-2 font-mono text-[13px] text-[#5E554A] mt-2 tabular-nums">
+              <Calendar className="w-4 h-4 text-[#2B4C8C]" strokeWidth={1.5} />
               <span>
                 {formatDate(trip.startDate)} – {formatDate(trip.endDate)}
               </span>
             </div>
           </div>
 
-          {/* Action Deck: Status + Share */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
             <select
               value={trip.status}
               disabled={isUpdatingStatus}
               onChange={(e) => handleStatusChange(e.target.value as TripStatus)}
-              className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-terracotta/20 cursor-pointer disabled:opacity-50"
+              aria-label="Update journey status"
+              className="h-9 px-3 rounded-[8px] border border-[#2B4C8C]/25 text-[13px] font-semibold bg-[#EAEFFA] text-[#1E3A6E] focus:outline-none focus:border-[#2B4C8C] cursor-pointer disabled:opacity-50"
             >
               <option value="planned">Status: Planned</option>
               <option value="active">Status: Active</option>
@@ -152,53 +135,50 @@ export default function TripDetailPage({ params }: TripDetailPageProps) {
             <button
               onClick={() => setIsShareOpen(true)}
               type="button"
-              className="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm"
+              className="h-9 px-4 rounded-[8px] bg-[#D97706] hover:bg-[#B45309] text-[#FFFFFF] text-[13px] font-medium flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <Share2 className="w-4 h-4" />
-              <span>Share with Loved Ones</span>
+              <Share2 className="w-3.5 h-3.5" strokeWidth={1.6} />
+              <span>Share link</span>
             </button>
           </div>
         </div>
 
-        {/* Accommodation / Notes snippet */}
         {trip.notes && (
-          <div className="pt-6">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
-              Accommodation & Route Notes
+          <div className="pt-5">
+            <span className="text-[12px] font-semibold text-[#0E4D52] block mb-1.5">
+              Stay &amp; transit notes
             </span>
-            <p className="text-sm text-slate-700 bg-sand-light/50 p-4 rounded-2xl border border-sand leading-relaxed">
+            <p className="text-[14px] text-[#1F1B16] bg-[#FAF7F2] p-4 rounded-[10px] border border-[rgba(31,27,22,0.08)] leading-[1.6]">
               {trip.notes}
             </p>
           </div>
         )}
       </div>
 
-      {/* Itinerary Stops Section */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
-        <div className="flex items-center justify-between pb-6 border-b border-slate-100 mb-6">
+      <div className="bg-[#FFFFFF] rounded-[16px] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#0E4D52] p-6 shadow-[0_2px_8px_rgba(31,27,22,0.04)]">
+        <div className="flex items-center justify-between gap-4 pb-5 border-b border-[rgba(31,27,22,0.08)] mb-5">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">
-              Itinerary Stops & Safety Milestones
+            <h2 className="text-[18px] font-semibold text-[#1F1B16]">
+              Itinerary stops &amp; milestones
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Stops are automatically shared with your safety circle.
+            <p className="text-[13px] text-[#5E554A] mt-0.5">
+              Visible on read-only share links for your safety circle
             </p>
           </div>
 
           <button
             onClick={() => setIsAddStopOpen(true)}
             type="button"
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
+            className="h-9 px-3.5 rounded-[8px] bg-[#2B4C8C] hover:bg-[#1E3A6E] text-[#FFFFFF] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
           >
-            <Plus className="w-4 h-4" />
-            <span>Add Stop</span>
+            <Plus className="w-4 h-4" strokeWidth={1.6} />
+            <span>Add stop</span>
           </button>
         </div>
 
         <TripTimeline stops={trip.stops} onDeleteStop={handleDeleteStop} />
       </div>
 
-      {/* Modals */}
       <AddStopModal
         isOpen={isAddStopOpen}
         tripId={trip.id}

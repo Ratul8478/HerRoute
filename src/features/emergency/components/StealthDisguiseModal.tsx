@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { EyeOff, Calculator, Lock, ArrowLeft, RefreshCw } from "lucide-react";
+import { EyeOff, Calculator } from "lucide-react";
 
 export function StealthDisguiseModal() {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,7 +18,6 @@ export function StealthDisguiseModal() {
     const count = acPressCount + 1;
     setAcPressCount(count);
 
-    // Secret exit combination: press Clear/AC 3 times or type 112 then Clear
     if (count >= 3 || calcDisplay === "112") {
       setIsOpen(false);
       setCalcDisplay("0");
@@ -32,10 +31,8 @@ export function StealthDisguiseModal() {
         setCalcDisplay("Error");
         return;
       }
-      // Safe arithmetic evaluator
-      const sanitized = calcDisplay;
-      // eslint-disable-next-line no-eval
-      const result = Function(`'use strict'; return (${sanitized})`)();
+      // eslint-disable-next-line no-new-func
+      const result = Function(`'use strict'; return (${calcDisplay})`)();
       setCalcDisplay(String(result));
     } catch {
       setCalcDisplay("Error");
@@ -44,135 +41,117 @@ export function StealthDisguiseModal() {
 
   return (
     <>
-      {/* Full-Screen Decoy Calculator Screen */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0a0e17] flex flex-col justify-between p-6 select-none font-mono">
-          <div className="flex items-center justify-between text-xs text-gray-600 pb-2">
+        <div className="fixed inset-0 z-50 bg-[#F7F4EE] text-[#1F1B16] flex flex-col justify-between p-6 select-none font-mono">
+          <div className="flex items-center justify-between text-[12px] text-[#6E655A] pb-2">
             <span>Calculator</span>
             <button
+              type="button"
               onClick={() => setIsOpen(false)}
-              className="text-gray-700 hover:text-gray-400 text-[10px] px-2 py-0.5"
-              title="Emergency Exit"
+              className="text-[#6E655A] hover:text-[#1F1B16] text-[12px] px-2 py-0.5 cursor-pointer"
+              title="Exit disguise"
             >
-              Exit Decoy
+              Exit decoy
             </button>
           </div>
 
-          {/* Calculator Display */}
-          <div className="bg-[#111827] border border-gray-800 rounded-2xl p-6 text-right shadow-inner mb-4">
-            <span className="text-3xl sm:text-4xl font-bold text-white tracking-wider overflow-x-auto block">
+          <div className="bg-[#FDFBF7] border border-[rgba(31,27,22,0.1)] rounded-[12px] p-6 text-right mb-4">
+            <span className="text-[36px] font-medium text-[#1F1B16] tabular-nums overflow-x-auto block">
               {calcDisplay}
             </span>
-            <span className="text-[10px] text-gray-500 block mt-1 font-sans">
-              Press AC 3 times or calculate 112 to exit disguise
+            <span className="text-[11px] text-[#6E655A] block mt-1 font-sans">
+              Press AC 3 times or evaluate 112 to return
             </span>
           </div>
 
-          {/* Calculator Keypad */}
           <div className="grid grid-cols-4 gap-2.5 max-w-sm mx-auto w-full">
             <button
+              type="button"
               onClick={handleClear}
-              className="p-4 bg-gray-800 hover:bg-gray-700 text-rose-400 font-black rounded-xl text-lg cursor-pointer"
+              className="p-4 bg-[#EFE9DF] hover:bg-[#E7E0D3] text-[#99261E] font-medium rounded-[10px] text-[18px] cursor-pointer"
             >
               AC
             </button>
             <button
+              type="button"
               onClick={() => handleDigit("/")}
-              className="p-4 bg-gray-800 hover:bg-gray-700 text-gray-200 font-bold rounded-xl text-lg cursor-pointer"
+              className="p-4 bg-[#EFE9DF] hover:bg-[#E7E0D3] text-[#1F1B16] font-medium rounded-[10px] text-[18px] cursor-pointer"
             >
               ÷
             </button>
             <button
+              type="button"
               onClick={() => handleDigit("*")}
-              className="p-4 bg-gray-800 hover:bg-gray-700 text-gray-200 font-bold rounded-xl text-lg cursor-pointer"
+              className="p-4 bg-[#EFE9DF] hover:bg-[#E7E0D3] text-[#1F1B16] font-medium rounded-[10px] text-[18px] cursor-pointer"
             >
               ×
             </button>
             <button
+              type="button"
               onClick={() => handleDigit("-")}
-              className="p-4 bg-gray-800 hover:bg-gray-700 text-gray-200 font-bold rounded-xl text-lg cursor-pointer"
+              className="p-4 bg-[#EFE9DF] hover:bg-[#E7E0D3] text-[#1F1B16] font-medium rounded-[10px] text-[18px] cursor-pointer"
             >
               −
             </button>
 
+            {["7", "8", "9"].map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => handleDigit(d)}
+                className="p-4 bg-[#FDFBF7] hover:bg-[#EFE9DF] border border-[rgba(31,27,22,0.08)] text-[#1F1B16] font-medium rounded-[10px] text-[18px] cursor-pointer"
+              >
+                {d}
+              </button>
+            ))}
             <button
-              onClick={() => handleDigit("7")}
-              className="p-4 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-xl text-lg cursor-pointer"
-            >
-              7
-            </button>
-            <button
-              onClick={() => handleDigit("8")}
-              className="p-4 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-xl text-lg cursor-pointer"
-            >
-              8
-            </button>
-            <button
-              onClick={() => handleDigit("9")}
-              className="p-4 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-xl text-lg cursor-pointer"
-            >
-              9
-            </button>
-            <button
+              type="button"
               onClick={() => handleDigit("+")}
-              className="p-4 bg-gray-800 hover:bg-gray-700 text-gray-200 font-bold rounded-xl text-lg cursor-pointer"
+              className="p-4 bg-[#EFE9DF] hover:bg-[#E7E0D3] text-[#1F1B16] font-medium rounded-[10px] text-[18px] cursor-pointer"
             >
               +
             </button>
 
+            {["4", "5", "6"].map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => handleDigit(d)}
+                className="p-4 bg-[#FDFBF7] hover:bg-[#EFE9DF] border border-[rgba(31,27,22,0.08)] text-[#1F1B16] font-medium rounded-[10px] text-[18px] cursor-pointer"
+              >
+                {d}
+              </button>
+            ))}
             <button
-              onClick={() => handleDigit("4")}
-              className="p-4 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-xl text-lg cursor-pointer"
-            >
-              4
-            </button>
-            <button
-              onClick={() => handleDigit("5")}
-              className="p-4 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-xl text-lg cursor-pointer"
-            >
-              5
-            </button>
-            <button
-              onClick={() => handleDigit("6")}
-              className="p-4 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-xl text-lg cursor-pointer"
-            >
-              6
-            </button>
-            <button
+              type="button"
               onClick={handleCalculate}
-              className="p-4 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-lg row-span-2 flex items-center justify-center cursor-pointer shadow-lg shadow-rose-950"
+              className="p-4 bg-[#B8332A] hover:bg-[#9B271F] text-[#FDFBF7] font-medium rounded-[10px] text-[18px] row-span-2 flex items-center justify-center cursor-pointer"
             >
               =
             </button>
 
-            <button
-              onClick={() => handleDigit("1")}
-              className="p-4 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-xl text-lg cursor-pointer"
-            >
-              1
-            </button>
-            <button
-              onClick={() => handleDigit("2")}
-              className="p-4 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-xl text-lg cursor-pointer"
-            >
-              2
-            </button>
-            <button
-              onClick={() => handleDigit("3")}
-              className="p-4 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-xl text-lg cursor-pointer"
-            >
-              3
-            </button>
+            {["1", "2", "3"].map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => handleDigit(d)}
+                className="p-4 bg-[#FDFBF7] hover:bg-[#EFE9DF] border border-[rgba(31,27,22,0.08)] text-[#1F1B16] font-medium rounded-[10px] text-[18px] cursor-pointer"
+              >
+                {d}
+              </button>
+            ))}
 
             <button
+              type="button"
               onClick={() => handleDigit("0")}
-              className="p-4 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-xl text-lg col-span-2 cursor-pointer"
+              className="p-4 bg-[#FDFBF7] hover:bg-[#EFE9DF] border border-[rgba(31,27,22,0.08)] text-[#1F1B16] font-medium rounded-[10px] text-[18px] col-span-2 cursor-pointer"
             >
               0
             </button>
             <button
+              type="button"
               onClick={() => handleDigit(".")}
-              className="p-4 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-xl text-lg cursor-pointer"
+              className="p-4 bg-[#FDFBF7] hover:bg-[#EFE9DF] border border-[rgba(31,27,22,0.08)] text-[#1F1B16] font-medium rounded-[10px] text-[18px] cursor-pointer"
             >
               .
             </button>
@@ -180,29 +159,27 @@ export function StealthDisguiseModal() {
         </div>
       )}
 
-      {/* Toolkit Card */}
-      <div className="bg-[#111827] border border-gray-800 rounded-2xl p-4 shadow-xl flex flex-col justify-between">
+      <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.1)] border-t-[3px] border-t-[#0E4D52] rounded-[12px] p-4 shadow-[0_2px_6px_rgba(14,77,82,0.05)] flex flex-col justify-between">
         <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="w-8 h-8 rounded-lg bg-purple-950 border border-purple-800 flex items-center justify-center text-purple-400">
-              <EyeOff className="w-4 h-4" />
+          <div className="flex items-center gap-2.5 mb-2">
+            <span className="w-8 h-8 rounded-[8px] bg-[#E6F4F4] border border-[#0F6D72]/25 flex items-center justify-center text-[#0E4D52]">
+              <EyeOff className="w-4 h-4" strokeWidth={1.6} />
             </span>
-            <h3 className="text-sm font-bold text-white">Stealth Decoy Disguise</h3>
+            <h3 className="text-[14.5px] font-medium text-[#1F1B16]">Stealth decoy screen</h3>
           </div>
-          <p className="text-xs text-gray-400 leading-relaxed mb-4">
-            Instantly replaces the safety app screen with a fully functioning decoy calculator if being observed by inquisitive cab drivers or intrusive co-passengers.
+          <p className="text-[13px] text-[#5E554A] leading-[1.5] mb-4">
+            Replaces your screen with a working neutral calculator when sharing rides or in crowded spaces.
           </p>
         </div>
 
-        <div>
-          <button
-            onClick={() => setIsOpen(true)}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-purple-700 hover:bg-purple-600 text-white font-bold text-xs rounded-xl shadow-lg shadow-purple-950 transition cursor-pointer"
-          >
-            <Calculator className="w-4 h-4" />
-            <span>Launch Decoy Screen</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="w-full h-9 px-3.5 bg-[#0E4D52] hover:bg-[#09363A] text-[#FFFFFF] font-medium text-[13px] rounded-[8px] flex items-center justify-center gap-2 transition-[background-color] duration-150 cursor-pointer"
+        >
+          <Calculator className="w-4 h-4 text-[#5EEAD4]" strokeWidth={1.6} />
+          <span>Open decoy calculator</span>
+        </button>
       </div>
     </>
   );

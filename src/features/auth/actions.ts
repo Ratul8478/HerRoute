@@ -1,8 +1,18 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { hashPhoneNumber } from "@/lib/security/crypto";
 import { checkRateLimit } from "@/lib/security/rate-limit";
+import { normalizeIndianPhoneNumber } from "@/features/contacts/schemas";
+
+function safeRevalidateLayout(): void {
+  try {
+    revalidatePath("/", "layout");
+  } catch {
+    // Non-blocking outside Next.js HTTP request context (e.g. Vitest)
+  }
+}
 import {
   createLocalSession,
   clearLocalSession,
@@ -41,6 +51,7 @@ export async function signUpAction(
 
   const { email, password, displayName, phone } = validation.data;
   const normalizedEmail = email.toLowerCase().trim();
+  const normalizedPhone = phone ? normalizeIndianPhoneNumber(phone) ?? undefined : undefined;
 
   const rateLimit = checkRateLimit(`auth:signup:${normalizedEmail}`, 10, 15 * 60 * 1000);
   if (!rateLimit.allowed) {
@@ -68,7 +79,7 @@ export async function signUpAction(
   }
 
   let userId = `usr-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-  let supabaseHandled = false;
+  let supabaseHasActiveSession = false;
 
   try {
     const supabase = await createClient();
@@ -93,14 +104,26 @@ export async function signUpAction(
           },
         };
       }
+      if (msg.includes("password") || msg.includes("weak")) {
+        return {
+          success: false,
+          error: {
+            code: "VALIDATION_FAILED",
+            message: authError.message,
+            fields: { password: [authError.message] },
+          },
+        };
+      }
     }
 
     if (!authError && authData.user) {
-      supabaseHandled = true;
+      supabaseHasActiveSession = Boolean(authData.session);
       userId = authData.user.id;
 
       try {
-        const phoneHash = phone ? hashPhoneNumber(phone) : "unregistered_phone_hash";
+        const phoneHash = normalizedPhone
+          ? hashPhoneNumber(normalizedPhone)
+          : "unregistered_phone_hash";
         await supabase.from("profiles").upsert({
           id: userId,
           display_name: displayName,
@@ -125,20 +148,22 @@ export async function signUpAction(
     console.warn("Supabase auth signUp fallback:", err);
   }
 
-  // Establish HMAC-signed local session only if remote Supabase isn't requiring email confirmation
   const sessionUser: AuthSessionUser = {
     id: userId,
     email: normalizedEmail,
     displayName,
-    phone: phone || undefined,
+    phone: normalizedPhone,
     role: "user",
     createdAt: new Date().toISOString(),
   };
 
-  if (!supabaseHandled) {
+  // Persist salted scrypt credentials locally whenever Supabase did not establish a live session
+  // (e.g. offline/fallback mode or email-confirmation-pending projects), so sign-in never locks out.
+  if (!supabaseHasActiveSession) {
     registerLocalUser(sessionUser, password);
   }
   await createLocalSession(sessionUser);
+  safeRevalidateLayout();
 
   return {
     success: true,
@@ -213,6 +238,7 @@ export async function signInAction(
       };
 
       await createLocalSession(sessionUser);
+      safeRevalidateLayout();
       return {
         success: true,
         data: { userId: data.user.id },
@@ -228,6 +254,7 @@ export async function signInAction(
     const isPasswordValid = verifyLocalUserPassword(normalizedEmail, password);
     if (isPasswordValid) {
       await createLocalSession(localUser);
+      safeRevalidateLayout();
       return {
         success: true,
         data: { userId: localUser.id },
@@ -294,6 +321,7 @@ export async function signOutAction(): Promise<ActionResult<void>> {
   }
 
   await clearLocalSession();
+  safeRevalidateLayout();
 
   return {
     success: true,

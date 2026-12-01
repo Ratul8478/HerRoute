@@ -1,4 +1,6 @@
-import { cookies } from "next/headers";
+import fs from "node:fs";
+import path from "node:path";
+import { cookies, headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import {
   signPayload,
@@ -65,30 +67,98 @@ export const DEMO_USERS: Record<string, AuthSessionUser> = {
   },
 };
 
-/**
- * In-memory user registry with salted scrypt password hashes (never plaintext).
- * Demo accounts are only initialized/accepted when demo auth is explicitly enabled.
- */
-const localUserRegistry: Record<string, { user: AuthSessionUser; passwordHash?: string }> =
-  isDemoAuthEnabled()
-    ? Object.fromEntries(
-        Object.entries(DEMO_USERS).map(([email, user]) => [
-          email.toLowerCase(),
-          {
-            user,
-            passwordHash: hashPassword(
-              user.role === "admin" ? "AdminSafe123!" : "SafePassword123!"
-            ),
-          },
-        ])
-      )
-    : {};
+type LocalUserRecord = { user: AuthSessionUser; passwordHash?: string };
+
+const LOCAL_USERS_STORE_PATH = path.join(
+  process.cwd(),
+  ".herroute-data",
+  "local-users.json"
+);
+
+const globalUserStore = globalThis as unknown as {
+  __herrouteLocalUserRegistry?: Record<string, LocalUserRecord>;
+  __herrouteLocalUsersHydrated?: boolean;
+};
+
+function buildInitialDemoRegistry(): Record<string, LocalUserRecord> {
+  if (!isDemoAuthEnabled()) return {};
+  return Object.fromEntries(
+    Object.entries(DEMO_USERS).map(([email, user]) => [
+      email.toLowerCase(),
+      {
+        user,
+        passwordHash: hashPassword(
+          user.role === "admin" ? "AdminSafe123!" : "SafePassword123!"
+        ),
+      },
+    ])
+  );
+}
+
+function getLocalUserRegistry(): Record<string, LocalUserRecord> {
+  if (!globalUserStore.__herrouteLocalUserRegistry) {
+    globalUserStore.__herrouteLocalUserRegistry = buildInitialDemoRegistry();
+  }
+
+  if (
+    !globalUserStore.__herrouteLocalUsersHydrated &&
+    process.env.NODE_ENV !== "test"
+  ) {
+    globalUserStore.__herrouteLocalUsersHydrated = true;
+    try {
+      if (fs.existsSync(LOCAL_USERS_STORE_PATH)) {
+        const raw = fs.readFileSync(LOCAL_USERS_STORE_PATH, "utf-8");
+        const parsed = JSON.parse(raw) as Record<string, LocalUserRecord>;
+        if (parsed && typeof parsed === "object") {
+          for (const [email, record] of Object.entries(parsed)) {
+            const normalized = email.toLowerCase().trim();
+            if (
+              record?.user?.id &&
+              record?.user?.email &&
+              !(normalized in DEMO_USERS)
+            ) {
+              globalUserStore.__herrouteLocalUserRegistry[normalized] = {
+                user: { ...record.user, role: "user" },
+                passwordHash: record.passwordHash,
+              };
+            }
+          }
+        }
+      }
+    } catch {
+      // Non-blocking if local store file cannot be read
+    }
+  }
+
+  return globalUserStore.__herrouteLocalUserRegistry;
+}
+
+function persistLocalUserRegistry(registry: Record<string, LocalUserRecord>): void {
+  if (process.env.NODE_ENV === "test") return;
+  try {
+    const dir = path.dirname(LOCAL_USERS_STORE_PATH);
+    fs.mkdirSync(dir, { recursive: true });
+    const persistable = Object.fromEntries(
+      Object.entries(registry).filter(([email]) => !(email in DEMO_USERS))
+    );
+    fs.writeFileSync(
+      LOCAL_USERS_STORE_PATH,
+      JSON.stringify(persistable, null, 2),
+      { encoding: "utf-8", mode: 0o600 }
+    );
+  } catch {
+    // Non-blocking in read-only serverless environments
+  }
+}
 
 export function registerLocalUser(user: AuthSessionUser, password?: string): void {
-  localUserRegistry[user.email.toLowerCase()] = {
-    user: { ...user, role: "user" }, // Local self-registration never grants elevated privileges
+  const registry = getLocalUserRegistry();
+  const normalized = user.email.toLowerCase().trim();
+  registry[normalized] = {
+    user: { ...user, email: normalized, role: "user" }, // Local self-registration never grants elevated privileges
     passwordHash: password ? hashPassword(password) : undefined,
   };
+  persistLocalUserRegistry(registry);
 }
 
 export function findLocalUserByEmail(email: string): AuthSessionUser | null {
@@ -96,7 +166,7 @@ export function findLocalUserByEmail(email: string): AuthSessionUser | null {
   if (normalized in DEMO_USERS && !isDemoAuthEnabled()) {
     return null;
   }
-  const entry = localUserRegistry[normalized];
+  const entry = getLocalUserRegistry()[normalized];
   return entry ? entry.user : null;
 }
 
@@ -108,7 +178,7 @@ export function verifyLocalUserPassword(email: string, passwordAttempt: string):
   if (normalized in DEMO_USERS && !isDemoAuthEnabled()) {
     return false;
   }
-  const entry = localUserRegistry[normalized];
+  const entry = getLocalUserRegistry()[normalized];
   if (!entry || !entry.passwordHash) return false;
   return verifyPassword(passwordAttempt, entry.passwordHash);
 }
@@ -173,6 +243,30 @@ export function decodeSession(raw: string): AuthSessionUser | null {
   }
 }
 
+async function shouldUseSecureCookie(): Promise<boolean> {
+  if (process.env.NODE_ENV !== "production") return false;
+  try {
+    const hdrs = await headers();
+    const proto = hdrs.get("x-forwarded-proto")?.split(",")[0]?.trim();
+    if (proto === "https") return true;
+    if (proto === "http") return false;
+    const origin = hdrs.get("origin") || hdrs.get("referer") || "";
+    if (origin.startsWith("https://")) return true;
+    if (origin.startsWith("http://")) return false;
+    const host = hdrs.get("host") || "";
+    if (
+      host.startsWith("localhost") ||
+      host.startsWith("127.0.0.1") ||
+      host.startsWith("[::1]")
+    ) {
+      return false;
+    }
+  } catch {
+    // Fallback outside request context
+  }
+  return true;
+}
+
 /**
  * Establishes an HTTP-only HMAC-SHA256 signed application session cookie.
  */
@@ -180,11 +274,12 @@ export async function createLocalSession(user: AuthSessionUser): Promise<void> {
   try {
     const cookieStore = await cookies();
     const token = encodeSession(user);
+    const secure = await shouldUseSecureCookie();
 
     cookieStore.set(SESSION_COOKIE_NAME, token, {
       path: "/",
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure,
       sameSite: "lax",
       maxAge: SESSION_MAX_AGE_SECONDS,
     });
@@ -199,6 +294,11 @@ export async function createLocalSession(user: AuthSessionUser): Promise<void> {
 export async function clearLocalSession(): Promise<void> {
   try {
     const cookieStore = await cookies();
+    cookieStore.set(SESSION_COOKIE_NAME, "", {
+      path: "/",
+      httpOnly: true,
+      maxAge: 0,
+    });
     cookieStore.delete(SESSION_COOKIE_NAME);
     cookieStore.delete(SB_LOCAL_COOKIE_NAME);
   } catch {

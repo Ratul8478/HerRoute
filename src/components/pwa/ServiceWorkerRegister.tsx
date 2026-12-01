@@ -7,23 +7,29 @@ import { useEffect } from "react";
  */
 export function ServiceWorkerRegister() {
   useEffect(() => {
-    if (
-      typeof window !== "undefined" &&
-      "serviceWorker" in navigator
-    ) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker
-          .register("/sw.js")
-          .then((registration) => {
-            if (process.env.NODE_ENV === "development") {
-              console.log("HerRoute SW registered:", registration.scope);
-            }
-          })
-          .catch((error) => {
-            console.warn("HerRoute SW registration notice:", error);
-          });
-      });
+    if (typeof window === "undefined" || !("serviceWorker" in navigator)) {
+      return;
     }
+
+    if (process.env.NODE_ENV !== "production") {
+      // Clear stale SW/asset caches in dev so chunk hashes match `next dev`
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((reg) => reg.unregister());
+      });
+      if ("caches" in window) {
+        caches.keys().then((keys) => keys.forEach((k) => caches.delete(k)));
+      }
+      return;
+    }
+
+    const onLoad = () => {
+      navigator.serviceWorker.register("/sw.js").catch((error) => {
+        console.warn("HerRoute SW registration notice:", error);
+      });
+    };
+
+    window.addEventListener("load", onLoad);
+    return () => window.removeEventListener("load", onLoad);
   }, []);
 
   return null;

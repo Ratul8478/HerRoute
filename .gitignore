@@ -28,5 +28,6 @@ coverage/
 .env.development
 .env.test
 .env.production
+.herroute-data/
 debug.keystore
 *-debug.log

@@ -2,22 +2,11 @@
 
 import React, { useState, useEffect } from "react";
 import { ROOM_AUDIT_ITEMS } from "../data";
-import {
-  ShieldCheck,
-  ShieldAlert,
-  AlertTriangle,
-  CheckSquare,
-  Square,
-  RefreshCw,
-  Lock,
-  DoorClosed,
-  PhoneCall,
-} from "lucide-react";
+import { AlertTriangle, RefreshCw, DoorClosed, Check } from "lucide-react";
 
 export function RoomSafetyAuditor() {
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
 
-  // Load from localStorage
   useEffect(() => {
     if (typeof window !== "undefined") {
       try {
@@ -52,7 +41,6 @@ export function RoomSafetyAuditor() {
     }
   };
 
-  // Calculate score based on item weights
   const currentScore = ROOM_AUDIT_ITEMS.reduce((sum, item) => {
     return checkedIds.includes(item.id) ? sum + item.weight : sum;
   }, 0);
@@ -62,131 +50,136 @@ export function RoomSafetyAuditor() {
   );
 
   let ratingBadge = {
-    label: "High Security Risk",
-    color: "bg-red-950 text-red-300 border-red-800",
-    barColor: "bg-red-600",
+    label: "High security risk",
+    color: "bg-[#DC2626]/[0.08] text-[#991B1B] border-[#DC2626]/25",
+    barColor: "bg-[#DC2626]",
   };
 
   if (currentScore >= 90) {
     ratingBadge = {
-      label: "Excellent Room Security",
-      color: "bg-emerald-950 text-emerald-300 border-emerald-800",
-      barColor: "bg-emerald-500",
+      label: "Strong room security",
+      color: "bg-[#15803D]/[0.08] text-[#15803D] border-[#15803D]/25",
+      barColor: "bg-[#15803D]",
     };
   } else if (currentScore >= 70) {
     ratingBadge = {
-      label: "Moderate Security — Reinforce Flaws",
-      color: "bg-amber-950 text-amber-300 border-amber-800",
-      barColor: "bg-amber-500",
+      label: "Moderate · Reinforce gaps",
+      color: "bg-[#B45309]/[0.08] text-[#92400E] border-[#B45309]/25",
+      barColor: "bg-[#B45309]",
     };
   }
 
   return (
-    <div className="bg-[#111827] border border-gray-800 rounded-2xl p-5 shadow-xl space-y-4">
-      {/* Header with Live Score Gauge */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-800">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-emerald-950 text-emerald-400 border border-emerald-800">
-              <DoorClosed className="w-4 h-4" />
-            </span>
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-              10-Point Room Security Inspection Auditor
+    <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.1)] border-t-[3px] border-t-[#15803D] rounded-[14px] p-6 space-y-5 shadow-[0_2px_6px_rgba(14,77,82,0.05)]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[rgba(31,27,22,0.08)]">
+        <div className="flex items-start gap-2.5">
+          <span className="w-8 h-8 rounded-[8px] bg-[#E7F7EE] border border-[#15803D]/25 text-[#15803D] flex items-center justify-center shrink-0 mt-0.5">
+            <DoorClosed className="w-4 h-4" strokeWidth={1.6} />
+          </span>
+          <div>
+            <h3 className="text-base font-medium text-[#1F1B16]">
+              10-point room security inspection
             </h3>
+            <p className="text-xs text-[#6E655A] mt-0.5">
+              Run this sweep immediately upon check-in before unpacking luggage.
+            </p>
           </div>
-          <p className="text-xs text-gray-400 mt-0.5">
-            Complete this 5-minute security sweep immediately upon entering your hotel, guest house, or hostel room
-          </p>
         </div>
 
         <div className="flex items-center gap-3 self-start sm:self-auto">
           <div className="text-right">
-            <div className="text-2xl font-black text-white">{currentScore}<span className="text-xs text-gray-500 font-semibold">/100</span></div>
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${ratingBadge.color}`}>
+            <div className="font-mono tabular-nums text-2xl font-semibold text-[#1F1B16] leading-none">
+              {currentScore}
+              <span className="text-xs text-[#6E655A] font-normal">/100</span>
+            </div>
+            <span
+              className={`inline-block mt-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-[5px] border ${ratingBadge.color}`}
+            >
               {ratingBadge.label}
             </span>
           </div>
 
           <button
+            type="button"
             onClick={resetAudit}
-            className="p-2 bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white rounded-lg transition cursor-pointer"
-            title="Reset Room Audit"
+            className="p-2 bg-[#E7F7EE] hover:bg-[#D5F0E1] text-[#15803D] border border-[#15803D]/20 rounded-[8px] transition-colors cursor-pointer"
+            title="Reset room audit"
+            aria-label="Reset room audit"
           >
-            <RefreshCw className="w-4 h-4" />
+            <RefreshCw className="w-4 h-4" strokeWidth={1.6} />
           </button>
         </div>
       </div>
 
-      {/* Score Progress Bar */}
-      <div>
-        <div className="w-full h-2 rounded-full bg-gray-800 overflow-hidden">
-          <div
-            className={`h-full transition-all duration-300 ${ratingBadge.barColor}`}
-            style={{ width: `${currentScore}%` }}
-          />
-        </div>
+      <div className="w-full h-2 rounded-full bg-[#EFE9DF] overflow-hidden">
+        <div
+          className={`h-full transition-all duration-300 ${ratingBadge.barColor}`}
+          style={{ width: `${currentScore}%` }}
+        />
       </div>
 
-      {/* Critical Mandatory Warning */}
       {missingMandatory.length > 0 && checkedIds.length > 0 && (
-        <div className="bg-red-950/60 border border-red-800/80 rounded-xl p-3 flex items-start gap-2.5 text-xs text-red-200">
-          <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+        <div className="bg-[#FDECEC] border border-[#B8332A]/25 rounded-[10px] p-3.5 flex items-start gap-2.5 text-xs text-[#5E554A]">
+          <AlertTriangle className="w-4 h-4 text-[#B8332A] shrink-0 mt-0.5" strokeWidth={1.6} />
           <div>
-            <strong className="text-red-300 font-bold block mb-0.5">
-              Warning: {missingMandatory.length} Mandatory Security Safeguards Unverified
+            <strong className="text-[#99261E] font-medium block mb-0.5">
+              {missingMandatory.length} mandatory safeguards unverified
             </strong>
             <span>
-              Unverified: {missingMandatory.map((m) => m.title).join(" • ")}. Request reception for room maintenance or room change if latches do not engage.
+              Pending: {missingMandatory.map((m) => m.title).join(", ")}. Ask reception for maintenance or a room reassignment if locks fail to engage.
             </span>
           </div>
         </div>
       )}
 
-      {/* 10-Point Checklist Items */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
         {ROOM_AUDIT_ITEMS.map((item) => {
           const isChecked = checkedIds.includes(item.id);
           return (
-            <div
+            <button
               key={item.id}
+              type="button"
+              aria-pressed={isChecked}
               onClick={() => toggleItem(item.id)}
-              className={`p-3.5 rounded-xl border transition cursor-pointer flex items-start gap-3 select-none ${
+              className={`p-3.5 rounded-[10px] border text-left transition-colors cursor-pointer flex items-start gap-3 ${
                 isChecked
-                  ? "bg-emerald-950/20 border-emerald-800/80 text-gray-200"
-                  : "bg-gray-900/50 border-gray-800 text-gray-400 hover:border-gray-700"
+                  ? "bg-[#E7F7EE] border-[#15803D]/35"
+                  : "bg-[#FAF7F2] border-[rgba(31,27,22,0.1)] hover:border-[#15803D]/35"
               }`}
             >
-              <div className="mt-0.5 shrink-0">
-                {isChecked ? (
-                  <CheckSquare className="w-4 h-4 text-emerald-400" />
-                ) : (
-                  <Square className="w-4 h-4 text-gray-600" />
-                )}
-              </div>
+              <span
+                className={`mt-0.5 w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors ${
+                  isChecked
+                    ? "bg-[#15803D] border-[#15803D] text-[#FDFBF7]"
+                    : "bg-[#FDFBF7] border-[rgba(31,27,22,0.22)]"
+                }`}
+              >
+                {isChecked && <Check className="w-3 h-3" strokeWidth={2} />}
+              </span>
 
-              <div className="text-xs space-y-1">
-                <div className="flex items-center gap-1.5">
-                  <span className={`font-bold ${isChecked ? "text-white" : "text-gray-200"}`}>
-                    {item.title}
-                  </span>
+              <div className="text-xs space-y-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-medium text-[#1F1B16]">{item.title}</span>
                   {item.isMandatory && (
-                    <span className="text-[9px] font-black uppercase text-red-400 bg-red-950/80 px-1.5 py-0.2 rounded border border-red-900">
-                      MANDATORY
+                    <span className="text-[10px] font-medium text-[#99261E] bg-[#B8332A]/[0.08] px-1.5 py-0.5 rounded-[4px]">
+                      Mandatory
                     </span>
                   )}
                 </div>
 
-                <p className="text-[11px] text-gray-400 leading-snug">
-                  <strong>Action:</strong> {item.action}
+                <p className="text-[11px] text-[#5E554A] leading-snug">
+                  <strong className="font-medium text-[#1F1B16]">Action: </strong>
+                  {item.action}
                 </p>
 
                 {!isChecked && (
-                  <p className="text-[10px] text-rose-300/80 font-medium">
-                    ⚠️ <em>Risk: {item.failureRisk}</em>
+                  <p className="text-[11px] text-[#99261E] inline-flex items-start gap-1">
+                    <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" strokeWidth={1.5} />
+                    <span>Risk: {item.failureRisk}</span>
                   </p>
                 )}
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

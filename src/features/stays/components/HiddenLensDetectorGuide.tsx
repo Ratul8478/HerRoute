@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { DETECTION_TECHNIQUES } from "../data";
-import { Eye, Smartphone, Zap, Sparkles, CheckCircle2, AlertOctagon, HelpCircle } from "lucide-react";
+import { Eye, CheckCircle2, AlertOctagon } from "lucide-react";
 
 export function HiddenLensDetectorGuide() {
   const [selectedTechId, setSelectedTechId] = useState<string>("phone-ir-scan");
@@ -11,32 +11,32 @@ export function HiddenLensDetectorGuide() {
     DETECTION_TECHNIQUES.find((t) => t.id === selectedTechId) || DETECTION_TECHNIQUES[0];
 
   return (
-    <div className="bg-[#111827] border border-gray-800 rounded-2xl p-5 shadow-xl space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-800">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-purple-950 text-purple-400 border border-purple-800">
-              <Eye className="w-4 h-4" />
-            </span>
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-              Hidden Lens & Optical Surveillance Detector Guide
+    <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.1)] border-t-[3px] border-t-[#7C2D56] rounded-[14px] p-6 space-y-5 shadow-[0_2px_6px_rgba(14,77,82,0.05)]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[rgba(31,27,22,0.08)]">
+        <div className="flex items-start gap-2.5">
+          <span className="w-8 h-8 rounded-[8px] bg-[#F8EAF1] border border-[#7C2D56]/25 text-[#7C2D56] flex items-center justify-center shrink-0 mt-0.5">
+            <Eye className="w-4 h-4" strokeWidth={1.6} />
+          </span>
+          <div>
+            <h3 className="text-base font-medium text-[#1F1B16]">
+              Hidden lens &amp; optical sweep guide
             </h3>
+            <p className="text-xs text-[#6E655A] mt-0.5">
+              Physical inspection methods using only your phone camera, flashlight, and simple reflection checks.
+            </p>
           </div>
-          <p className="text-xs text-gray-400 mt-0.5">
-            Physical detection techniques requiring zero specialized equipment — using your smartphone and physical optics
-          </p>
         </div>
 
-        {/* Technique selection tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           {DETECTION_TECHNIQUES.map((tech) => (
             <button
               key={tech.id}
+              type="button"
               onClick={() => setSelectedTechId(tech.id)}
-              className={`text-xs font-semibold px-3 py-1.5 rounded-xl transition cursor-pointer whitespace-nowrap ${
+              className={`text-xs font-medium px-3 py-1.5 rounded-[8px] border transition-colors cursor-pointer whitespace-nowrap ${
                 selectedTechId === tech.id
-                  ? "bg-purple-600 text-white shadow-md shadow-purple-950"
-                  : "bg-gray-800 text-gray-400 hover:text-white"
+                  ? "bg-[#7C2D56] text-[#FFFFFF] border-[#7C2D56]"
+                  : "bg-[#F8EAF1] text-[#5E1D3F] border-[#7C2D56]/20 hover:bg-[#F2DCE7]"
               }`}
             >
               {tech.title.split(" ")[0]} {tech.title.split(" ")[1]}
@@ -45,58 +45,47 @@ export function HiddenLensDetectorGuide() {
         </div>
       </div>
 
-      {/* Selected Technique Details */}
-      <div className="space-y-3.5">
-        <div className="flex items-center justify-between bg-purple-950/30 border border-purple-900/50 p-3 rounded-xl">
-          <div>
-            <h4 className="text-sm font-bold text-purple-200">{currentTech.title}</h4>
-            <span className="text-[11px] text-gray-400">
-              <strong>Equipment Required:</strong> {currentTech.equipmentNeeded}
-            </span>
-          </div>
+      <div className="space-y-4">
+        <div className="bg-[#F8EAF1]/65 border border-[#7C2D56]/25 p-4 rounded-[10px]">
+          <h4 className="text-sm font-medium text-[#5E1D3F]">{currentTech.title}</h4>
+          <p className="text-xs text-[#5E554A] mt-0.5">
+            <strong className="font-medium text-[#1F1B16]">Equipment: </strong>
+            {currentTech.equipmentNeeded}
+          </p>
         </div>
 
-        {/* Step by Step Guide */}
         <div className="space-y-2">
-          <div className="text-xs font-bold text-gray-300 uppercase tracking-wider flex items-center gap-1.5">
-            <span>Execution Protocol:</span>
-          </div>
-
+          <div className="text-xs font-medium text-[#5E1D3F]">Sweep sequence</div>
           <div className="space-y-2">
             {currentTech.stepByStep.map((step, idx) => (
               <div
                 key={idx}
-                className="bg-gray-900/60 border border-gray-800/80 p-3 rounded-xl flex items-start gap-3 text-xs text-gray-200"
+                className="bg-[#FAF7F2] border border-[rgba(31,27,22,0.1)] p-3.5 rounded-[10px] flex items-start gap-3 text-xs text-[#1F1B16]"
               >
-                <span className="w-5 h-5 rounded-full bg-purple-950 text-purple-400 border border-purple-800 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">
+                <span className="w-5 h-5 rounded-full bg-[#7C2D56] text-[#FFFFFF] font-mono tabular-nums flex items-center justify-center font-medium text-[11px] shrink-0 mt-0.5">
                   {idx + 1}
                 </span>
-                <p className="leading-relaxed">{step}</p>
+                <p className="leading-relaxed text-[#5E554A]">{step}</p>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Red Flag vs Safe Result Comparison Card */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <div className="bg-red-950/30 border border-red-900/60 p-3.5 rounded-xl space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-red-400">
-              <AlertOctagon className="w-4 h-4 text-red-400" />
-              <span>Red Flag Threat Sign</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+          <div className="bg-[#FDECEC] border border-[#B8332A]/25 p-4 rounded-[10px] space-y-1.5">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-[#99261E]">
+              <AlertOctagon className="w-4 h-4" strokeWidth={1.6} />
+              <span>Red flag indicator</span>
             </div>
-            <p className="text-xs text-red-200/90 leading-relaxed">
-              {currentTech.redFlagSign}
-            </p>
+            <p className="text-xs text-[#5E554A] leading-relaxed">{currentTech.redFlagSign}</p>
           </div>
 
-          <div className="bg-emerald-950/30 border border-emerald-900/60 p-3.5 rounded-xl space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-400">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>Safe / Clear Sign</span>
+          <div className="bg-[#E7F7EE] border border-[#15803D]/25 p-4 rounded-[10px] space-y-1.5">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-[#14532D]">
+              <CheckCircle2 className="w-4 h-4 text-[#15803D]" strokeWidth={1.6} />
+              <span>Clear indicator</span>
             </div>
-            <p className="text-xs text-emerald-200/90 leading-relaxed">
-              {currentTech.safeSign}
-            </p>
+            <p className="text-xs text-[#5E554A] leading-relaxed">{currentTech.safeSign}</p>
           </div>
         </div>
       </div>

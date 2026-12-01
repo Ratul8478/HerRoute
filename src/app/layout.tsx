@@ -1,11 +1,30 @@
 import type { Metadata, Viewport } from "next";
+import { Instrument_Sans, Newsreader, JetBrains_Mono } from "next/font/google";
 import "@/styles/globals.css";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 
+const instrumentSans = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-instrument-sans",
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  variable: "--font-newsreader",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "HerRoute — India-First Women's Travel Safety Platform",
+  title: "HerRoute — India Women's Travel Safety Atlas & Check-Ins",
   description:
-    "Evidence-based destination safety intelligence, scheduled trip check-ins, and verified emergency hub for women traveling in India.",
+    "Sourced safety dossiers across all 36 Indian states and union territories, scheduled check-ins, and verified 112/1090 emergency directories for women traveling in India.",
   manifest: "/manifest.json",
   icons: {
     icon: [
@@ -20,7 +39,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0e17",
+  themeColor: "#F7F4EE",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -32,8 +51,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className="antialiased selection:bg-rose-900 selection:text-white">
+    <html
+      lang="en"
+      className={`${instrumentSans.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="bg-[#F7F4EE] text-[#1F1B16] antialiased selection:bg-[#B8332A] selection:text-[#FDFBF7]">
         <ServiceWorkerRegister />
         {children}
       </body>

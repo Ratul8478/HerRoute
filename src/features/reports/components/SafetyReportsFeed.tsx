@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, Filter, MessageSquare, RefreshCw } from "lucide-react";
+import { Plus, MessageSquare, RefreshCw } from "lucide-react";
 import { getSafetyReportsFeedAction } from "../actions";
 import type { SafetyReportItem } from "../types";
 import type { SafetyCategory } from "@/types/database.types";
@@ -16,13 +16,8 @@ export function SafetyReportsFeed() {
 
   const fetchReports = async (cat: SafetyCategory | "all") => {
     setLoading(true);
-    const res = await getSafetyReportsFeedAction({
-      category: cat,
-      limit: 20,
-    });
-    if (res.success) {
-      setReports(res.data);
-    }
+    const res = await getSafetyReportsFeedAction({ category: cat, limit: 20 });
+    if (res.success) setReports(res.data);
     setLoading(false);
   };
 
@@ -31,61 +26,70 @@ export function SafetyReportsFeed() {
   }, [categoryFilter]);
 
   const categories = [
-    { id: "all", label: "All Alerts" },
-    { id: "poor_lighting", label: "Lighting" },
-    { id: "harassment", label: "Harassment" },
-    { id: "safe_haven", label: "Safe Havens" },
-    { id: "transport_tip", label: "Transit Tips" },
-    { id: "police_assistance", label: "Police Desks" },
+    { id: "all", label: "All alerts", activeClass: "bg-[#0E4D52] text-[#FFFFFF]", dotClass: "bg-[#0E4D52]" },
+    { id: "poor_lighting", label: "Lighting", activeClass: "bg-[#D97706] text-[#FFFFFF]", dotClass: "bg-[#D97706]" },
+    { id: "harassment", label: "Harassment", activeClass: "bg-[#B8332A] text-[#FFFFFF]", dotClass: "bg-[#B8332A]" },
+    { id: "safe_haven", label: "Safe havens", activeClass: "bg-[#15803D] text-[#FFFFFF]", dotClass: "bg-[#15803D]" },
+    { id: "transport_tip", label: "Transit tips", activeClass: "bg-[#2B4C8C] text-[#FFFFFF]", dotClass: "bg-[#2B4C8C]" },
+    { id: "police_assistance", label: "Police desks", activeClass: "bg-[#7C2D56] text-[#FFFFFF]", dotClass: "bg-[#7C2D56]" },
   ];
 
   return (
-    <div className="rounded-2xl border border-gray-800 bg-gray-900/60 p-5 shadow-xl">
+    <div className="rounded-[16px] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#0E4D52] bg-[#FFFFFF] p-5 shadow-[0_2px_8px_rgba(31,27,22,0.04)]">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div>
-          <h3 className="font-bold text-white text-base flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-rose-400" />
-            <span>Community Safety Reports & Safe Havens</span>
-          </h3>
-          <p className="text-xs text-gray-400 mt-0.5">
-            Real-world road observations, lighting warnings, and 24/7 safe havens submitted by women travelers
-          </p>
+        <div className="flex items-start gap-3">
+          <div className="w-9 h-9 rounded-[10px] bg-[#E6F4F4] text-[#0E4D52] flex items-center justify-center shrink-0">
+            <MessageSquare className="w-4 h-4" strokeWidth={1.6} />
+          </div>
+          <div>
+            <h3 className="font-semibold text-[#1F1B16] text-[16px]">
+              Community safety observations
+            </h3>
+            <p className="text-[13px] text-[#5E554A] mt-0.5">
+              Lighting warnings, corridor notes, and safe havens submitted by travelers
+            </p>
+          </div>
         </div>
 
         <button
+          type="button"
           onClick={() => setIsSubmitOpen(true)}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold shadow-md shadow-rose-950 transition cursor-pointer shrink-0 self-start sm:self-auto"
+          className="h-9 px-3.5 rounded-[8px] bg-[#D97706] hover:bg-[#B45309] text-[#FFFFFF] text-[13px] font-medium flex items-center gap-1.5 transition-[background-color] duration-150 cursor-pointer shrink-0 self-start sm:self-auto"
         >
-          <Plus className="w-4 h-4" />
-          <span>Report Hazard / Safe Haven</span>
+          <Plus className="w-4 h-4" strokeWidth={1.6} />
+          <span>Add observation</span>
         </button>
       </div>
 
-      {/* Category Filter Pills */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-3">
-        {categories.map((c) => (
-          <button
-            key={c.id}
-            onClick={() => setCategoryFilter(c.id as any)}
-            className={`px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer shrink-0 ${
-              categoryFilter === c.id
-                ? "bg-rose-900/80 text-rose-200 border border-rose-700 shadow-sm"
-                : "bg-gray-800 text-gray-400 hover:text-gray-200"
-            }`}
-          >
-            {c.label}
-          </button>
-        ))}
+        {categories.map((c) => {
+          const isActive = categoryFilter === c.id;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setCategoryFilter(c.id as any)}
+              className={`h-8 px-3 rounded-[8px] text-[12.5px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 flex items-center gap-1.5 ${
+                isActive
+                  ? c.activeClass
+                  : "bg-[#FAF7F2] border border-[rgba(31,27,22,0.1)] text-[#5E554A] hover:text-[#1F1B16] hover:bg-[#F5EFE6]"
+              }`}
+            >
+              {!isActive && <span className={`w-1.5 h-1.5 rounded-full ${c.dotClass}`} />}
+              <span>{c.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {loading ? (
-        <div className="py-10 text-center text-xs text-gray-500 animate-pulse flex items-center justify-center gap-2">
-          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-          <span>Loading verified community observations...</span>
+        <div className="py-10 text-center text-[13px] text-[#6E655A] flex items-center justify-center gap-2">
+          <RefreshCw className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />
+          <span>Loading community observations</span>
         </div>
       ) : reports.length === 0 ? (
-        <div className="py-8 text-center text-xs text-gray-500">
-          No reports found under this category. Be the first to add an observation!
+        <div className="py-8 text-center text-[13px] text-[#6E655A]">
+          No observations logged in this category yet.
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

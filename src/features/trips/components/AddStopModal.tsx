@@ -28,120 +28,153 @@ export function AddStopModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
     setError(null);
 
-    const result = await addTripStop(tripId, {
-      name,
-      arrivalTime: arrivalTime || undefined,
-      departureTime: departureTime || undefined,
-    });
+    if (!name.trim()) {
+      setError("Stop name or waypoint location is required.");
+      return;
+    }
 
-    setIsSubmitting(false);
+    setIsSubmitting(true);
+    try {
+      const result = await addTripStop(tripId, {
+        name: name.trim(),
+        arrivalTime: arrivalTime.trim() || undefined,
+        departureTime: departureTime.trim() || undefined,
+      });
 
-    if (result.success && result.data) {
+      if (!result.success) {
+        setError(result.error?.message || "Unable to add waypoint to itinerary.");
+        return;
+      }
+
+      if (!result.data) {
+        setError("Unable to add waypoint to itinerary.");
+        return;
+      }
+
       onStopAdded(result.data);
       setName("");
       setArrivalTime("");
       setDepartureTime("");
       onClose();
-    } else if (!result.success) {
-      setError(result.error.message);
+    } catch {
+      setError("An unexpected error occurred while adding the stop.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
     <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1F1B16]/45 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-stop-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in"
     >
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-rose-50 text-terracotta">
-              <MapPin className="w-5 h-5" />
+      <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#2B4C8C] rounded-[16px] w-full max-w-md shadow-[0_20px_50px_-16px_rgba(31,27,22,0.24)] overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#2B4C8C]/15 flex items-center justify-between bg-[#EAEFFA]/70">
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-[8px] bg-[#EAEFFA] border border-[#2B4C8C]/25 flex items-center justify-center text-[#2B4C8C]">
+              <MapPin className="w-4 h-4" strokeWidth={1.6} />
             </span>
-            <h2 id="add-stop-modal-title" className="text-lg font-bold text-slate-900">
-              Add Itinerary Stop
-            </h2>
+            <div>
+              <h2
+                id="add-stop-modal-title"
+                className="text-base font-semibold text-[#1F1B16]"
+              >
+                Add itinerary stop
+              </h2>
+              <p className="text-xs text-[#5E554A]">
+                Log stays, railway stations, or transfer hubs
+              </p>
+            </div>
           </div>
 
           <button
-            onClick={onClose}
             type="button"
+            onClick={onClose}
             aria-label="Close modal"
-            className="text-slate-400 hover:text-slate-600 p-1 rounded-full transition-colors"
+            className="w-8 h-8 rounded-[8px] flex items-center justify-center text-[#6E655A] hover:text-[#1F1B16] hover:bg-[#FFFFFF] transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        {error && (
-          <div className="my-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-            <span>{error}</span>
-          </div>
-        )}
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {error && (
+            <div className="p-3 rounded-[8px] bg-[#FDECEC] border border-[#D9382E]/30 flex items-start gap-2.5 text-xs text-[#9B271F]">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
+              <span>{error}</span>
+            </div>
+          )}
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Stop or Landmark Name
+            <label
+              htmlFor="stop-name"
+              className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5"
+            >
+              Location or stop name
             </label>
             <input
+              id="stop-name"
               type="text"
-              required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Zostel Jaipur, MI Road"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/20 focus:border-terracotta"
+              placeholder="e.g. Jaipur Junction Railway Station"
+              className="w-full px-3.5 py-2.5 rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#FAF7F2] text-[#1F1B16] text-sm placeholder:text-[#6E655A] focus:outline-none focus:border-[#2B4C8C] focus:bg-[#FFFFFF] transition-colors"
+              required
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Planned Arrival
+              <label
+                htmlFor="stop-arrival"
+                className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5"
+              >
+                Arrival <span className="text-[#6E655A] font-normal">(optional)</span>
               </label>
               <input
-                type="text"
+                id="stop-arrival"
+                type="datetime-local"
                 value={arrivalTime}
                 onChange={(e) => setArrivalTime(e.target.value)}
-                placeholder="e.g. 14:00 (Day 1)"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/20 focus:border-terracotta"
+                className="w-full px-3 py-2.5 rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#FAF7F2] text-[#1F1B16] text-xs font-mono tabular-nums focus:outline-none focus:border-[#2B4C8C] focus:bg-[#FFFFFF] transition-colors"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Planned Departure
+              <label
+                htmlFor="stop-departure"
+                className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5"
+              >
+                Departure <span className="text-[#6E655A] font-normal">(optional)</span>
               </label>
               <input
-                type="text"
+                id="stop-departure"
+                type="datetime-local"
                 value={departureTime}
                 onChange={(e) => setDepartureTime(e.target.value)}
-                placeholder="e.g. 10:00 (Day 3)"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/20 focus:border-terracotta"
+                className="w-full px-3 py-2.5 rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#FAF7F2] text-[#1F1B16] text-xs font-mono tabular-nums focus:outline-none focus:border-[#2B4C8C] focus:bg-[#FFFFFF] transition-colors"
               />
             </div>
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-2 border-t border-slate-100">
+          <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-[rgba(31,27,22,0.08)]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors"
+              className="px-4 py-2 rounded-[8px] bg-[#FAF7F2] hover:bg-[#F5EFE6] border border-[rgba(31,27,22,0.1)] text-[#1F1B16] text-sm font-medium transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-terracotta hover:bg-terracotta-dark shadow-md transition-all disabled:opacity-50"
+              className="px-4 py-2 rounded-[8px] bg-[#2B4C8C] hover:bg-[#1E3A6E] text-[#FFFFFF] text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
             >
-              {isSubmitting ? "Adding Stop..." : "Add to Itinerary"}
+              {isSubmitting ? "Adding..." : "Add stop"}
             </button>
           </div>
         </form>

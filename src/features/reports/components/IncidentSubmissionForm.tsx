@@ -29,43 +29,18 @@ const INDIAN_CITIES = [
   { name: "Varanasi (Dashashwamedh Ghat)", lat: 25.3076, lng: 83.0107 },
 ];
 
-const CATEGORIES: { id: SafetyCategory; label: string; icon: React.ComponentType<{ className?: string }>; desc: string }[] = [
-  {
-    id: "poor_lighting",
-    label: "Poor Street Lighting",
-    icon: Lightbulb,
-    desc: "Unlit stretches, non-functioning street lamps, dark corners",
-  },
-  {
-    id: "harassment",
-    label: "Harassment Alert",
-    icon: AlertTriangle,
-    desc: "Catcalling, aggressive staring, intimidating groups, eve-teasing",
-  },
-  {
-    id: "safe_haven",
-    label: "Safe Haven Verified",
-    icon: ShieldCheck,
-    desc: "24/7 chemist, all-night diner, staffed reception, women-run shop",
-  },
-  {
-    id: "police_assistance",
-    label: "Police Presence / Booth",
-    icon: Shield,
-    desc: "Active PCR van, police assistance kiosk, traffic police booth",
-  },
-  {
-    id: "transport_tip",
-    label: "Transit Safety Caution",
-    icon: Car,
-    desc: "Unmetered auto coercion, unsafe bus stop, tout cluster",
-  },
-  {
-    id: "general_hazard",
-    label: "General Safety Hazard",
-    icon: AlertCircle,
-    desc: "Isolated underpass, deserted alley, aggressive stray animals",
-  },
+const CATEGORIES: {
+  id: SafetyCategory;
+  label: string;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  desc: string;
+}[] = [
+  { id: "poor_lighting", label: "Poor street lighting", icon: Lightbulb, desc: "Unlit stretches or dark lanes" },
+  { id: "harassment", label: "Harassment alert", icon: AlertTriangle, desc: "Staring, catcalling, or intimidation" },
+  { id: "safe_haven", label: "Safe haven verified", icon: ShieldCheck, desc: "24/7 chemist, hotel, or staffed lobby" },
+  { id: "police_assistance", label: "Police booth", icon: Shield, desc: "Active PCR van or aid kiosk" },
+  { id: "transport_tip", label: "Transit note", icon: Car, desc: "Prepaid booth or metered cab rank" },
+  { id: "general_hazard", label: "General hazard", icon: AlertCircle, desc: "Isolated underpass or street warning" },
 ];
 
 export function IncidentSubmissionForm({ onSubmitted }: { onSubmitted?: () => void }) {
@@ -96,7 +71,7 @@ export function IncidentSubmissionForm({ onSubmitted }: { onSubmitted?: () => vo
 
   const handleDetectGps = () => {
     if (!navigator.geolocation) {
-      setErrorMsg("Geolocation is not supported by your device browser.");
+      setErrorMsg("Geolocation is not supported by your browser.");
       return;
     }
 
@@ -108,12 +83,12 @@ export function IncidentSubmissionForm({ onSubmitted }: { onSubmitted?: () => vo
         setLatitude(Number(pos.coords.latitude.toFixed(6)));
         setLongitude(Number(pos.coords.longitude.toFixed(6)));
         setGpsDetected(true);
-        setSelectedCity("Current GPS Coordinates");
+        setSelectedCity("Current GPS coordinates");
         setIsLocating(false);
       },
       (err) => {
         setIsLocating(false);
-        setErrorMsg("Failed to acquire GPS position: " + err.message);
+        setErrorMsg("Failed to acquire GPS: " + err.message);
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
@@ -125,7 +100,7 @@ export function IncidentSubmissionForm({ onSubmitted }: { onSubmitted?: () => vo
     setSuccessReport(null);
 
     if (!consentToPublish) {
-      setErrorMsg("You must check the DPDP Act declaration before submitting.");
+      setErrorMsg("Check the DPDP declaration before submitting.");
       return;
     }
 
@@ -143,7 +118,7 @@ export function IncidentSubmissionForm({ onSubmitted }: { onSubmitted?: () => vo
       });
 
       if (!res.success) {
-        setErrorMsg(res.error?.message || "Failed to submit report. Please review fields.");
+        setErrorMsg(res.error?.message || "Failed to submit report.");
         setIsSubmitting(false);
         return;
       }
@@ -153,52 +128,42 @@ export function IncidentSubmissionForm({ onSubmitted }: { onSubmitted?: () => vo
       setDescription("");
       setConsentToPublish(false);
       setIsSubmitting(false);
-
-      if (onSubmitted) {
-        onSubmitted();
-      }
+      if (onSubmitted) onSubmitted();
     } catch {
-      setErrorMsg("An unexpected network error occurred while submitting your report.");
+      setErrorMsg("Unexpected network error while submitting report.");
       setIsSubmitting(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Success Notification */}
+    <form onSubmit={handleSubmit} className="space-y-5">
       {successReport && (
-        <div className="p-4 rounded-xl bg-emerald-950/60 border border-emerald-800 text-emerald-200 text-xs space-y-2">
-          <div className="flex items-center gap-2 font-bold text-sm text-emerald-400">
-            <CheckCircle2 className="w-4 h-4" />
-            Report Published Successfully
+        <div className="p-4 rounded-[10px] bg-[#E7F7EE] border border-[#15803D]/25 text-[#115E31] text-[13px] space-y-2">
+          <div className="flex items-center gap-2 font-semibold text-[14px]">
+            <CheckCircle2 className="w-4 h-4 text-[#15803D]" strokeWidth={1.6} />
+            <span>Observation published</span>
           </div>
-          <p>
-            Your safety report &ldquo;{successReport.title}&rdquo; has been added to HerRoute&apos;s verified community ledger.
-          </p>
-          <div className="pt-1">
-            <Link
-              href="/explore"
-              className="inline-flex items-center gap-1.5 text-emerald-300 font-semibold underline hover:text-white"
-            >
-              <span>View Pin on Live Google Map</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+          <p>Added &ldquo;{successReport.title}&rdquo; to the verified community ledger.</p>
+          <Link
+            href="/explore"
+            className="inline-flex items-center gap-1.5 font-semibold text-[#0E4D52] underline"
+          >
+            <span>View on live map</span>
+            <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
+          </Link>
         </div>
       )}
 
-      {/* Error Notification */}
       {errorMsg && (
-        <div className="p-3.5 rounded-xl bg-red-950/60 border border-red-800 text-red-200 text-xs flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+        <div className="p-3 rounded-[8px] bg-[#FDECEC] border border-[#D9382E]/30 text-[#9B271F] text-[13px] flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} />
           <span>{errorMsg}</span>
         </div>
       )}
 
-      {/* 1. Category Selection */}
-      <div className="space-y-2.5">
-        <label className="block text-xs font-bold uppercase tracking-wider text-gray-300">
-          1. Select Safety Category
+      <div className="space-y-2">
+        <label className="block text-[13px] font-semibold text-[#1F1B16]">
+          Category
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {CATEGORIES.map((cat) => {
@@ -209,22 +174,24 @@ export function IncidentSubmissionForm({ onSubmitted }: { onSubmitted?: () => vo
                 type="button"
                 key={cat.id}
                 onClick={() => setCategory(cat.id)}
-                className={`p-3 rounded-xl border text-left transition flex items-start gap-3 cursor-pointer ${
+                className={`p-3 rounded-[10px] border text-left transition-[background-color,border-color,color] duration-150 flex items-start gap-3 cursor-pointer ${
                   isSelected
-                    ? "bg-amber-950/40 border-amber-500 text-amber-200 ring-1 ring-amber-500"
-                    : "bg-gray-900/60 border-gray-800 text-gray-300 hover:border-gray-700"
+                    ? "bg-[#0E4D52] border-[#0E4D52] text-[#FFFFFF]"
+                    : "bg-[#FAF7F2] border-[rgba(31,27,22,0.1)] text-[#1F1B16] hover:bg-[#E6F4F4]/60"
                 }`}
               >
-                <div
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                    isSelected ? "bg-amber-600 text-white" : "bg-gray-800 text-gray-400"
+                <span
+                  className={`w-8 h-8 rounded-[8px] flex items-center justify-center shrink-0 ${
+                    isSelected ? "bg-[#FFFFFF]/15 text-[#FCD34D]" : "bg-[#E6F4F4] text-[#0E4D52]"
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
-                </div>
+                  <Icon className="w-4 h-4" strokeWidth={1.6} />
+                </span>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold leading-tight">{cat.label}</div>
-                  <div className="text-[11px] text-gray-400 leading-snug mt-0.5 truncate">{cat.desc}</div>
+                  <div className="text-[13px] font-semibold leading-tight">{cat.label}</div>
+                  <div className={`text-[12px] leading-snug mt-0.5 truncate ${isSelected ? "text-[#FFFFFF]/80" : "text-[#5E554A]"}`}>
+                    {cat.desc}
+                  </div>
                 </div>
               </button>
             );
@@ -232,18 +199,11 @@ export function IncidentSubmissionForm({ onSubmitted }: { onSubmitted?: () => vo
         </div>
       </div>
 
-      {/* 2. Severity Level Rating */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <label className="block text-xs font-bold uppercase tracking-wider text-gray-300">
-            2. Hazard / Urgency Severity Level: Level {severity}
-          </label>
-          <span className="text-[11px] font-bold text-amber-400">
-            {severity === 1 && "Level 1 (Low / Advisory)"}
-            {severity === 2 && "Level 2 (Minor Caution)"}
-            {severity === 3 && "Level 3 (Moderate Hazard)"}
-            {severity === 4 && "Level 4 (High Threat / Caution)"}
-            {severity === 5 && "Level 5 (Critical Danger / Urgent Avoidance)"}
+        <div className="flex items-center justify-between text-[13px]">
+          <label className="font-semibold text-[#1F1B16]">Severity level</label>
+          <span className="font-mono text-[12px] font-semibold text-[#B8332A] bg-[#FDECEC] px-2 py-0.5 rounded-full tabular-nums">
+            Level {severity} of 5
           </span>
         </div>
         <div className="grid grid-cols-5 gap-2">
@@ -252,138 +212,127 @@ export function IncidentSubmissionForm({ onSubmitted }: { onSubmitted?: () => vo
               type="button"
               key={lvl}
               onClick={() => setSeverity(lvl)}
-              className={`py-2 rounded-xl text-xs font-bold transition cursor-pointer border ${
+              className={`h-9 rounded-[8px] font-mono text-[12.5px] font-semibold cursor-pointer border tabular-nums ${
                 severity === lvl
                   ? lvl >= 4
-                    ? "bg-red-600 border-red-500 text-white"
+                    ? "bg-[#B8332A] border-[#B8332A] text-[#FFFFFF]"
                     : lvl === 3
-                    ? "bg-amber-600 border-amber-500 text-white"
-                    : "bg-emerald-600 border-emerald-500 text-white"
-                  : "bg-gray-900 border-gray-800 text-gray-400 hover:text-white"
+                    ? "bg-[#D97706] border-[#D97706] text-[#FFFFFF]"
+                    : "bg-[#15803D] border-[#15803D] text-[#FFFFFF]"
+                  : "bg-[#FAF7F2] border-[rgba(31,27,22,0.1)] text-[#5E554A] hover:bg-[#F5EFE6]"
               }`}
             >
-              Lvl {lvl}
+              {lvl}
             </button>
           ))}
         </div>
       </div>
 
-      {/* 3. Location & GPS Coordinates */}
       <div className="space-y-2.5">
-        <label className="block text-xs font-bold uppercase tracking-wider text-gray-300">
-          3. Incident Location & Geotag
-        </label>
+        <label className="block text-[13px] font-semibold text-[#1F1B16]">Location</label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-[11px] text-gray-400 mb-1">Preset Major Transit Hub / City</label>
-            <select
-              value={selectedCity}
-              onChange={(e) => handleCityChange(e.target.value)}
-              className="w-full px-3 py-2.5 bg-gray-900 border border-gray-800 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500"
-            >
-              {INDIAN_CITIES.map((c) => (
-                <option key={c.name} value={c.name}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <select
+            value={selectedCity}
+            onChange={(e) => handleCityChange(e.target.value)}
+            aria-label="Preset city hub"
+            className="w-full h-10 px-3 bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] rounded-[8px] text-[13px] text-[#1F1B16] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#0E4D52]"
+          >
+            {INDIAN_CITIES.map((c) => (
+              <option key={c.name} value={c.name}>
+                {c.name}
+              </option>
+            ))}
+          </select>
 
-          <div>
-            <label className="block text-[11px] text-gray-400 mb-1">Auto-Detect Live GPS Coordinates</label>
-            <button
-              type="button"
-              onClick={handleDetectGps}
-              disabled={isLocating}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-gray-800 hover:bg-gray-700 text-amber-300 border border-gray-700 rounded-xl text-xs font-bold transition cursor-pointer disabled:opacity-50"
-            >
-              {isLocating ? (
-                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Navigation className="w-3.5 h-3.5 fill-current" />
-              )}
-              <span>{isLocating ? "Acquiring GPS..." : gpsDetected ? "✓ GPS Locked" : "Use My Live GPS"}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleDetectGps}
+            disabled={isLocating}
+            className="w-full h-10 flex items-center justify-center gap-2 px-3 bg-[#E6F4F4] hover:bg-[#D5ECEC] text-[#0E4D52] border border-[#0F6D72]/25 rounded-[8px] text-[13px] font-medium cursor-pointer disabled:opacity-50"
+          >
+            {isLocating ? (
+              <RefreshCw className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+            ) : (
+              <Navigation className="w-4 h-4 text-[#0E4D52]" strokeWidth={1.6} />
+            )}
+            <span>{isLocating ? "Acquiring GPS" : gpsDetected ? "GPS locked" : "Use live GPS"}</span>
+          </button>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-gray-900/80 border border-gray-800/80 flex items-center justify-between text-xs text-gray-400">
-          <span className="flex items-center gap-1.5 font-mono text-[11px]">
-            <MapPin className="w-3.5 h-3.5 text-rose-500" />
-            Lat: <strong className="text-gray-200">{latitude}</strong>, Lng: <strong className="text-gray-200">{longitude}</strong>
+        <div className="p-2.5 rounded-[8px] bg-[#E6F4F4]/60 border border-[#0F6D72]/20 flex items-center justify-between font-mono text-[12px] text-[#0E4D52] tabular-nums">
+          <span className="flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-[#0E4D52]" strokeWidth={1.6} />
+            <span>
+              {latitude}, {longitude}
+            </span>
           </span>
-          <span className="text-[10px] text-gray-500">
-            {gpsDetected ? "High-Accuracy GPS" : "City Center Fallback"}
+          <span className="px-2 py-0.5 rounded-full bg-[#FFFFFF] text-[11px] font-medium">
+            {gpsDetected ? "Device GPS" : "City preset"}
           </span>
         </div>
       </div>
 
-      {/* 4. Report Title & Detailed Observation */}
-      <div className="space-y-3">
-        <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">
-            4. Short Headline (5–100 chars)
-          </label>
-          <input
-            type="text"
-            required
-            minLength={5}
-            maxLength={100}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Unlit road between Metro Gate 2 and Bus Stand"
-            className="w-full px-3.5 py-2.5 bg-gray-900 border border-gray-800 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-amber-500"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">
-            5. Detailed Description & Travel Advice (min 15 chars)
-          </label>
-          <textarea
-            required
-            minLength={15}
-            maxLength={1000}
-            rows={4}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Describe the physical hazard, safe alternative route, or specific timing (e.g. Street lights turned off after 10 PM. Walking alone is unsafe; take the main commercial avenue instead or visit the 24/7 chemist on the left)."
-            className="w-full px-3.5 py-2.5 bg-gray-900 border border-gray-800 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-amber-500"
-          />
-        </div>
+      <div>
+        <label className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5">
+          Headline (5–100 chars)
+        </label>
+        <input
+          type="text"
+          required
+          minLength={5}
+          maxLength={100}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Unlit stretch between Metro Gate 2 and bus stand"
+          className="w-full h-10 px-3.5 bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] rounded-[8px] text-[13.5px] text-[#1F1B16] placeholder-[#6E655A] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#0E4D52]"
+        />
       </div>
 
-      {/* 6. DPDP Act Declaration Checkbox */}
-      <div className="p-3.5 rounded-xl bg-gray-900/60 border border-gray-800">
-        <label className="flex items-start gap-2.5 cursor-pointer text-xs text-gray-300">
+      <div>
+        <label className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5">
+          Detailed guidance (minimum 15 chars)
+        </label>
+        <textarea
+          required
+          minLength={15}
+          maxLength={1000}
+          rows={4}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Note lighting hours, crowd footfall, safe parallel streets, or nearby 24/7 establishments"
+          className="w-full p-3.5 bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] rounded-[8px] text-[13.5px] text-[#1F1B16] placeholder-[#6E655A] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#0E4D52] resize-none"
+        />
+      </div>
+
+      <div className="p-3.5 rounded-[10px] bg-[#E7F7EE] border border-[#15803D]/25">
+        <label className="flex items-start gap-2.5 cursor-pointer text-[12.5px] text-[#14532D]">
           <input
             type="checkbox"
             required
             checked={consentToPublish}
             onChange={(e) => setConsentToPublish(e.target.checked)}
-            className="mt-0.5 rounded border-gray-700 text-amber-500 focus:ring-amber-500"
+            className="mt-0.5 rounded accent-[#15803D] cursor-pointer"
           />
-          <span className="leading-relaxed">
-            I confirm that this report is factual, non-abusive, and complies with India&apos;s DPDP Act 2023 by omitting personal names, phone numbers, and identifying personal information.
+          <span className="leading-[1.5]">
+            I confirm this report is factual and omits personal names, phone numbers, and private personal identifiers under India&apos;s DPDP Act, 2023.
           </span>
         </label>
       </div>
 
-      {/* Submit Button */}
       <button
         type="submit"
         disabled={isSubmitting || !title || !description || !consentToPublish}
-        className="w-full py-3 px-4 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-amber-950 transition flex items-center justify-center gap-2 cursor-pointer"
+        className="w-full h-10 px-4 bg-[#D97706] hover:bg-[#B45309] disabled:opacity-50 text-[#FFFFFF] font-medium text-[13.5px] rounded-[8px] transition-[background-color] duration-150 flex items-center justify-center gap-2 cursor-pointer"
       >
         {isSubmitting ? (
           <>
-            <RefreshCw className="w-4 h-4 animate-spin" />
-            <span>Publishing Report...</span>
+            <RefreshCw className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+            <span>Publishing report</span>
           </>
         ) : (
           <>
-            <AlertTriangle className="w-4 h-4" />
-            <span>Publish Safety Report to Community</span>
+            <AlertTriangle className="w-4 h-4" strokeWidth={1.5} />
+            <span>Publish observation</span>
           </>
         )}
       </button>

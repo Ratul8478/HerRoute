@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 import { ProfileForm } from "@/features/profile/components/ProfileForm";
 import { ConsentSettings } from "@/features/profile/components/ConsentSettings";
 import { DeleteAccountModal } from "@/features/profile/components/DeleteAccountModal";
-
 import { getAuthenticatedUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -14,17 +13,15 @@ export const metadata: Metadata = {
 
 export default async function ProfilePage() {
   const user = await getAuthenticatedUser();
-
   if (!user) {
     redirect("/login?next=/profile");
   }
 
   const supabase = await createClient();
 
-  // Fetch profile with fallback
   let profileData: { display_name?: string; emergency_bio?: string | null; city?: string | null } = {
     display_name: user.displayName,
-    emergency_bio: "Solo Traveler. Emergency contacts notified via HerRoute.",
+    emergency_bio: "Solo traveler. Emergency contacts notified via HerRoute.",
     city: "Jaipur, Rajasthan",
   };
 
@@ -34,15 +31,9 @@ export default async function ProfilePage() {
       .select("display_name, emergency_bio, city")
       .eq("id", user.id)
       .single();
+    if (profile) profileData = profile;
+  } catch {}
 
-    if (profile) {
-      profileData = profile;
-    }
-  } catch {
-    // Graceful fallback
-  }
-
-  // Fetch active consents
   let activeConsentCodes = ["account_creation", "safety_alerts", "location_processing"];
   try {
     const { data: consents } = await supabase
@@ -50,15 +41,11 @@ export default async function ProfilePage() {
       .select("purpose_code")
       .eq("user_id", user.id)
       .is("withdrawn_at", null);
-
     if (consents && consents.length > 0) {
       activeConsentCodes = consents.map((c) => c.purpose_code);
     }
-  } catch {
-    // Graceful fallback
-  }
+  } catch {}
 
-  // Fetch pending deletion request if any
   let deletionRequest = null;
   try {
     const { data: delReq } = await supabase
@@ -68,20 +55,21 @@ export default async function ProfilePage() {
       .eq("status", "pending")
       .single();
     deletionRequest = delReq;
-  } catch {
-    // Graceful fallback
-  }
+  } catch {}
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-          Profile & Privacy Controls
-        </h1>
-        <p className="text-xs sm:text-sm text-gray-400 mt-1">
-          Manage your traveler identity, emergency medical notes, and DPDP Act data rights.
+    <div className="space-y-6 max-w-4xl">
+      <header className="rounded-[16px] bg-[#5E1D3F] text-[#FFFFFF] p-6 sm:p-7 shadow-[0_8px_22px_rgba(94,29,63,0.18)]">
+        <p className="inline-block font-mono text-[12px] text-[#5E1D3F] bg-[#F8EAF1] px-2.5 py-1 rounded-[6px] mb-2 font-medium">
+          DPDP Act, 2023 controls
         </p>
-      </div>
+        <h1 className="font-display text-[32px] font-normal leading-[1.12] tracking-[-0.02em] text-[#FFFFFF]">
+          Profile &amp; privacy settings
+        </h1>
+        <p className="text-[14px] text-[#F8EAF1] mt-1">
+          Manage traveler identity, emergency bio notes, and consent permissions
+        </p>
+      </header>
 
       <ProfileForm
         initialData={{
@@ -95,9 +83,7 @@ export default async function ProfilePage() {
 
       <DeleteAccountModal
         pendingDeletion={
-          deletionRequest
-            ? { scheduledPurgeAt: deletionRequest.scheduled_purge_at }
-            : null
+          deletionRequest ? { scheduledPurgeAt: deletionRequest.scheduled_purge_at } : null
         }
       />
     </div>

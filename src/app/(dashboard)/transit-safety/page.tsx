@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Train, Bus, Shield, PhoneCall, AlertTriangle, ArrowRight, ShieldCheck } from "lucide-react";
-import { DashboardHeader } from "@/components/layout/DashboardHeader";
+import { Train, Shield, PhoneCall } from "lucide-react";
 import { MetroCoachNavigator } from "@/features/transit/components/MetroCoachNavigator";
 import { PrepaidBoothDirectory } from "@/features/transit/components/PrepaidBoothDirectory";
 import { NightTravelChecklist } from "@/features/transit/components/NightTravelChecklist";
@@ -16,91 +15,93 @@ export const metadata: Metadata = {
 export default function TransitSafetyPage() {
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
-      {/* Page Title & Hero */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-purple-950/60 via-[#131127] to-gray-900 border border-purple-900/40 p-6 rounded-2xl shadow-xl">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-purple-400 bg-purple-950 px-2.5 py-0.5 rounded-full border border-purple-800">
-              India Night Transit Intelligence
-            </span>
-            <span className="text-xs text-gray-400">• Evidence-Based Field Guide</span>
+      <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-[#1E3A6E] text-[#FFFFFF] p-6 sm:p-7 rounded-[16px] shadow-[0_8px_22px_rgba(30,58,110,0.2)]">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 text-xs font-medium text-[#1E3A6E] bg-[#EAEFFA] px-2.5 py-1 rounded-[6px]">
+            <Train className="w-3.5 h-3.5" strokeWidth={1.6} />
+            <span>Night transit field guide &middot; Metro, rail &amp; booths</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-            Metro, Railway & Highway Transit Safety
+          <h1 className="font-display text-2xl sm:text-3xl font-normal text-[#FFFFFF] tracking-[-0.02em]">
+            Metro, Railway &amp; Highway Transit Safety
           </h1>
-          <p className="text-xs sm:text-sm text-gray-300 max-w-2xl leading-relaxed">
-            Essential tactical knowledge for solo female commuters: reserved coach formations, verified police pre-paid taxi booths at major junctions, and night transit protocols.
+          <p className="text-sm text-[#D8E3F8] max-w-2xl leading-relaxed">
+            Reserved women&apos;s metro coach positions, verified traffic police pre-paid taxi counters at Indian stations, and practical pre-boarding checks for overnight travel.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <a
             href="tel:139"
-            className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-indigo-950 transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/14 hover:bg-white/22 text-[#FFFFFF] border border-white/20 font-medium text-xs rounded-[8px] transition-colors"
           >
-            <Train className="w-4 h-4" />
-            <span>Rail Madad 139</span>
+            <Train className="w-4 h-4 text-[#93C5FD]" strokeWidth={1.6} />
+            <span className="font-mono tabular-nums">Rail Madad 139</span>
           </a>
           <Link
             href="/emergency"
-            className="flex items-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-red-950 transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#D9382E] hover:bg-[#B8332A] text-[#FFFFFF] font-medium text-xs rounded-[8px] transition-colors"
           >
-            <PhoneCall className="w-4 h-4" />
-            <span>Emergency 112</span>
+            <PhoneCall className="w-4 h-4" strokeWidth={1.6} />
+            <span className="font-mono tabular-nums">Emergency 112</span>
           </Link>
         </div>
-      </div>
+      </header>
 
-      {/* 1. Pre-Boarding Night Checklist */}
       <section>
         <NightTravelChecklist />
       </section>
 
-      {/* 2. Metro Coach Navigator */}
       <section>
         <MetroCoachNavigator />
       </section>
 
-      {/* 3. Traffic Police Pre-Paid Booths Directory */}
       <section>
         <PrepaidBoothDirectory />
       </section>
 
-      {/* 4. Critical Transit Safety Rules (IRCTC & Highway Buses) */}
-      <section className="bg-[#111827] border border-gray-800 rounded-2xl p-5 shadow-xl space-y-4">
-        <div className="flex items-center gap-2 pb-2 border-b border-gray-800">
-          <Shield className="w-4 h-4 text-rose-400" />
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-            Critical Transit Protocols for Overnight Long-Distance Travel
-          </h3>
+      <section className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.1)] border-t-[3px] border-t-[#D97706] rounded-[14px] p-6 space-y-4 shadow-[0_2px_6px_rgba(14,77,82,0.05)]">
+        <div className="flex items-center gap-2.5 pb-3 border-b border-[rgba(31,27,22,0.08)]">
+          <span className="w-8 h-8 rounded-[8px] bg-[#FEF3DC] border border-[#D97706]/30 text-[#92400E] flex items-center justify-center shrink-0">
+            <Shield className="w-4 h-4" strokeWidth={1.6} />
+          </span>
+          <h2 className="text-base font-medium text-[#1F1B16]">
+            Overnight long-distance transit protocols
+          </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {TRANSIT_SAFETY_RULES.map((rule) => (
             <div
               key={rule.id}
-              className={`p-4 rounded-xl border flex flex-col justify-between ${
+              className={`p-4 rounded-[12px] border flex flex-col justify-between ${
                 rule.severity === "critical"
-                  ? "bg-red-950/20 border-red-900/60 text-gray-200"
-                  : "bg-gray-900/40 border-gray-800 text-gray-300"
+                  ? "bg-[#FDECEC]/60 border-[#B8332A]/25"
+                  : "bg-[#EAEFFA]/55 border-[#2B4C8C]/20"
               }`}
             >
               <div>
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-rose-400 bg-rose-950/80 px-2 py-0.5 rounded border border-rose-900">
-                    {rule.category.toUpperCase().replace("_", " ")}
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span
+                    className={`text-[11px] font-medium px-2 py-0.5 rounded-[5px] capitalize ${
+                      rule.severity === "critical"
+                        ? "bg-[#B8332A] text-[#FFFFFF]"
+                        : "bg-[#2B4C8C] text-[#FFFFFF]"
+                    }`}
+                  >
+                    {rule.category.replace(/_/g, " ")}
                   </span>
                   {rule.helplineShortcode && (
                     <a
                       href={`tel:${rule.helplineShortcode}`}
-                      className="text-[11px] font-bold text-indigo-300 bg-indigo-950/80 px-2 py-0.5 rounded border border-indigo-800 hover:text-white"
+                      className="text-[11px] font-mono tabular-nums font-medium text-[#0E4D52] bg-[#FFFFFF] hover:bg-[#E6F4F4] px-2.5 py-0.5 rounded-[5px] border border-[#0F6D72]/25 transition-colors inline-flex items-center gap-1"
                     >
-                      Dial {rule.helplineShortcode} ↗
+                      <PhoneCall className="w-3 h-3 text-[#B8332A]" strokeWidth={1.6} />
+                      <span>Dial {rule.helplineShortcode}</span>
                     </a>
                   )}
                 </div>
-                <h4 className="text-xs font-bold text-white mb-1">{rule.title}</h4>
-                <p className="text-xs text-gray-400 leading-relaxed">{rule.guideline}</p>
+                <h3 className="text-sm font-medium text-[#1F1B16] mb-1">{rule.title}</h3>
+                <p className="text-xs text-[#5E554A] leading-relaxed">{rule.guideline}</p>
               </div>
             </div>
           ))}

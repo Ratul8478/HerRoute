@@ -14,8 +14,8 @@ describe("Phase 23: Production Hardening, PWA Audit & Final Readiness Tests", ()
       expect(manifest.short_name).toBe("HerRoute");
       expect(manifest.start_url).toBe("/");
       expect(manifest.display).toBe("standalone");
-      expect(manifest.theme_color).toBe("#0a0e17");
-      expect(manifest.background_color).toBe("#0a0e17");
+      expect(manifest.theme_color).toBe("#F7F4EE");
+      expect(manifest.background_color).toBe("#F7F4EE");
     });
 
     it("verifies high-resolution PNG and SVG icons exist on disk", () => {

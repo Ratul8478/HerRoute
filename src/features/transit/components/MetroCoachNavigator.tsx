@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { METRO_SAFETY_DIRECTORY } from "../data";
-import { ShieldCheck, PhoneCall, Clock, AlertCircle, Train, CheckCircle2 } from "lucide-react";
+import { ShieldCheck, PhoneCall, Clock, AlertCircle, Train, CheckCircle2, ArrowRight } from "lucide-react";
 
 export function MetroCoachNavigator() {
   const [selectedCityId, setSelectedCityId] = useState<string>("delhi-dmrc");
@@ -12,32 +12,32 @@ export function MetroCoachNavigator() {
     METRO_SAFETY_DIRECTORY[0];
 
   return (
-    <div className="bg-[#111827] border border-gray-800 rounded-2xl p-5 shadow-xl space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-800">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-pink-950 text-pink-400 border border-pink-800">
-              <Train className="w-4 h-4" />
-            </span>
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-              Metro Women Coach Navigator
+    <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.1)] border-t-[3px] border-t-[#2B4C8C] rounded-[14px] p-6 space-y-5 shadow-[0_2px_6px_rgba(14,77,82,0.05)]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[rgba(31,27,22,0.08)]">
+        <div className="flex items-start gap-2.5">
+          <span className="w-8 h-8 rounded-[8px] bg-[#EAEFFA] border border-[#2B4C8C]/25 text-[#2B4C8C] flex items-center justify-center shrink-0 mt-0.5">
+            <Train className="w-4 h-4" strokeWidth={1.6} />
+          </span>
+          <div>
+            <h3 className="text-base font-medium text-[#1F1B16]">
+              Metro women coach navigator
             </h3>
+            <p className="text-xs text-[#6E655A] mt-0.5">
+              Reserved carriage positions, CISF security desks, and statutory trespass penalties by metro network.
+            </p>
           </div>
-          <p className="text-xs text-gray-400 mt-0.5">
-            Verified reserved coach locations, CISF security protocols, and fines for male trespassers
-          </p>
         </div>
 
-        {/* City Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           {METRO_SAFETY_DIRECTORY.map((metro) => (
             <button
               key={metro.id}
+              type="button"
               onClick={() => setSelectedCityId(metro.id)}
-              className={`text-xs font-semibold px-3 py-1.5 rounded-xl transition cursor-pointer whitespace-nowrap ${
+              className={`text-xs font-medium px-3 py-1.5 rounded-[8px] border transition-colors cursor-pointer whitespace-nowrap ${
                 selectedCityId === metro.id
-                  ? "bg-rose-600 text-white shadow-md shadow-rose-950"
-                  : "bg-gray-800 text-gray-400 hover:text-white"
+                  ? "bg-[#2B4C8C] text-[#FFFFFF] border-[#2B4C8C]"
+                  : "bg-[#EAEFFA] text-[#1E3A6E] border-[#2B4C8C]/20 hover:bg-[#DCE5F7]"
               }`}
             >
               {metro.city}
@@ -46,98 +46,102 @@ export function MetroCoachNavigator() {
         </div>
       </div>
 
-      {/* Coach Layout Schematic Graphic */}
-      <div className="bg-[#0a0e17] border border-gray-800/80 rounded-xl p-4">
-        <div className="text-[11px] font-bold uppercase text-gray-400 mb-2 flex items-center justify-between">
-          <span>Train Formation Schematic</span>
-          <span className="text-rose-400 font-semibold">Direction of Motion ➔</span>
+      {/* Train Formation Diagram */}
+      <div className="bg-[#EAEFFA]/55 border border-[#2B4C8C]/20 rounded-[12px] p-4">
+        <div className="text-xs font-medium text-[#1E3A6E] mb-3 flex items-center justify-between gap-2">
+          <span>{currentMetro.systemName} &middot; Platform alignment</span>
+          <span className="inline-flex items-center gap-1 text-[#B8332A]">
+            <span>Direction of travel</span>
+            <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.6} />
+          </span>
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto py-2">
-          {/* Engine / Front */}
+        <div className="flex items-center gap-2 overflow-x-auto py-1">
           <div className="flex flex-col items-center gap-1 shrink-0">
-            <div className="w-24 h-14 rounded-r-2xl rounded-l-md bg-gradient-to-r from-rose-950/80 to-rose-600/90 border-2 border-rose-500 flex flex-col items-center justify-center text-white shadow-lg shadow-rose-950">
-              <span className="text-[10px] font-black uppercase tracking-wider text-rose-200">COACH 1</span>
-              <span className="text-xs font-bold">♀ LADIES</span>
+            <div className="w-28 h-14 rounded-r-[14px] rounded-l-[6px] bg-[#9B271F] text-[#FFFFFF] flex flex-col items-center justify-center px-2 shadow-[0_2px_6px_rgba(155,39,31,0.2)]">
+              <span className="text-[10px] font-mono text-[#FDE68A]">Coach 01</span>
+              <span className="text-xs font-medium">Women Only</span>
             </div>
-            <span className="text-[9px] font-semibold text-rose-400">Reserved Women</span>
+            <span className="text-[11px] font-medium text-[#B8332A]">Front carriage</span>
           </div>
 
-          {/* General Coaches */}
           {[2, 3, 4, 5, 6].map((num) => (
             <div key={num} className="flex flex-col items-center gap-1 shrink-0">
-              <div className="w-16 h-14 rounded-md bg-gray-900 border border-gray-800 flex flex-col items-center justify-center text-gray-400">
-                <span className="text-[10px] font-bold text-gray-500">COACH {num}</span>
-                <span className="text-[10px] text-gray-400">General</span>
+              <div className="w-20 h-14 rounded-[6px] bg-[#FFFFFF] border border-[#2B4C8C]/25 flex flex-col items-center justify-center">
+                <span className="text-[10px] font-mono text-[#2B4C8C]">Coach 0{num}</span>
+                <span className="text-[11px] text-[#5E554A]">General</span>
               </div>
-              <span className="text-[9px] text-gray-500">General</span>
+              <span className="text-[11px] text-[#6E655A]">Mixed</span>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Selected Metro Rules Details */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
-        <div className="space-y-2.5">
-          <div className="bg-gray-900/60 border border-gray-800/80 rounded-xl p-3">
-            <div className="text-xs font-bold text-gray-300 flex items-center gap-1.5 mb-1">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Location Rule</span>
+      {/* Rules Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div className="space-y-3">
+          <div className="bg-[#E7F7EE]/65 border border-[#15803D]/25 rounded-[10px] p-3.5">
+            <div className="text-xs font-medium text-[#14532D] flex items-center gap-1.5 mb-1">
+              <ShieldCheck className="w-4 h-4 text-[#15803D]" strokeWidth={1.6} />
+              <span>Boarding location</span>
             </div>
-            <p className="text-xs text-emerald-200 font-semibold">
+            <p className="text-xs text-[#15803D] font-medium leading-relaxed">
               {currentMetro.womenCoachLocation}
             </p>
           </div>
 
-          <div className="bg-gray-900/60 border border-gray-800/80 rounded-xl p-3">
-            <div className="text-xs font-bold text-gray-300 flex items-center gap-1.5 mb-1">
-              <AlertCircle className="w-4 h-4 text-rose-400" />
-              <span>Penalties for Male Trespass</span>
+          <div className="bg-[#FDECEC]/65 border border-[#B8332A]/25 rounded-[10px] p-3.5">
+            <div className="text-xs font-medium text-[#99261E] flex items-center gap-1.5 mb-1">
+              <AlertCircle className="w-4 h-4 text-[#B8332A]" strokeWidth={1.6} />
+              <span>Trespass enforcement</span>
             </div>
-            <p className="text-xs text-rose-200">
-              {currentMetro.penaltyRules}
-            </p>
+            <p className="text-xs text-[#5E554A] leading-relaxed">{currentMetro.penaltyRules}</p>
           </div>
         </div>
 
-        <div className="space-y-2.5">
-          <div className="bg-gray-900/60 border border-gray-800/80 rounded-xl p-3">
-            <div className="text-xs font-bold text-gray-300 flex items-center gap-1.5 mb-1">
-              <Clock className="w-4 h-4 text-amber-400" />
-              <span>Operating Hours</span>
+        <div className="space-y-3">
+          <div className="bg-[#FEF3DC]/70 border border-[#D97706]/30 rounded-[10px] p-3.5">
+            <div className="text-xs font-medium text-[#92400E] flex items-center gap-1.5 mb-1">
+              <Clock className="w-4 h-4 text-[#D97706]" strokeWidth={1.6} />
+              <span>Operating schedule</span>
             </div>
-            <p className="text-xs text-gray-300">
+            <p className="text-xs text-[#5E554A] font-mono tabular-nums">
               {currentMetro.operatingHours}
             </p>
           </div>
 
-          <div className="bg-gray-900/60 border border-gray-800/80 rounded-xl p-3 flex items-center justify-between">
-            <div>
-              <div className="text-xs font-bold text-gray-300 flex items-center gap-1.5">
-                <PhoneCall className="w-4 h-4 text-pink-400" />
-                <span>Station Helpline</span>
+          <div className="bg-[#EAEFFA]/70 border border-[#2B4C8C]/25 rounded-[10px] p-3.5 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-xs font-medium text-[#1E3A6E] flex items-center gap-1.5">
+                <PhoneCall className="w-4 h-4 text-[#2B4C8C]" strokeWidth={1.6} />
+                <span>Station helpline</span>
               </div>
-              <p className="text-xs text-gray-400 mt-0.5">{currentMetro.emergencyHelpline}</p>
+              <p className="text-xs text-[#5E554A] font-mono tabular-nums mt-0.5 truncate">
+                {currentMetro.emergencyHelpline}
+              </p>
             </div>
             <a
               href={`tel:${currentMetro.emergencyHelpline.split(" ")[0].replace(/[^0-9]/g, "")}`}
-              className="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-lg shadow-md cursor-pointer"
+              className="px-3.5 py-2 bg-[#2B4C8C] hover:bg-[#1E3A6E] text-[#FFFFFF] font-medium text-xs rounded-[8px] transition-colors shrink-0"
             >
-              Call ↗
+              Dial helpline
             </a>
           </div>
         </div>
       </div>
 
-      {/* Safety highlights */}
-      <div className="pt-2">
-        <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
-          Safety Infrastructure on {currentMetro.systemName}
+      {/* Key Infrastructure */}
+      <div className="pt-1">
+        <div className="text-xs font-medium text-[#5E554A] mb-2.5">
+          Safety provisions on {currentMetro.systemName}
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {currentMetro.keySafetyFeatures.map((feat, idx) => (
-            <div key={idx} className="bg-gray-900/40 border border-gray-800 p-2.5 rounded-lg flex items-start gap-2 text-xs text-gray-300">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+            <div
+              key={idx}
+              className="bg-[#EFE9DF]/45 border border-[rgba(31,27,22,0.08)] p-3 rounded-[8px] flex items-start gap-2 text-xs text-[#5E554A]"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#15803D] shrink-0 mt-0.5" strokeWidth={1.5} />
               <span>{feat}</span>
             </div>
           ))}

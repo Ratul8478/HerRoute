@@ -9,7 +9,7 @@ import { QuickConfirmButton } from "@/features/checkins/components/QuickConfirmB
 import { CheckInCountdown } from "@/features/checkins/components/CheckInCountdown";
 import type { CheckIn } from "@/features/checkins/types";
 import type { Trip } from "@/features/trips/types";
-import { Clock, Plus, ShieldCheck, HeartPulse, CheckCircle2, AlertTriangle } from "lucide-react";
+import { Clock, Plus, ShieldCheck } from "lucide-react";
 
 export default function CheckInsPage() {
   const [checkIns, setCheckIns] = useState<CheckIn[]>([]);
@@ -22,16 +22,11 @@ export default function CheckInsPage() {
     let isMounted = true;
     Promise.all([getCheckIns(), getTrips()]).then(([checkInsRes, tripsRes]) => {
       if (isMounted) {
-        if (checkInsRes.success && checkInsRes.data) {
-          setCheckIns(checkInsRes.data);
-        }
-        if (tripsRes.success && tripsRes.data) {
-          setTrips(tripsRes.data);
-        }
+        if (checkInsRes.success && checkInsRes.data) setCheckIns(checkInsRes.data);
+        if (tripsRes.success && tripsRes.data) setTrips(tripsRes.data);
         setIsLoading(false);
       }
     });
-
     return () => {
       isMounted = false;
     };
@@ -43,7 +38,6 @@ export default function CheckInsPage() {
   const historyCheckIns = checkIns.filter(
     (c) => c.status === "completed" || c.status === "escalated"
   );
-
   const primaryActive = activeCheckIns[0] || null;
 
   const handleCheckInCreated = (newCheckIn: CheckIn) => {
@@ -59,50 +53,48 @@ export default function CheckInsPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-6">
+      <header className="rounded-[16px] bg-[#115E31] text-[#FFFFFF] p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[0_8px_22px_rgba(17,94,49,0.2)]">
         <div>
-          <span className="text-xs font-semibold text-terracotta uppercase tracking-wider">
-            Proactive Safety Timers
-          </span>
-          <h1 className="text-3xl font-extrabold text-slate-900 mt-1">
-            Safety Check-In Deck
+          <p className="inline-block font-mono text-[12px] text-[#14532D] bg-[#E7F7EE] px-2.5 py-1 rounded-[6px] mb-2 font-medium">
+            Proactive safety timers
+          </p>
+          <h1 className="font-display text-[32px] font-normal leading-[1.12] tracking-[-0.02em] text-[#FFFFFF]">
+            Scheduled safety check-ins
           </h1>
-          <p className="text-sm text-slate-600 mt-1 max-w-xl leading-relaxed">
-            Set timer milestones during solo travels or late-night returns. If you don&apos;t tap &quot;I&apos;m Safe&quot; within your grace window, your emergency contacts are automatically alerted with your route context.
+          <p className="text-[14px] text-[#DDF3E6] mt-1.5 max-w-2xl leading-[1.55]">
+            Set milestone timers during solo transit. Unconfirmed deadlines notify trusted contacts after your grace window closes.
           </p>
         </div>
 
-        <div>
-          <button
-            onClick={() => setIsModalOpen(true)}
-            type="button"
-            className="w-full md:w-auto px-5 py-3 rounded-2xl bg-terracotta hover:bg-terracotta-dark text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Schedule New Check-In</span>
-          </button>
-        </div>
-      </div>
+        <button
+          onClick={() => setIsModalOpen(true)}
+          type="button"
+          className="h-10 px-4 rounded-[8px] bg-[#FFFFFF] hover:bg-[#E7F7EE] text-[#14532D] font-semibold text-[13.5px] inline-flex items-center justify-center gap-2 transition-[background-color] duration-150 cursor-pointer shrink-0 shadow-[0_2px_8px_rgba(0,0,0,0.12)]"
+        >
+          <Plus className="w-4 h-4 text-[#15803D]" strokeWidth={1.8} />
+          <span>Schedule check-in</span>
+        </button>
+      </header>
 
-      {/* Prominent Active Check-in Banner */}
       {primaryActive && (
-        <div className="p-6 md:p-8 rounded-3xl bg-gradient-to-r from-gray-900 via-gray-900/95 to-rose-950/40 border border-gray-800 shadow-xl text-white flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="p-6 rounded-[14px] bg-[#E7F7EE] border border-[#15803D]/30 border-l-4 border-l-[#15803D] shadow-[0_2px_6px_rgba(21,128,61,0.08)] flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-              <span className="text-xs font-bold uppercase tracking-wider text-rose-300">
-                Active Safety Timer In Progress
-              </span>
+            <div className="flex items-center gap-2 text-[12px] font-mono text-[#15803D]">
+              <span className="w-2 h-2 rounded-full bg-[#15803D]" aria-hidden="true" />
+              <span>Active safety timer</span>
             </div>
 
-            <h2 className="text-2xl font-black tracking-tight">
-              Next Check-In: {new Date(primaryActive.scheduledFor).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
+            <h2 className="font-mono text-[22px] font-medium text-[#1F1B16] tabular-nums">
+              Next check-in:{" "}
+              {new Date(primaryActive.scheduledFor).toLocaleTimeString("en-IN", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
             </h2>
 
-            <p className="text-xs text-gray-400 max-w-md">
-              {primaryActive.tripTitle} • Grace Period: {primaryActive.gracePeriodMinutes} mins. Tap confirmation to let your safety circle know you are secure.
+            <p className="text-[13px] text-[#5E554A] max-w-lg">
+              {primaryActive.tripTitle} · Grace window: {primaryActive.gracePeriodMinutes} mins
             </p>
 
             <div className="pt-1">
@@ -110,153 +102,140 @@ export default function CheckInsPage() {
             </div>
           </div>
 
-          <div>
-            <QuickConfirmButton
-              checkIn={primaryActive}
-              onConfirmed={handleCheckInUpdated}
-              size="lg"
-            />
-          </div>
+          <QuickConfirmButton
+            checkIn={primaryActive}
+            onConfirmed={handleCheckInUpdated}
+            size="lg"
+          />
         </div>
       )}
 
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
+      <div className="flex items-center gap-2 border-b border-[rgba(31,27,22,0.08)] pb-3">
         <button
           type="button"
           onClick={() => setFilterTab("active")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+          className={`h-8.5 px-3.5 rounded-[8px] text-[13px] font-medium transition-[background-color,color] duration-150 cursor-pointer tabular-nums ${
             filterTab === "active"
-              ? "bg-slate-900 text-white shadow-sm"
-              : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              ? "bg-[#1F1B16] text-[#FDFBF7]"
+              : "bg-[#EFE9DF]/70 text-[#5E554A] hover:text-[#1F1B16]"
           }`}
         >
-          Active Timers ({activeCheckIns.length})
+          Active timers ({activeCheckIns.length})
         </button>
 
         <button
           type="button"
           onClick={() => setFilterTab("history")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+          className={`h-8.5 px-3.5 rounded-[8px] text-[13px] font-medium transition-[background-color,color] duration-150 cursor-pointer tabular-nums ${
             filterTab === "history"
-              ? "bg-slate-900 text-white shadow-sm"
-              : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              ? "bg-[#1F1B16] text-[#FDFBF7]"
+              : "bg-[#EFE9DF]/70 text-[#5E554A] hover:text-[#1F1B16]"
           }`}
         >
-          Confirmation History ({historyCheckIns.length})
+          History ({historyCheckIns.length})
         </button>
       </div>
 
-      {/* Loading Skeleton */}
       {isLoading && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="bg-white rounded-3xl border border-slate-200 p-6 animate-pulse space-y-3">
-              <div className="h-4 bg-slate-200 rounded w-1/3"></div>
-              <div className="h-8 bg-slate-200 rounded w-2/3"></div>
-              <div className="h-10 bg-slate-100 rounded"></div>
+            <div key={i} className="bg-[#FDFBF7] rounded-[14px] border border-[rgba(31,27,22,0.08)] p-5 space-y-3">
+              <div className="h-3.5 bg-[#EFE9DF] rounded-[4px] w-1/3" />
+              <div className="h-6 bg-[#EFE9DF] rounded-[4px] w-2/3" />
+              <div className="h-10 bg-[#EFE9DF]/70 rounded-[8px]" />
             </div>
           ))}
         </div>
       )}
 
-      {/* Check-ins Grid */}
       {!isLoading && (
         <>
-          {filterTab === "active" && (
-            <>
-              {activeCheckIns.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {activeCheckIns.map((item) => (
-                    <CheckInCard
-                      key={item.id}
-                      checkIn={item}
-                      onUpdated={handleCheckInUpdated}
-                      onCancelled={handleCheckInCancelled}
-                    />
-                  ))}
+          {filterTab === "active" &&
+            (activeCheckIns.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {activeCheckIns.map((item) => (
+                  <CheckInCard
+                    key={item.id}
+                    checkIn={item}
+                    onUpdated={handleCheckInUpdated}
+                    onCancelled={handleCheckInCancelled}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="bg-[#FDFBF7] border border-[rgba(31,27,22,0.08)] rounded-[14px] p-10 text-center max-w-md mx-auto">
+                <div className="w-10 h-10 rounded-[10px] bg-[#EFE9DF] text-[#99261E] flex items-center justify-center mx-auto mb-3">
+                  <Clock className="w-5 h-5" strokeWidth={1.5} />
                 </div>
-              ) : (
-                <div className="bg-sand-light/50 border border-sand rounded-3xl p-12 text-center max-w-lg mx-auto">
-                  <div className="w-16 h-16 rounded-full bg-rose-100 text-terracotta flex items-center justify-center mx-auto mb-4">
-                    <Clock className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-xl font-bold text-slate-900 mb-2">
-                    No Active Check-In Timers
-                  </h3>
-                  <p className="text-xs text-slate-600 mb-6 leading-relaxed">
-                    Set a check-in before heading out for dinner, boarding a mountain cab, or taking an evening train.
-                  </p>
-                  <button
-                    onClick={() => setIsModalOpen(true)}
-                    type="button"
-                    className="px-6 py-3 rounded-2xl bg-terracotta hover:bg-terracotta-dark text-white font-bold text-xs shadow-md transition-all inline-flex items-center gap-2"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Schedule Check-In</span>
-                  </button>
-                </div>
-              )}
-            </>
-          )}
+                <h3 className="text-[16px] font-medium text-[#1F1B16] mb-1">
+                  No active check-in timers
+                </h3>
+                <p className="text-[13px] text-[#5E554A] mb-5 leading-[1.55]">
+                  Schedule a timer before taking a cab, boarding an evening train, or arriving at a new stay.
+                </p>
+                <button
+                  onClick={() => setIsModalOpen(true)}
+                  type="button"
+                  className="h-9 px-4 rounded-[8px] bg-[#B8332A] hover:bg-[#9B271F] text-[#FDFBF7] font-medium text-[13px] inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" strokeWidth={1.5} />
+                  <span>Schedule check-in</span>
+                </button>
+              </div>
+            ))}
 
-          {filterTab === "history" && (
-            <>
-              {historyCheckIns.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {historyCheckIns.map((item) => (
-                    <CheckInCard
-                      key={item.id}
-                      checkIn={item}
-                      onUpdated={handleCheckInUpdated}
-                      onCancelled={handleCheckInCancelled}
-                    />
-                  ))}
+          {filterTab === "history" &&
+            (historyCheckIns.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {historyCheckIns.map((item) => (
+                  <CheckInCard
+                    key={item.id}
+                    checkIn={item}
+                    onUpdated={handleCheckInUpdated}
+                    onCancelled={handleCheckInCancelled}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="bg-[#FDFBF7] border border-[rgba(31,27,22,0.08)] rounded-[14px] p-10 text-center max-w-md mx-auto">
+                <div className="w-10 h-10 rounded-[10px] bg-[#EFE9DF] text-[#6E655A] flex items-center justify-center mx-auto mb-3">
+                  <ShieldCheck className="w-5 h-5" strokeWidth={1.5} />
                 </div>
-              ) : (
-                <div className="bg-sand-light/50 border border-sand rounded-3xl p-12 text-center max-w-lg mx-auto">
-                  <span className="text-4xl mb-3 block">📋</span>
-                  <h3 className="text-lg font-bold text-slate-900 mb-1">
-                    No Confirmation History Yet
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Past confirmed and escalated check-ins will appear here with verification timestamps.
-                  </p>
-                </div>
-              )}
-            </>
-          )}
+                <h3 className="text-[16px] font-medium text-[#1F1B16] mb-1">
+                  No confirmation history yet
+                </h3>
+                <p className="text-[13px] text-[#5E554A]">
+                  Confirmed and escalated check-in records appear here with timestamps.
+                </p>
+              </div>
+            ))}
         </>
       )}
 
-      {/* Escalation Rules Card */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+      <div className="bg-[#FDFBF7] rounded-[14px] border border-[rgba(31,27,22,0.08)] p-5">
         <div className="flex items-center gap-2 mb-3">
-          <ShieldCheck className="w-5 h-5 text-emerald-600" />
-          <h3 className="text-sm font-bold text-slate-900">
-            Automated Escalation Protocol (How it Works)
+          <ShieldCheck className="w-4 h-4 text-[#15803D]" strokeWidth={1.5} />
+          <h3 className="text-[14.5px] font-medium text-[#1F1B16]">
+            Escalation sequence
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-600 pt-2">
-          <div className="bg-slate-50 p-3.5 rounded-2xl">
-            <strong className="text-slate-900 block mb-1">1. Target Time Reached</strong>
-            You receive an on-screen prompt and push notification reminder to confirm you are safe.
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[13px] text-[#5E554A]">
+          <div className="bg-[#EFE9DF]/60 border border-[rgba(31,27,22,0.06)] p-3.5 rounded-[10px]">
+            <strong className="font-medium text-[#1F1B16] block mb-1">1. Target deadline</strong>
+            Prompt appears to confirm safe arrival.
           </div>
-
-          <div className="bg-amber-50/60 border border-amber-200 p-3.5 rounded-2xl">
-            <strong className="text-amber-900 block mb-1">2. Grace Period Countdown</strong>
-            You have 15–60 minutes to tap &quot;I&apos;m Safe&quot;. No alerts are sent to family during this window.
+          <div className="bg-[rgba(180,83,9,0.06)] border border-[rgba(180,83,9,0.18)] p-3.5 rounded-[10px]">
+            <strong className="font-medium text-[#92400E] block mb-1">2. Grace countdown</strong>
+            15–60 minutes to confirm privately before external notifications trigger.
           </div>
-
-          <div className="bg-rose-50/60 border border-rose-200 p-3.5 rounded-2xl">
-            <strong className="text-rose-900 block mb-1">3. Automated Escalation</strong>
-            If unconfirmed, HerRoute dispatches automated SMS alerts to your Trusted Contacts with your destination and last confirmed stop.
+          <div className="bg-[rgba(184,51,42,0.06)] border border-[rgba(184,51,42,0.18)] p-3.5 rounded-[10px]">
+            <strong className="font-medium text-[#99261E] block mb-1">3. Contact escalation</strong>
+            Trusted contacts receive your route stop summary and helpline reference.
           </div>
         </div>
       </div>
 
-      {/* Modal */}
       <CreateCheckInModal
         isOpen={isModalOpen}
         trips={trips}

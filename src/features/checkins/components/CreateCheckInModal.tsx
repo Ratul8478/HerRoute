@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { createCheckIn } from "../actions";
 import type { CheckIn } from "../types";
 import type { Trip } from "@/features/trips/types";
-import { X, Clock, Calendar, AlertCircle, Plus } from "lucide-react";
+import { X, Clock, AlertCircle, Plus } from "lucide-react";
 
 interface CreateCheckInModalProps {
   isOpen: boolean;
@@ -13,220 +13,248 @@ interface CreateCheckInModalProps {
   onCheckInCreated: (checkIn: CheckIn) => void;
 }
 
+function toLocalDateTimeInput(date: Date): string {
+  const offset = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - offset).toISOString().slice(0, 16);
+}
+
 export function CreateCheckInModal({
   isOpen,
   trips,
   onClose,
   onCheckInCreated,
 }: CreateCheckInModalProps) {
-  // Default to 2 hours from now formatted for datetime-local input
-  const defaultDate = new Date(Date.now() + 2 * 60 * 60 * 1000)
-    .toISOString()
-    .slice(0, 16);
-
   const [tripId, setTripId] = useState(trips[0]?.id || "default-trip");
-  const [scheduledFor, setScheduledFor] = useState(defaultDate);
-  const [gracePeriodMinutes, setGracePeriodMinutes] = useState(30);
+  const [scheduledFor, setScheduledFor] = useState(() =>
+    toLocalDateTimeInput(new Date(Date.now() + 2 * 60 * 60 * 1000))
+  );
+  const [gracePeriodMinutes, setGracePeriodMinutes] = useState(15);
   const [note, setNote] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const applyPreset = (hoursOffset: number) => {
-    const target = new Date(Date.now() + hoursOffset * 60 * 60 * 1000)
-      .toISOString()
-      .slice(0, 16);
-    setScheduledFor(target);
+  const applyPreset = (hoursFromNow: number) => {
+    const target = new Date(Date.now() + hoursFromNow * 60 * 60 * 1000);
+    setScheduledFor(toLocalDateTimeInput(target));
   };
 
   const applyTonight = () => {
-    const tonight = new Date();
-    tonight.setHours(21, 0, 0, 0);
-    if (tonight.getTime() <= Date.now()) {
-      tonight.setDate(tonight.getDate() + 1);
+    const target = new Date();
+    target.setHours(21, 0, 0, 0);
+    if (target.getTime() < Date.now()) {
+      target.setDate(target.getDate() + 1);
     }
-    setScheduledFor(tonight.toISOString().slice(0, 16));
+    setScheduledFor(toLocalDateTimeInput(target));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
     setError(null);
 
-    // Convert local datetime-local to ISO string
-    const isoString = new Date(scheduledFor).toISOString();
+    if (!scheduledFor) {
+      setError("Please select a check-in time.");
+      return;
+    }
 
-    const result = await createCheckIn({
-      tripId: tripId || (trips[0]?.id ?? "default-trip"),
-      scheduledFor: isoString,
-      gracePeriodMinutes,
-      note: note || undefined,
-    });
+    const parsedDate = new Date(scheduledFor);
+    if (Number.isNaN(parsedDate.getTime())) {
+      setError("Please select a valid date and time.");
+      return;
+    }
 
-    setIsSubmitting(false);
+    setIsSubmitting(true);
+    try {
+      const result = await createCheckIn({
+        tripId: tripId || "default-trip",
+        scheduledFor: parsedDate.toISOString(),
+        gracePeriodMinutes,
+        note: note.trim() || undefined,
+      });
 
-    if (result.success && result.data) {
+      if (!result.success) {
+        setError(result.error?.message || "Could not schedule check-in.");
+        return;
+      }
+
+      if (!result.data) {
+        setError("Could not schedule check-in.");
+        return;
+      }
+
       onCheckInCreated(result.data);
       setNote("");
       onClose();
-    } else if (!result.success) {
-      setError(result.error.message);
+    } catch {
+      setError("An unexpected error occurred. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
     <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1F1B16]/45 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="create-checkin-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in"
     >
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-rose-50 text-terracotta">
-              <Clock className="w-5 h-5" />
+      <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#15803D] rounded-[16px] w-full max-w-md shadow-[0_20px_50px_-16px_rgba(31,27,22,0.24)] overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#15803D]/15 flex items-center justify-between bg-[#E7F7EE]/65">
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-[8px] bg-[#E7F7EE] border border-[#15803D]/25 flex items-center justify-center text-[#15803D]">
+              <Clock className="w-4 h-4" strokeWidth={1.6} />
             </span>
             <div>
-              <h2 id="create-checkin-modal-title" className="text-lg font-bold text-slate-900">
-                Schedule Safety Check-In
+              <h2
+                id="create-checkin-modal-title"
+                className="text-base font-semibold text-[#1F1B16]"
+              >
+                Schedule safety check-in
               </h2>
-              <p className="text-xs text-slate-500">Timer alerts contacts if you don&apos;t confirm safety</p>
+              <p className="text-xs text-[#5E554A]">
+                Alert contacts automatically if missed
+              </p>
             </div>
           </div>
 
           <button
-            onClick={onClose}
             type="button"
+            onClick={onClose}
             aria-label="Close modal"
-            className="text-slate-400 hover:text-slate-600 p-1 rounded-full transition-colors"
+            className="w-8 h-8 rounded-[8px] flex items-center justify-center text-[#6E655A] hover:text-[#1F1B16] hover:bg-[#FFFFFF] transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        {error && (
-          <div className="my-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-          {/* Preset Buttons */}
-          <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-              Quick Timing Presets
-            </label>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => applyPreset(1)}
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
-              >
-                In 1 Hour
-              </button>
-              <button
-                type="button"
-                onClick={() => applyPreset(3)}
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
-              >
-                In 3 Hours
-              </button>
-              <button
-                type="button"
-                onClick={applyTonight}
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
-              >
-                Tonight 21:00
-              </button>
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {error && (
+            <div className="p-3 rounded-[8px] bg-[#FDECEC] border border-[#D9382E]/30 flex items-start gap-2.5 text-xs text-[#9B271F]">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
+              <span>{error}</span>
             </div>
-          </div>
+          )}
 
-          {/* Associated Journey */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Associated Journey
+            <label
+              htmlFor="checkin-trip"
+              className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5"
+            >
+              Associated itinerary
             </label>
             <select
+              id="checkin-trip"
               value={tripId}
               onChange={(e) => setTripId(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/20 focus:border-terracotta bg-white"
+              className="w-full px-3.5 py-2.5 rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#FAF7F2] text-[#1F1B16] text-sm focus:outline-none focus:border-[#15803D] focus:bg-[#FFFFFF] transition-colors"
             >
               {trips.length > 0 ? (
                 trips.map((t) => (
                   <option key={t.id} value={t.id}>
-                    {t.title} ({t.destinationName || "Route"})
+                    {t.title}{t.destinationName ? ` (${t.destinationName})` : ""}
                   </option>
                 ))
               ) : (
-                <option value="default-trip">Current Daily Solo Route</option>
+                <option value="default-trip">Solo transit & personal routine</option>
               )}
             </select>
           </div>
 
-          {/* Scheduled Date/Time */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Target Check-In Time
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label
+                htmlFor="checkin-time"
+                className="block text-[13px] font-semibold text-[#1F1B16]"
+              >
+                Check-in time
+              </label>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => applyPreset(1)}
+                  className="px-2 py-0.5 rounded-[6px] bg-[#E7F7EE] hover:bg-[#D2F0DF] text-[11px] font-mono font-semibold text-[#115E31] transition-colors cursor-pointer"
+                >
+                  +1h
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyPreset(3)}
+                  className="px-2 py-0.5 rounded-[6px] bg-[#E7F7EE] hover:bg-[#D2F0DF] text-[11px] font-mono font-semibold text-[#115E31] transition-colors cursor-pointer"
+                >
+                  +3h
+                </button>
+                <button
+                  type="button"
+                  onClick={applyTonight}
+                  className="px-2 py-0.5 rounded-[6px] bg-[#EAEFFA] hover:bg-[#DBE5F7] text-[11px] font-semibold text-[#1E3A6E] transition-colors cursor-pointer"
+                >
+                  21:00
+                </button>
+              </div>
+            </div>
             <input
+              id="checkin-time"
               type="datetime-local"
-              required
               value={scheduledFor}
               onChange={(e) => setScheduledFor(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/20 focus:border-terracotta"
+              className="w-full px-3.5 py-2.5 rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#FAF7F2] text-[#1F1B16] text-sm font-mono tabular-nums focus:outline-none focus:border-[#15803D] focus:bg-[#FFFFFF] transition-colors"
+              required
             />
           </div>
 
-          {/* Grace Period */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Escalation Grace Period
+            <label
+              htmlFor="checkin-grace"
+              className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5"
+            >
+              Escalation grace buffer
             </label>
             <select
+              id="checkin-grace"
               value={gracePeriodMinutes}
               onChange={(e) => setGracePeriodMinutes(Number(e.target.value))}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/20 focus:border-terracotta bg-white"
+              className="w-full px-3.5 py-2.5 rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#FAF7F2] text-[#1F1B16] text-sm focus:outline-none focus:border-[#15803D] focus:bg-[#FFFFFF] transition-colors"
             >
-              <option value={15}>15 Minutes (High Alert transit / late night)</option>
-              <option value={30}>30 Minutes (Recommended standard)</option>
-              <option value={60}>60 Minutes (Flexible schedule)</option>
+              <option value={15}>15 minutes grace (recommended at night)</option>
+              <option value={30}>30 minutes grace</option>
+              <option value={60}>60 minutes grace</option>
             </select>
-            <p className="text-[11px] text-slate-500 mt-1">
-              If you don&apos;t tap &quot;I&apos;m Safe&quot; within this grace window after the target time, SMS alerts will be triggered.
-            </p>
           </div>
 
-          {/* Note */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Checkpoint Context <span className="text-slate-400 font-normal">(Optional)</span>
+            <label
+              htmlFor="checkin-note"
+              className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5"
+            >
+              Context note <span className="text-[#6E655A] font-normal">(optional)</span>
             </label>
             <input
+              id="checkin-note"
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="e.g. Taking metro to Indiranagar, expected home by 21:00"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/20 focus:border-terracotta"
+              placeholder="e.g. Boarded Jaipur sleeper coach, arriving 06:30"
+              className="w-full px-3.5 py-2.5 rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#FAF7F2] text-[#1F1B16] text-sm placeholder:text-[#6E655A] focus:outline-none focus:border-[#15803D] focus:bg-[#FFFFFF] transition-colors"
             />
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-2 border-t border-slate-100">
+          <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-[rgba(31,27,22,0.08)]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors"
+              className="px-4 py-2 rounded-[8px] bg-[#FAF7F2] hover:bg-[#F5EFE6] border border-[rgba(31,27,22,0.1)] text-[#1F1B16] text-sm font-medium transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-terracotta hover:bg-terracotta-dark shadow-md transition-all disabled:opacity-50"
+              className="px-4 py-2 rounded-[8px] bg-[#15803D] hover:bg-[#115E31] text-[#FFFFFF] text-sm font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
             >
-              {isSubmitting ? "Starting Timer..." : "Activate Check-In Timer"}
+              <Plus className="w-4 h-4" strokeWidth={1.6} />
+              <span>{isSubmitting ? "Scheduling..." : "Schedule check-in"}</span>
             </button>
           </div>
         </form>

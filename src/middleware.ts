@@ -49,9 +49,13 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // 5. If validly authenticated and visiting login/register, redirect to dashboard
+  // 5. If validly authenticated and visiting login/register, redirect to requested `next` or dashboard
   if (isAuthRoute && isAuthenticated) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    const nextDest = sanitizeRedirectUrl(
+      request.nextUrl.searchParams.get("next"),
+      "/dashboard"
+    );
+    return NextResponse.redirect(new URL(nextDest, request.url));
   }
 
   return response;

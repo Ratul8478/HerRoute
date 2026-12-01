@@ -4,7 +4,6 @@ import { useState } from "react";
 import {
   X,
   AlertTriangle,
-  MapPin,
   Navigation,
   ShieldCheck,
   CheckCircle,
@@ -61,7 +60,7 @@ export function SubmitReportModal({
       },
       () => {
         setDetectingGps(false);
-        setErrorMsg("Unable to retrieve GPS coordinates. Please enter manually.");
+        setErrorMsg("Unable to retrieve GPS coordinates. Enter coordinates manually.");
       },
       { timeout: 8000 }
     );
@@ -72,7 +71,7 @@ export function SubmitReportModal({
     setErrorMsg(null);
 
     if (!consentToPublish) {
-      setErrorMsg("You must confirm this report contains factual information and no private personal data.");
+      setErrorMsg("Confirm that this observation is factual and includes no private data.");
       return;
     }
 
@@ -91,67 +90,69 @@ export function SubmitReportModal({
     setIsSubmitting(false);
 
     if (res.success) {
-      setSuccessMsg("Your safety report has been submitted to the community feed. Thank you for making travel safer!");
+      setSuccessMsg("Your observation has been submitted to the community feed.");
       if (onReportCreated) onReportCreated();
       setTimeout(() => {
         setSuccessMsg(null);
         onClose();
-      }, 2500);
+      }, 2200);
     } else {
       setErrorMsg(res.error.message);
     }
   };
 
   const categories = [
-    { id: "poor_lighting", label: "Poor Lighting", icon: Lightbulb },
-    { id: "harassment", label: "Harassment Alert", icon: AlertTriangle },
-    { id: "safe_haven", label: "Safe Haven (24/7)", icon: ShieldCheck },
-    { id: "police_assistance", label: "Police Assistance", icon: Shield },
-    { id: "transport_tip", label: "Transit Safety", icon: Car },
-    { id: "general_hazard", label: "General Hazard", icon: AlertCircle },
+    { id: "poor_lighting", label: "Poor lighting", icon: Lightbulb },
+    { id: "harassment", label: "Harassment alert", icon: AlertTriangle },
+    { id: "safe_haven", label: "Safe haven (24/7)", icon: ShieldCheck },
+    { id: "police_assistance", label: "Police assistance", icon: Shield },
+    { id: "transport_tip", label: "Transit note", icon: Car },
+    { id: "general_hazard", label: "General hazard", icon: AlertCircle },
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
-      <div className="w-full max-w-lg rounded-2xl border border-gray-800 bg-[#111827] p-6 shadow-2xl relative my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1F1B16]/45 backdrop-blur-sm overflow-y-auto">
+      <div className="w-full max-w-lg rounded-[16px] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#D97706] bg-[#FFFFFF] p-6 shadow-[0_12px_32px_rgba(31,27,22,0.14)] relative my-8 text-[#1F1B16]">
         <button
           onClick={onClose}
           type="button"
-          className="absolute top-4 right-4 p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition cursor-pointer"
+          aria-label="Close report modal"
+          className="absolute top-4 right-4 p-1.5 rounded-[6px] text-[#6E655A] hover:text-[#1F1B16] hover:bg-[#F5EFE6] cursor-pointer"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
-        <div className="flex items-center gap-2 mb-4">
-          <span className="w-9 h-9 rounded-xl bg-rose-950 border border-rose-800/80 flex items-center justify-center text-rose-300">
-            <ShieldCheck className="w-5 h-5" />
+        <div className="flex items-center gap-2.5 mb-4">
+          <span className="w-9 h-9 rounded-[8px] bg-[#FEF3DC] border border-[#D97706]/25 flex items-center justify-center text-[#B45309]">
+            <ShieldCheck className="w-4 h-4" strokeWidth={1.6} />
           </span>
           <div>
-            <h3 className="font-bold text-white text-base">Submit Community Safety Report</h3>
-            <p className="text-xs text-rose-300/80">
-              Share real-world road observations to alert fellow female travelers
+            <h3 className="font-semibold text-[#1F1B16] text-[16px]">
+              Submit safety observation
+            </h3>
+            <p className="text-[12.5px] text-[#5E554A]">
+              Share verified corridor conditions with other travelers
             </p>
           </div>
         </div>
 
         {successMsg ? (
-          <div className="p-6 rounded-xl bg-emerald-950/60 border border-emerald-800 text-center my-4">
-            <CheckCircle className="w-10 h-10 text-emerald-400 mx-auto mb-2.5" />
-            <h4 className="font-bold text-white text-sm mb-1">Report Published!</h4>
-            <p className="text-xs text-emerald-200">{successMsg}</p>
+          <div className="p-6 rounded-[12px] bg-[#E7F7EE] border border-[#15803D]/25 text-center my-4">
+            <CheckCircle className="w-8 h-8 text-[#15803D] mx-auto mb-2" strokeWidth={1.6} />
+            <h4 className="font-semibold text-[#1F1B16] text-[14.5px] mb-1">Report published</h4>
+            <p className="text-[13px] text-[#115E31]">{successMsg}</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {errorMsg && (
-              <div className="p-3 rounded-xl bg-red-950/60 border border-red-800 text-xs text-red-200">
+              <div className="p-3 rounded-[8px] bg-[#FDECEC] border border-[#D9382E]/30 text-[13px] text-[#9B271F]">
                 {errorMsg}
               </div>
             )}
 
-            {/* Category selection */}
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-2">
-                Report Category
+              <label className="block text-[13px] font-semibold text-[#1F1B16] mb-2">
+                Category
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {categories.map((cat) => {
@@ -162,13 +163,13 @@ export function SubmitReportModal({
                       key={cat.id}
                       type="button"
                       onClick={() => setCategory(cat.id as SafetyCategory)}
-                      className={`flex items-center gap-1.5 p-2 rounded-xl border text-xs font-medium transition cursor-pointer text-left ${
+                      className={`flex items-center gap-1.5 h-9 px-2.5 rounded-[8px] border text-[12.5px] font-medium transition-[background-color,color,border-color] duration-150 cursor-pointer text-left ${
                         isSelected
-                          ? "bg-rose-950/80 border-rose-600 text-white shadow-sm ring-1 ring-rose-500/50"
-                          : "bg-gray-950 border-gray-800 text-gray-400 hover:text-gray-200 hover:border-gray-700"
+                          ? "bg-[#0E4D52] border-[#0E4D52] text-[#FFFFFF]"
+                          : "bg-[#FAF7F2] border-[rgba(31,27,22,0.1)] text-[#5E554A] hover:text-[#1F1B16] hover:bg-[#E6F4F4]/60"
                       }`}
                     >
-                      <Icon className="w-3.5 h-3.5 shrink-0" />
+                      <Icon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
                       <span className="truncate">{cat.label}</span>
                     </button>
                   );
@@ -176,10 +177,9 @@ export function SubmitReportModal({
               </div>
             </div>
 
-            {/* Severity slider / pills */}
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                Severity Level: <span className="text-rose-400 font-bold">{severity} / 5</span>
+              <label className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5">
+                Severity level <span className="font-mono text-[#B8332A] tabular-nums">{severity}/5</span>
               </label>
               <div className="flex items-center gap-2">
                 {[1, 2, 3, 4, 5].map((lvl) => (
@@ -187,77 +187,69 @@ export function SubmitReportModal({
                     key={lvl}
                     type="button"
                     onClick={() => setSeverity(lvl)}
-                    className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer border ${
+                    className={`flex-1 h-8 rounded-[6px] font-mono text-[12.5px] font-semibold cursor-pointer border ${
                       severity === lvl
                         ? lvl >= 4
-                          ? "bg-red-700 border-red-500 text-white"
+                          ? "bg-[#B8332A] border-[#B8332A] text-[#FFFFFF]"
                           : lvl === 3
-                          ? "bg-amber-600 border-amber-400 text-white"
-                          : "bg-emerald-700 border-emerald-500 text-white"
-                        : "bg-gray-950 border-gray-800 text-gray-400 hover:text-gray-200"
+                          ? "bg-[#D97706] border-[#D97706] text-[#FFFFFF]"
+                          : "bg-[#15803D] border-[#15803D] text-[#FFFFFF]"
+                        : "bg-[#FAF7F2] border-[rgba(31,27,22,0.1)] text-[#5E554A]"
                     }`}
                   >
                     {lvl}
                   </button>
                 ))}
               </div>
-              <p className="text-[10px] text-gray-500 mt-1">
-                {severity <= 2 && "Low: Minor observation or positive safe-haven spot."}
-                {severity === 3 && "Moderate: Exercise caution, especially after dusk."}
-                {severity >= 4 && "High: Significant hazard or harassment risk. Caution strongly advised."}
-              </p>
             </div>
 
-            {/* Title */}
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1">
-                Observation Title
+              <label className="block text-[13px] font-semibold text-[#1F1B16] mb-1">
+                Observation title
               </label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Well-lit 24/7 medical store near metro gate 3"
+                placeholder="Well-lit 24/7 pharmacy near metro gate 3"
                 maxLength={100}
                 required
-                className="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-rose-500"
+                className="w-full h-9.5 bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3 text-[13.5px] text-[#1F1B16] placeholder-[#6E655A] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#0E4D52]"
               />
             </div>
 
-            {/* Description */}
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1">
-                Detailed Notes & Recommendations
+              <label className="block text-[13px] font-semibold text-[#1F1B16] mb-1">
+                Field notes
               </label>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe specific details (lighting, crowd density, safe pathways, presence of security guards)..."
+                placeholder="Describe street lighting, footfall, security staff, or transit options"
                 rows={3}
                 maxLength={1000}
                 required
-                className="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-rose-500 resize-none"
+                className="w-full bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] rounded-[8px] p-3 text-[13.5px] text-[#1F1B16] placeholder-[#6E655A] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#0E4D52] resize-none"
               />
             </div>
 
-            {/* Location coordinates */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-gray-300">
-                  Location Coordinates
+                <label className="text-[13px] font-semibold text-[#1F1B16]">
+                  Location coordinates
                 </label>
                 <button
                   type="button"
                   onClick={handleDetectGps}
                   disabled={detectingGps}
-                  className="text-[11px] text-rose-400 hover:text-rose-300 flex items-center gap-1 transition cursor-pointer"
+                  className="text-[12px] text-[#0E4D52] hover:text-[#D97706] font-semibold flex items-center gap-1 cursor-pointer"
                 >
                   {detectingGps ? (
-                    <RefreshCw className="w-3 h-3 animate-spin" />
+                    <RefreshCw className="w-3 h-3 animate-spin" strokeWidth={1.5} />
                   ) : (
-                    <Navigation className="w-3 h-3" />
+                    <Navigation className="w-3 h-3" strokeWidth={1.5} />
                   )}
-                  <span>{gpsDetected ? "GPS Detected ✓" : "Use Current GPS"}</span>
+                  <span>{gpsDetected ? "GPS locked" : "Use current GPS"}</span>
                 </button>
               </div>
 
@@ -269,7 +261,7 @@ export function SubmitReportModal({
                   onChange={(e) => setLatitude(parseFloat(e.target.value) || 0)}
                   placeholder="Latitude"
                   required
-                  className="bg-gray-950 border border-gray-800 rounded-xl px-3 py-1.5 text-xs text-gray-300 focus:outline-none focus:border-rose-500"
+                  className="h-9 bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3 font-mono text-[12.5px] text-[#1F1B16] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#0E4D52]"
                 />
                 <input
                   type="number"
@@ -278,48 +270,46 @@ export function SubmitReportModal({
                   onChange={(e) => setLongitude(parseFloat(e.target.value) || 0)}
                   placeholder="Longitude"
                   required
-                  className="bg-gray-950 border border-gray-800 rounded-xl px-3 py-1.5 text-xs text-gray-300 focus:outline-none focus:border-rose-500"
+                  className="h-9 bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3 font-mono text-[12.5px] text-[#1F1B16] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#0E4D52]"
                 />
               </div>
             </div>
 
-            {/* DPDP Consent Confirmation */}
-            <div className="p-3 rounded-xl bg-gray-950 border border-gray-800/80 flex items-start gap-2.5">
+            <div className="p-3 rounded-[8px] bg-[#E7F7EE] border border-[#15803D]/25 flex items-start gap-2.5">
               <input
                 type="checkbox"
                 id="consentToPublish"
                 checked={consentToPublish}
                 onChange={(e) => setConsentToPublish(e.target.checked)}
-                className="mt-0.5 rounded border-gray-700 text-rose-600 focus:ring-rose-500 cursor-pointer"
+                className="mt-0.5 rounded accent-[#15803D] cursor-pointer"
               />
-              <label htmlFor="consentToPublish" className="text-[11px] text-gray-400 leading-snug cursor-pointer">
-                I verify that this report represents truthful personal observation and does <strong className="text-gray-300">not</strong> name private individuals, share unconsented private phone numbers, or violate privacy.
+              <label htmlFor="consentToPublish" className="text-[12px] text-[#14532D] leading-[1.45] cursor-pointer">
+                I verify this observation is factual and excludes private names or personal phone numbers.
               </label>
             </div>
 
-            {/* Actions */}
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[rgba(31,27,22,0.08)]">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl text-xs font-medium text-gray-400 hover:text-white transition cursor-pointer"
+                className="h-9 px-3.5 rounded-[8px] text-[13px] font-medium text-[#5E554A] hover:text-[#1F1B16] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white text-xs font-bold shadow-md shadow-rose-950 transition cursor-pointer disabled:opacity-50"
+                className="h-9 px-4 rounded-[8px] bg-[#D97706] hover:bg-[#B45309] text-[#FFFFFF] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    <span>Publishing...</span>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />
+                    <span>Publishing</span>
                   </>
                 ) : (
                   <>
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>Publish Report</span>
+                    <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    <span>Publish report</span>
                   </>
                 )}
               </button>

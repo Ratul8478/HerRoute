@@ -3,24 +3,24 @@
 import React, { useState, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Shield, AlertTriangle, PhoneCall, RefreshCw, WifiOff } from "lucide-react";
+import { Shield, RefreshCw, WifiOff } from "lucide-react";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 import { useBatteryAwareLocation } from "@/hooks/useBatteryAwareLocation";
 import { getNearbySafetyResources, getNearbySafetyReports } from "@/features/map/actions";
 import { MapControls } from "@/features/map/components/MapControls";
 import { ResourceCard } from "@/features/map/components/ResourceCard";
 import { SubmitReportModal } from "@/features/reports/components/SubmitReportModal";
+import { computeAreaSafetyScore } from "@/features/map/safety-score";
 import type { NearbyResource, NearbySafetyReport, MapLayerState } from "@/features/map/types";
 
-// Dynamic import with SSR disabled for MapLibre WebGL canvas
 const MapCanvas = dynamic(
   () => import("@/features/map/components/MapCanvas").then((mod) => mod.MapCanvas),
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-full min-h-[500px] bg-[#0c101b] rounded-2xl flex flex-col items-center justify-center border border-gray-800 text-gray-400">
-        <RefreshCw className="w-8 h-8 text-rose-500 animate-spin mb-3" />
-        <p className="text-xs font-semibold text-rose-300">Connecting to Official Google Maps...</p>
+      <div className="w-full h-full min-h-[500px] bg-[#E6F4F4] rounded-[12px] flex flex-col items-center justify-center border border-[#0F6D72]/20 text-[#0E4D52]">
+        <RefreshCw className="w-6 h-6 text-[#0F6D72] animate-spin mb-2.5" strokeWidth={1.6} />
+        <p className="text-[13px] font-medium">Loading safety map</p>
       </div>
     ),
   }
@@ -28,12 +28,14 @@ const MapCanvas = dynamic(
 
 export default function ExploreSafetyMapPage() {
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
-  const [center, setCenter] = useState<[number, number]>([75.7873, 26.9124]); // Default: Jaipur
+  const [center, setCenter] = useState<[number, number]>([75.7873, 26.9124]);
   const [resources, setResources] = useState<NearbyResource[]>([]);
   const [reports, setReports] = useState<NearbySafetyReport[]>([]);
   const [selectedResource, setSelectedResource] = useState<NearbyResource | null>(null);
   const [radiusMeters, setRadiusMeters] = useState<number>(10000);
   const [isLocating, setIsLocating] = useState<boolean>(false);
+  const [isFollowing, setIsFollowing] = useState<boolean>(false);
+  const [locationLabel, setLocationLabel] = useState<string>("Jaipur");
   const [isReportModalOpen, setIsReportModalOpen] = useState<boolean>(false);
   const [geoError, setGeoError] = useState<string | null>(null);
   const { isOnline } = useNetworkStatus();
@@ -52,25 +54,57 @@ export default function ExploreSafetyMapPage() {
       getNearbySafetyReports(lat, lng, radius),
     ]);
 
-    if (resResult.success && resResult.data) {
-      setResources(resResult.data);
-    }
-    if (repResult.success && repResult.data) {
-      setReports(repResult.data);
-    }
+    if (resResult.success && resResult.data) setResources(resResult.data);
+    if (repResult.success && repResult.data) setReports(repResult.data);
   }, []);
 
-  // Initial fetch for default center
   useEffect(() => {
     loadDataForCoords(center[1], center[0], radiusMeters);
   }, [center, radiusMeters, loadDataForCoords]);
 
+  useEffect(() => {
+    if (!isFollowing) return;
+    if (!navigator.geolocation) {
+      setGeoError("Geolocation is not supported by your browser.");
+      setIsFollowing(false);
+      return;
+    }
+
+    const watchId = navigator.geolocation.watchPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        setUserLocation({ latitude, longitude });
+        setCenter([longitude, latitude]);
+        setLocationLabel("Live GPS");
+      },
+      (err) => {
+        setGeoError(
+          err.code === err.PERMISSION_DENIED
+            ? "Location permission denied. Live follow paused."
+            : "GPS signal interrupted. Live follow paused."
+        );
+        setIsFollowing(false);
+      },
+      getOptimizedGeoOptions()
+    );
+
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, [isFollowing, getOptimizedGeoOptions]);
+
   const handleToggleLayer = (layerKey: keyof MapLayerState) => {
-    setLayers((prev) => ({
-      ...prev,
-      [layerKey]: !prev[layerKey],
-    }));
+    setLayers((prev) => ({ ...prev, [layerKey]: !prev[layerKey] }));
   };
+
+  const handleLocationSelect = useCallback((lat: number, lng: number, label: string) => {
+    setIsFollowing(false);
+    setCenter([lng, lat]);
+    setLocationLabel(label);
+    setSelectedResource(null);
+  }, []);
+
+  const handleSelectResource = useCallback((r: NearbyResource) => {
+    setSelectedResource(r);
+  }, []);
 
   const handleLocateUser = () => {
     if (!navigator.geolocation) {
@@ -86,94 +120,111 @@ export default function ExploreSafetyMapPage() {
         const { latitude, longitude } = position.coords;
         setUserLocation({ latitude, longitude });
         setCenter([longitude, latitude]);
+        setLocationLabel("Your GPS");
         loadDataForCoords(latitude, longitude, radiusMeters);
         setIsLocating(false);
       },
       (err) => {
         setIsLocating(false);
-        if (err.code === err.PERMISSION_DENIED) {
-          setGeoError("Location permission denied. Showing default verified destination (Jaipur).");
-        } else {
-          setGeoError("Unable to acquire GPS signal. Showing default verified destination (Jaipur).");
-        }
+        setGeoError(
+          err.code === err.PERMISSION_DENIED
+            ? "Location permission denied. Showing Jaipur corridor defaults."
+            : "Unable to acquire GPS signal. Showing Jaipur corridor defaults."
+        );
       },
       getOptimizedGeoOptions()
     );
   };
 
+  const safetyScore = computeAreaSafetyScore(resources, reports);
+  const scoreBadgeClass =
+    safetyScore.label === "High Safety"
+      ? "bg-[#E7F7EE] text-[#115E31] border-[#15803D]/30"
+      : safetyScore.label === "Moderate"
+        ? "bg-[#FEF3DC] text-[#92400E] border-[#D97706]/35"
+        : "bg-[#FDECEC] text-[#991B1B] border-[#B8332A]/35";
+
   return (
-    <div className="flex flex-col h-[calc(100vh-140px)] md:h-[calc(100vh-100px)] min-h-[550px] space-y-2">
-      {/* Top Banner: Disclaimer */}
-      <div className="bg-rose-950/40 border border-rose-900/50 text-gray-300 px-4 py-2 rounded-xl text-xs flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Shield className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-          <span>
-            HerRoute provides verified public safety infrastructure for situational awareness. In imminent danger, dial{" "}
-            <Link href="/emergency" className="text-rose-400 font-bold hover:underline">
+    <div className="flex flex-col h-[calc(100vh-140px)] lg:h-[calc(100vh-72px)] min-h-[560px] gap-3">
+      {/* Peacock Situational Bar */}
+      <div className="bg-[#0E4D52] text-[#FDFBF7] px-4 py-2.5 rounded-[12px] text-[13px] flex items-center justify-between gap-3 shadow-[0_4px_12px_rgba(14,77,82,0.14)]">
+        <div className="flex items-center gap-2 min-w-0">
+          <Shield className="w-4 h-4 text-[#FCD34D] shrink-0" strokeWidth={1.6} />
+          <span className="truncate text-[#E2F3F2]">
+            Verified public safety infrastructure map. In immediate danger, open{" "}
+            <Link href="/emergency" className="text-[#FCD34D] font-medium hover:underline">
               112 Emergency Hub
             </Link>
             .
           </span>
         </div>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <span
+            className={`font-mono text-[11.5px] font-semibold px-2.5 py-0.5 rounded-[6px] border tabular-nums ${scoreBadgeClass}`}
+            title={`Police: ${safetyScore.policeCount} · Medical: ${safetyScore.medicalCount} · Transit: ${safetyScore.transitCount} · Hazards: ${safetyScore.hazardCount}`}
+          >
+            {safetyScore.score.toFixed(1)}/10 · {safetyScore.label}
+          </span>
+          <span className="font-mono text-[11.5px] text-[#8ECACA] tabular-nums hidden sm:inline">
+            {locationLabel} · {center[1].toFixed(2)}° N · {center[0].toFixed(2)}° E
+          </span>
+        </div>
       </div>
 
       {!isOnline && (
-        <div className="bg-amber-950/80 border border-amber-700 text-amber-200 px-4 py-2 rounded-xl text-xs flex items-center justify-between gap-2 animate-pulse">
+        <div className="bg-[#FEF3DC] border border-[#D97706]/35 text-[#92400E] px-4 py-2 rounded-[10px] text-[13px] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <WifiOff className="w-4 h-4 text-amber-400 shrink-0" />
+            <WifiOff className="w-4 h-4 shrink-0" strokeWidth={1.6} />
             <span>
-              <strong>Offline Mode:</strong> Mobile data connection lost. Direct 1-tap phone dialers and offline GPS SMS remain active.
+              <strong className="font-medium">Offline mode:</strong> Use direct 112 calling and offline satellite GPS SMS.
             </span>
           </div>
           <Link
             href="/offline"
-            className="text-xs bg-amber-600 hover:bg-amber-500 text-white font-bold px-2.5 py-1 rounded-lg shrink-0"
+            className="text-[12.5px] bg-[#0E4D52] text-[#FFFFFF] font-medium px-2.5 py-1 rounded-[6px] shrink-0"
           >
-            Offline Hub ↗
+            Offline hub
           </Link>
         </div>
       )}
 
       {geoError && (
-        <div className="bg-amber-950/60 border border-amber-800 text-amber-200 px-4 py-1.5 rounded-xl text-xs flex items-center justify-between">
+        <div className="bg-[#FEF3DC] border border-[#D97706]/35 text-[#92400E] px-4 py-2 rounded-[10px] text-[13px] flex items-center justify-between">
           <span>{geoError}</span>
           <button
             onClick={() => setGeoError(null)}
-            className="text-amber-400 font-bold ml-2 hover:underline cursor-pointer"
+            className="font-medium underline ml-2 cursor-pointer"
           >
             Dismiss
           </button>
         </div>
       )}
 
-      {/* Main Map Viewport with Floating Controls */}
-      <div className="relative flex-1 w-full h-full min-h-[500px] overflow-hidden rounded-2xl">
+      <div className="relative flex-1 w-full h-full min-h-[500px] overflow-hidden rounded-[12px] border border-[#0E4D52]/20">
         <MapCanvas
           resources={resources}
           reports={reports}
           layers={layers}
           userLocation={userLocation}
-          onSelectResource={(r) => setSelectedResource(r)}
+          onSelectResource={handleSelectResource}
+          onLocationSelect={handleLocationSelect}
+          isFollowing={isFollowing}
           center={center}
+          radiusMeters={radiusMeters}
         />
 
-        {/* Floating Top Controls */}
-        <div className="absolute top-4 left-4 z-10 max-w-sm w-[calc(100%-2rem)] sm:w-auto">
+        <div className="absolute top-3 left-3 z-10">
           <MapControls
-            layers={layers}
-            onToggleLayer={handleToggleLayer}
             radiusMeters={radiusMeters}
             onChangeRadius={(r) => setRadiusMeters(r)}
             onLocateUser={handleLocateUser}
             isLocating={isLocating}
             resourceCount={resources.length}
-            onOpenReportModal={() => setIsReportModalOpen(true)}
           />
         </div>
 
-        {/* Floating Selected Resource Drawer */}
         {selectedResource && (
-          <div className="absolute bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-10 flex justify-center">
+          <div className="absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 z-10 flex justify-center">
             <ResourceCard
               resource={selectedResource}
               onClose={() => setSelectedResource(null)}
@@ -182,7 +233,6 @@ export default function ExploreSafetyMapPage() {
         )}
       </div>
 
-      {/* Crowdsourced Safety Report Modal */}
       <SubmitReportModal
         isOpen={isReportModalOpen}
         onClose={() => setIsReportModalOpen(false)}

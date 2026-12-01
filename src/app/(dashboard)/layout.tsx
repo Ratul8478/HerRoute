@@ -1,6 +1,5 @@
 import { getAuthenticatedUser } from "@/lib/auth/session";
-import { DashboardHeader } from "@/components/layout/DashboardHeader";
-import { BottomNav } from "@/components/layout/BottomNav";
+import { AppShell } from "@/components/layout/AppShell";
 
 export default async function DashboardLayout({
   children,
@@ -9,13 +8,5 @@ export default async function DashboardLayout({
 }) {
   const user = await getAuthenticatedUser();
 
-  return (
-    <div className="min-h-screen flex flex-col bg-[#090D16] text-gray-100">
-      <DashboardHeader userEmail={user?.email} />
-      <main className="flex-1 pb-20 lg:pb-12 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6">
-        {children}
-      </main>
-      <BottomNav />
-    </div>
-  );
+  return <AppShell userEmail={user?.email}>{children}</AppShell>;
 }

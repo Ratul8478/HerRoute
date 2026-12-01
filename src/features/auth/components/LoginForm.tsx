@@ -2,15 +2,18 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Shield, Lock, Mail, Loader2, AlertCircle, Sparkles, UserCheck } from "lucide-react";
+import { Lock, Mail, Loader2, AlertCircle, UserCheck, Eye, EyeOff } from "lucide-react";
 import { signInAction, demoTravelerSignInAction } from "../actions";
 import { sanitizeRedirectUrl } from "@/lib/security/redirect";
+import { BrandMark } from "@/components/layout/BrandMark";
 
 export function LoginForm({ enableDemo = false }: { enableDemo?: boolean }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
   const getPostLoginDestination = () => {
     if (typeof window === "undefined") return "/dashboard";
@@ -21,15 +24,19 @@ export function LoginForm({ enableDemo = false }: { enableDemo?: boolean }) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
+    setFieldErrors({});
     setIsLoading(true);
 
     try {
-      const res = await signInAction({ email, password });
+      const res = await signInAction({ email: email.trim(), password });
       if (!res.success) {
         setErrorMessage(res.error.message);
+        if (res.error.fields) {
+          setFieldErrors(res.error.fields);
+        }
         setIsLoading(false);
       } else {
-        window.location.href = getPostLoginDestination();
+        window.location.assign(getPostLoginDestination());
       }
     } catch {
       setErrorMessage("An unexpected network error occurred. Please try again.");
@@ -50,31 +57,29 @@ export function LoginForm({ enableDemo = false }: { enableDemo?: boolean }) {
         window.location.href = getPostLoginDestination();
       }
     } catch {
-      setErrorMessage("Could not sign in with demo account. Please try again.");
+      setErrorMessage("Could not sign in with preview account. Please try again.");
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="w-full max-w-md p-8 rounded-3xl bg-gray-900/90 border border-gray-800 shadow-2xl backdrop-blur">
-      <div className="flex flex-col items-center text-center mb-6">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-600 to-rose-800 flex items-center justify-center shadow-lg shadow-rose-950/60 mb-4">
-          <Shield className="w-6 h-6 text-white" />
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight text-white">Welcome Back</h1>
-        <p className="text-sm text-gray-400 mt-1">Sign in to your HerRoute safety portal</p>
+    <div className="w-full max-w-[420px] p-7 sm:p-8 rounded-[16px] bg-[#FFFFFF] border border-[rgba(31,27,22,0.1)] border-t-[3px] border-t-[#0E4D52] shadow-[0_8px_24px_rgba(31,27,22,0.06)]">
+      <div className="mb-6">
+        <BrandMark href="" size="sm" />
+        <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[#1F1B16] mt-4">
+          Sign in to HerRoute
+        </h1>
+        <p className="text-[14px] text-[#5E554A] mt-1">
+          Access your itineraries, scheduled check-ins, and saved trusted contacts
+        </p>
       </div>
 
-      {/* Non-production demo convenience button (non-privileged user only, zero hardcoded credentials) */}
       {enableDemo && (
-        <div className="mb-6 p-3.5 rounded-2xl bg-gradient-to-br from-rose-950/40 via-gray-950 to-gray-900 border border-rose-900/40 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-rose-300 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-rose-400" />
-              Preview Mode Demo Access
-            </span>
-            <span className="text-[10px] uppercase font-mono tracking-wider text-gray-400 bg-gray-800/80 px-2 py-0.5 rounded-md">
-              Dev Sandbox
+        <div className="mb-6 p-3.5 rounded-[12px] bg-[#E6F4F4] border border-[#0F6D72]/25 space-y-2.5">
+          <div className="flex items-center justify-between text-[12px]">
+            <span className="font-semibold text-[#0E4D52]">Preview account access</span>
+            <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-[#FFFFFF] text-[#0E4D52] border border-[#0F6D72]/20">
+              Local preview
             </span>
           </div>
 
@@ -82,83 +87,111 @@ export function LoginForm({ enableDemo = false }: { enableDemo?: boolean }) {
             type="button"
             disabled={isLoading}
             onClick={handleQuickDemoTraveler}
-            className="w-full p-2.5 rounded-xl bg-gray-800/80 hover:bg-gray-700/80 border border-gray-700 text-left transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="w-full p-2.5 rounded-[8px] bg-[#FFFFFF] hover:bg-[#E7F7EE] border border-[#0F6D72]/20 text-left transition-[background-color,border-color] duration-150 flex items-center gap-2.5 cursor-pointer disabled:opacity-50"
           >
-            <UserCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            <div className="overflow-hidden">
-              <div className="text-xs font-bold text-white truncate">Continue as Demo Traveler</div>
-              <div className="text-[10px] text-gray-400 truncate">Standard non-admin preview account</div>
+            <div className="w-8 h-8 rounded-[8px] bg-[#E7F7EE] text-[#15803D] flex items-center justify-center shrink-0">
+              <UserCheck className="w-4 h-4" strokeWidth={1.6} />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[13px] font-semibold text-[#1F1B16] truncate">
+                Continue as Demo Traveler
+              </div>
+              <div className="text-[12px] text-[#5E554A] truncate">
+                Standard non-admin preview session
+              </div>
             </div>
           </button>
         </div>
       )}
 
       {errorMessage && (
-        <div className="p-3.5 mb-6 rounded-xl bg-rose-950/40 border border-rose-800/50 text-rose-300 text-xs flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+        <div className="p-3 mb-5 rounded-[8px] bg-[#FDECEC] border border-[#D9382E]/30 text-[#9B271F] text-[13px] flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} />
           <span>{errorMessage}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-gray-300 mb-1.5">Email Address</label>
+          <label className="block text-[13px] font-medium text-[#1F1B16] mb-1.5">
+            Email address
+          </label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-gray-500 absolute left-3.5 top-3.5 pointer-events-none" />
+            <Mail className="w-4 h-4 text-[#0E4D52] absolute left-3 top-3 pointer-events-none" strokeWidth={1.5} />
             <input
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-gray-950 border border-gray-800 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-rose-500 transition"
+              placeholder="name@example.com"
+              className="w-full h-10 pl-9 pr-3.5 rounded-[8px] bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] text-[14px] text-[#1F1B16] placeholder-[#6E655A]/70 focus:outline-none focus:bg-[#FFFFFF] focus:border-[#0E4D52] focus:ring-2 focus:ring-[#0E4D52]/15 transition-[border-color,box-shadow,background-color] duration-150"
             />
           </div>
+          {fieldErrors.email?.[0] && (
+            <p className="text-[12px] text-[#B91C1C] mt-1">{fieldErrors.email[0]}</p>
+          )}
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-semibold text-gray-300">Password</label>
+            <label className="text-[13px] font-medium text-[#1F1B16]">Password</label>
             <Link
               href="/forgot-password"
-              className="text-xs text-rose-400 hover:text-rose-300 transition"
+              className="text-[12.5px] font-medium text-[#0E4D52] hover:text-[#D97706] transition-[color] duration-150"
             >
               Forgot password?
             </Link>
           </div>
           <div className="relative">
-            <Lock className="w-4 h-4 text-gray-500 absolute left-3.5 top-3.5 pointer-events-none" />
+            <Lock className="w-4 h-4 text-[#0E4D52] absolute left-3 top-3 pointer-events-none" strokeWidth={1.5} />
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               required
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-gray-950 border border-gray-800 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-rose-500 transition"
+              placeholder="Enter password"
+              className="w-full h-10 pl-9 pr-10 rounded-[8px] bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] text-[14px] text-[#1F1B16] placeholder-[#6E655A]/70 focus:outline-none focus:bg-[#FFFFFF] focus:border-[#0E4D52] focus:ring-2 focus:ring-[#0E4D52]/15 transition-[border-color,box-shadow,background-color] duration-150"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-2.5 top-2.5 p-1 text-[#5E554A] hover:text-[#0E4D52] cursor-pointer"
+            >
+              {showPassword ? (
+                <EyeOff className="w-4 h-4" strokeWidth={1.5} />
+              ) : (
+                <Eye className="w-4 h-4" strokeWidth={1.5} />
+              )}
+            </button>
           </div>
+          {fieldErrors.password?.[0] && (
+            <p className="text-[12px] text-[#B91C1C] mt-1">{fieldErrors.password[0]}</p>
+          )}
         </div>
 
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full py-3 rounded-xl bg-rose-700 hover:bg-rose-600 disabled:opacity-50 text-white font-semibold text-sm shadow-lg shadow-rose-950/60 transition flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full h-10 rounded-[8px] bg-[#0E4D52] hover:bg-[#09363A] disabled:opacity-50 text-[#FFFFFF] font-medium text-[14px] transition-[background-color,transform] duration-150 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
         >
           {isLoading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              Signing In...
+              <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+              <span>Signing in</span>
             </>
           ) : (
-            "Sign In"
+            "Sign in"
           )}
         </button>
       </form>
 
-      <div className="mt-6 text-center text-xs text-gray-400">
-        Don&apos;t have an account?{" "}
-        <Link href="/register" className="text-rose-400 font-semibold hover:text-rose-300 transition">
-          Create safe account
+      <div className="mt-6 pt-5 border-t border-[rgba(31,27,22,0.08)] text-center text-[13px] text-[#5E554A]">
+        New to HerRoute?{" "}
+        <Link href="/register" className="text-[#0E4D52] font-semibold hover:text-[#D97706] transition-[color] duration-150">
+          Create account
         </Link>
       </div>
     </div>

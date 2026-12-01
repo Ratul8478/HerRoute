@@ -12,6 +12,16 @@ interface AddContactModalProps {
   currentCount: number;
 }
 
+const RELATIONSHIPS: RelationshipType[] = [
+  "Parent",
+  "Sister",
+  "Brother",
+  "Partner",
+  "Friend",
+  "Guardian",
+  "Other",
+];
+
 export function AddContactModal({
   isOpen,
   onClose,
@@ -30,160 +40,190 @@ export function AddContactModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
     setError(null);
 
-    const result = await addTrustedContact({
-      name,
-      relationship,
-      phone,
-      email: email || undefined,
-      notifyBySms,
-      notifyByEmail: Boolean(email),
-    });
+    if (!name.trim() || !phone.trim()) {
+      setError("Full name and phone number are required.");
+      return;
+    }
 
-    setIsSubmitting(false);
+    setIsSubmitting(true);
+    try {
+      const result = await addTrustedContact({
+        name: name.trim(),
+        relationship,
+        phone: phone.trim(),
+        email: email.trim() || undefined,
+        notifyBySms,
+        notifyByEmail: Boolean(email.trim()),
+      });
 
-    if (result.success && result.data) {
+      if (!result.success) {
+        setError(result.error?.message || "Unable to add trusted contact.");
+        return;
+      }
+
+      if (!result.data) {
+        setError("Unable to add trusted contact.");
+        return;
+      }
+
       onContactAdded(result.data);
       setName("");
       setPhone("");
       setEmail("");
+      setRelationship("Parent");
       onClose();
-    } else if (!result.success) {
-      setError(result.error.message);
+    } catch {
+      setError("An unexpected error occurred while saving your contact.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
     <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1F1B16]/45 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in"
     >
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-rose-50 text-terracotta">
-              <UserPlus className="w-5 h-5" />
+      <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#0E4D52] rounded-[16px] w-full max-w-md shadow-[0_20px_50px_-16px_rgba(31,27,22,0.24)] overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#0F6D72]/15 flex items-center justify-between bg-[#E6F4F4]/75">
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-[8px] bg-[#E6F4F4] border border-[#0F6D72]/25 flex items-center justify-center text-[#0E4D52]">
+              <UserPlus className="w-4 h-4" strokeWidth={1.6} />
             </span>
             <div>
-              <h2 id="modal-title" className="text-lg font-bold text-slate-900">
-                Add Trusted Contact
+              <h2 id="modal-title" className="text-base font-semibold text-[#1F1B16]">
+                Add trusted contact
               </h2>
-              <p className="text-xs text-slate-500">Slot {currentCount + 1} of 5 available</p>
+              <p className="text-xs font-mono tabular-nums text-[#0E4D52]">
+                Slot {Math.min(currentCount + 1, 5)} of 5 available
+              </p>
             </div>
           </div>
 
           <button
-            onClick={onClose}
             type="button"
+            onClick={onClose}
             aria-label="Close modal"
-            className="text-slate-400 hover:text-slate-600 p-1 rounded-full transition-colors"
+            className="w-8 h-8 rounded-[8px] flex items-center justify-center text-[#6E655A] hover:text-[#1F1B16] hover:bg-[#FFFFFF] transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        {error && (
-          <div className="my-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-            <span>{error}</span>
-          </div>
-        )}
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {error && (
+            <div className="p-3 rounded-[8px] bg-[#FDECEC] border border-[#D9382E]/30 flex items-start gap-2.5 text-xs text-[#9B271F]">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
+              <span>{error}</span>
+            </div>
+          )}
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Contact Full Name
+            <label
+              htmlFor="contact-name"
+              className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5"
+            >
+              Contact full name
             </label>
             <input
+              id="contact-name"
               type="text"
-              required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Priya Sharma"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/20 focus:border-terracotta"
+              placeholder="e.g. Meera Sharma"
+              className="w-full px-3.5 py-2.5 rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#FAF7F2] text-[#1F1B16] text-sm placeholder:text-[#6E655A] focus:outline-none focus:border-[#0E4D52] focus:bg-[#FFFFFF] transition-colors"
+              required
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label
+                htmlFor="contact-relationship"
+                className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5"
+              >
                 Relationship
               </label>
               <select
+                id="contact-relationship"
                 value={relationship}
                 onChange={(e) => setRelationship(e.target.value as RelationshipType)}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/20 focus:border-terracotta bg-white"
+                className="w-full px-3.5 py-2.5 rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#FAF7F2] text-[#1F1B16] text-sm focus:outline-none focus:border-[#0E4D52] focus:bg-[#FFFFFF] transition-colors"
               >
-                <option value="Parent">Parent</option>
-                <option value="Sister">Sister</option>
-                <option value="Brother">Brother</option>
-                <option value="Partner">Partner</option>
-                <option value="Friend">Friend</option>
-                <option value="Guardian">Guardian</option>
-                <option value="Other">Other</option>
+                {RELATIONSHIPS.map((rel) => (
+                  <option key={rel} value={rel}>
+                    {rel}
+                  </option>
+                ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Indian Mobile No.
+              <label
+                htmlFor="contact-phone"
+                className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5"
+              >
+                Phone number
               </label>
               <input
+                id="contact-phone"
                 type="tel"
-                required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="9876543210"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/20 focus:border-terracotta"
+                placeholder="+91 98XXXXXXXX"
+                className="w-full px-3.5 py-2.5 rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#FAF7F2] text-[#1F1B16] text-sm font-mono tabular-nums placeholder:text-[#6E655A] focus:outline-none focus:border-[#0E4D52] focus:bg-[#FFFFFF] transition-colors"
+                required
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Email Address <span className="text-slate-400 font-normal">(Optional)</span>
+            <label
+              htmlFor="contact-email"
+              className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5"
+            >
+              Email address <span className="text-[#6E655A] font-normal">(optional)</span>
             </label>
             <input
+              id="contact-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="priya@example.com"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/20 focus:border-terracotta"
+              placeholder="contact@example.com"
+              className="w-full px-3.5 py-2.5 rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#FAF7F2] text-[#1F1B16] text-sm placeholder:text-[#6E655A] focus:outline-none focus:border-[#0E4D52] focus:bg-[#FFFFFF] transition-colors"
             />
           </div>
 
-          <div className="pt-2">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={notifyBySms}
-                onChange={(e) => setNotifyBySms(e.target.checked)}
-                className="w-4 h-4 rounded text-terracotta focus:ring-terracotta"
-              />
-              <span className="text-xs text-slate-700 font-medium">
-                Send emergency SMS alerts if scheduled check-ins are missed
-              </span>
-            </label>
-          </div>
+          <label className="flex items-start gap-2.5 p-3 rounded-[8px] bg-[#E7F7EE] border border-[#15803D]/25 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={notifyBySms}
+              onChange={(e) => setNotifyBySms(e.target.checked)}
+              className="mt-0.5 rounded border-[#15803D]/40 accent-[#15803D]"
+            />
+            <span className="text-xs text-[#14532D] leading-relaxed">
+              Send urgent SMS escalations when a scheduled safety check-in expires or SOS is triggered.
+            </span>
+          </label>
 
-          <div className="pt-4 flex items-center justify-end gap-2 border-t border-slate-100">
+          <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-[rgba(31,27,22,0.08)]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors"
+              className="px-4 py-2 rounded-[8px] bg-[#FAF7F2] hover:bg-[#F5EFE6] border border-[rgba(31,27,22,0.1)] text-[#1F1B16] text-sm font-medium transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-terracotta hover:bg-terracotta-dark shadow-md transition-all disabled:opacity-50"
+              className="px-4 py-2 rounded-[8px] bg-[#0E4D52] hover:bg-[#09363A] text-[#FFFFFF] text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
             >
-              {isSubmitting ? "Saving Contact..." : "Save Contact"}
+              {isSubmitting ? "Saving..." : "Save contact"}
             </button>
           </div>
         </form>

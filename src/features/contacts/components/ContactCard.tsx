@@ -14,71 +14,59 @@ export function ContactCard({ contact, index, onDelete }: ContactCardProps) {
   const [isDeleting, setIsDeleting] = useState(false);
 
   const handleDelete = async () => {
-    if (confirm(`Remove ${contact.name} from your trusted emergency contacts?`)) {
+    if (confirm(`Remove ${contact.name} from trusted emergency contacts?`)) {
       setIsDeleting(true);
       await onDelete(contact.id);
       setIsDeleting(false);
     }
   };
 
-  const relationshipColors: Record<string, string> = {
-    Parent: "bg-purple-100 text-purple-800 border-purple-200",
-    Sister: "bg-rose-100 text-rose-800 border-rose-200",
-    Brother: "bg-blue-100 text-blue-800 border-blue-200",
-    Partner: "bg-pink-100 text-pink-800 border-pink-200",
-    Friend: "bg-emerald-100 text-emerald-800 border-emerald-200",
-    Guardian: "bg-amber-100 text-amber-800 border-amber-200",
-    Other: "bg-slate-100 text-slate-800 border-slate-200",
-  };
-
-  const badgeClass = relationshipColors[contact.relationship] || relationshipColors.Other;
-
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+    <div className="bg-[#FFFFFF] rounded-[12px] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#0E4D52] p-5 shadow-[0_2px_6px_rgba(31,27,22,0.04)] flex flex-col justify-between">
       <div>
-        {/* Top: Priority Index + Relationship Badge */}
         <div className="flex items-center justify-between gap-2 mb-3">
-          <span className="text-xs font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
-            Priority #{index + 1}
+          <span className="font-mono text-[11.5px] font-semibold text-[#0E4D52] bg-[#E6F4F4] px-2.5 py-0.5 rounded-full tabular-nums">
+            Priority {index + 1}
           </span>
-          <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${badgeClass}`}>
+          <span className="text-[12px] font-semibold px-2.5 py-0.5 rounded-full bg-[#EAEFFA] text-[#1E3A6E]">
             {contact.relationship}
           </span>
         </div>
 
-        {/* Name */}
-        <h3 className="text-lg font-bold text-slate-900 leading-snug">
+        <h3 className="text-[17px] font-semibold text-[#1F1B16] leading-snug">
           {contact.name}
         </h3>
 
-        {/* Phone */}
-        <div className="flex items-center gap-2 mt-2 text-sm font-semibold text-slate-700">
-          <Phone className="w-4 h-4 text-terracotta" />
-          <span className="font-mono">{contact.phone}</span>
+        <div className="flex items-center gap-2 mt-2 text-[14px] text-[#1F1B16]">
+          <span className="w-6 h-6 rounded-[6px] bg-[#FDECEC] text-[#B8332A] flex items-center justify-center shrink-0">
+            <Phone className="w-3.5 h-3.5" strokeWidth={1.6} />
+          </span>
+          <span className="font-mono font-medium tabular-nums">{contact.phone}</span>
         </div>
 
-        {/* Notification channels */}
-        <div className="flex items-center gap-2 mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+        <div className="flex items-center gap-2 mt-3 pt-3 border-t border-[rgba(31,27,22,0.08)] text-[12px] text-[#5E554A]">
           {contact.notifyBySms && (
-            <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200">
-              <MessageSquare className="w-3 h-3" /> SMS Alerts
+            <span className="inline-flex items-center gap-1 bg-[#E7F7EE] text-[#115E31] font-medium px-2 py-0.5 rounded-[5px]">
+              <MessageSquare className="w-3 h-3" strokeWidth={1.6} />
+              SMS alerts
             </span>
           )}
           {contact.notifyByEmail && contact.email && (
-            <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-200">
-              <Mail className="w-3 h-3" /> Email
+            <span className="inline-flex items-center gap-1 bg-[#F8EAF1] text-[#7C2D56] font-medium px-2 py-0.5 rounded-[5px]">
+              <Mail className="w-3 h-3" strokeWidth={1.6} />
+              Email
             </span>
           )}
         </div>
       </div>
 
-      {/* Actions */}
-      <div className="flex items-center justify-between pt-4 mt-3 border-t border-slate-100">
+      <div className="flex items-center justify-between pt-3 mt-3 border-t border-[rgba(31,27,22,0.08)]">
         <a
           href={`tel:${contact.phone}`}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-terracotta hover:text-terracotta-dark"
+          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0E4D52] hover:text-[#15803D]"
         >
-          <Phone className="w-3.5 h-3.5" /> Direct Call
+          <Phone className="w-3.5 h-3.5" strokeWidth={1.6} />
+          <span>Direct call</span>
         </a>
 
         <button
@@ -86,9 +74,9 @@ export function ContactCard({ contact, index, onDelete }: ContactCardProps) {
           disabled={isDeleting}
           type="button"
           aria-label={`Delete contact ${contact.name}`}
-          className="text-slate-400 hover:text-rose-600 transition-colors p-1 rounded-lg disabled:opacity-50"
+          className="text-[#6E655A] hover:text-[#B8332A] p-1 rounded-[6px] disabled:opacity-50 cursor-pointer"
         >
-          <Trash2 className="w-4 h-4" />
+          <Trash2 className="w-4 h-4" strokeWidth={1.5} />
         </button>
       </div>
     </div>

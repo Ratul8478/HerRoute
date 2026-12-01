@@ -92,6 +92,30 @@ export const GOOGLE_MAPS_DARK_STYLE: google.maps.MapTypeStyle[] = [
 ];
 
 /**
+ * Crisp daylight "Live Clear" Google Maps style emphasizing houses,
+ * building footprints, residential streets, and emergency POIs.
+ */
+export const GOOGLE_MAPS_CLEAR_LIVE_STYLE: google.maps.MapTypeStyle[] = [
+  { featureType: "landscape.natural", elementType: "geometry", stylers: [{ color: "#F7F3EA" }] },
+  { featureType: "landscape.man_made", elementType: "geometry.fill", stylers: [{ color: "#EAE3D5" }, { visibility: "on" }] },
+  { featureType: "landscape.man_made", elementType: "geometry.stroke", stylers: [{ color: "#B8AE9B" }, { weight: 1 }, { visibility: "on" }] },
+  { featureType: "poi.park", elementType: "geometry.fill", stylers: [{ color: "#D6EBD8" }] },
+  { featureType: "poi.park", elementType: "labels.text.fill", stylers: [{ color: "#14532D" }] },
+  { featureType: "poi.medical", elementType: "labels", stylers: [{ visibility: "on" }] },
+  { featureType: "poi.government", elementType: "labels", stylers: [{ visibility: "on" }] },
+  { featureType: "road.local", elementType: "geometry.fill", stylers: [{ color: "#FFFFFF" }] },
+  { featureType: "road.local", elementType: "geometry.stroke", stylers: [{ color: "#CFC6B6" }, { weight: 0.8 }] },
+  { featureType: "road.arterial", elementType: "geometry.fill", stylers: [{ color: "#FFFFFF" }] },
+  { featureType: "road.arterial", elementType: "geometry.stroke", stylers: [{ color: "#C3B9A6" }] },
+  { featureType: "road.highway", elementType: "geometry.fill", stylers: [{ color: "#FDE68A" }] },
+  { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#D97706" }] },
+  { featureType: "road", elementType: "labels.text.fill", stylers: [{ color: "#1F1B16" }] },
+  { featureType: "transit.station", elementType: "labels", stylers: [{ visibility: "on" }] },
+  { featureType: "water", elementType: "geometry.fill", stylers: [{ color: "#B5DCF2" }] },
+  { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#0E4D52" }] },
+];
+
+/**
  * Generate standalone SVG Data URI for Google Maps Markers
  */
 export function getMarkerSvgIcon(
@@ -164,32 +188,36 @@ export function getMarkerSvgIcon(
  */
 export function buildInfoWindowHtml(resource: NearbyResource): string {
   const is24x7Badge = resource.isOpen24x7
-    ? `<span style="background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; margin-left: 6px;">24/7 OPEN</span>`
+    ? `<span style="background: #E7F7EE; color: #115E31; border: 1px solid rgba(21, 128, 61, 0.25); padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 600; margin-left: 6px;">24/7 Open</span>`
     : "";
 
   const verifiedBadge = resource.verifiedByTeam
-    ? `<span style="background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700;">VERIFIED</span>`
+    ? `<span style="background: #E6F4F4; color: #0E4D52; border: 1px solid rgba(14, 77, 82, 0.25); padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 600;">Verified</span>`
     : "";
 
   const safeLat = Number.isFinite(resource.latitude) ? Number(resource.latitude).toFixed(6) : "0";
   const safeLng = Number.isFinite(resource.longitude) ? Number(resource.longitude).toFixed(6) : "0";
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${safeLat},${safeLng}`;
+  const streetViewUrl = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${safeLat},${safeLng}`;
   const safeTel = resource.phonePrimary.replace(/[^0-9+*#-]/g, "");
 
   return `
-    <div style="font-family: system-ui, -apple-system, sans-serif; background: #111827; color: #f3f4f6; padding: 12px; border-radius: 12px; max-width: 260px; line-height: 1.4; border: 1px solid #374151;">
+    <div style="font-family: system-ui, -apple-system, sans-serif; background: #FFFFFF; color: #1F1B16; padding: 12px; border-radius: 10px; max-width: 270px; line-height: 1.45; border: 1px solid rgba(14, 77, 82, 0.18); border-top: 3px solid #0E4D52;">
       <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 6px;">
         ${verifiedBadge}
         ${is24x7Badge}
       </div>
-      <h4 style="margin: 0 0 4px 0; font-size: 14px; font-weight: 700; color: #ffffff;">${escapeHtml(resource.name)}</h4>
-      <p style="margin: 0 0 8px 0; font-size: 11px; color: #9ca3af;">${escapeHtml(resource.address)}</p>
-      <div style="display: flex; gap: 6px; margin-top: 8px;">
-        <a href="tel:${safeTel}" style="flex: 1; text-align: center; background: #e11d48; color: #ffffff; text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;">
-          📞 Call ${escapeHtml(resource.phonePrimary)}
+      <h4 style="margin: 0 0 4px 0; font-size: 13px; font-weight: 600; color: #1F1B16;">${escapeHtml(resource.name)}</h4>
+      <p style="margin: 0 0 10px 0; font-size: 11px; color: #5E554A;">${escapeHtml(resource.address)}</p>
+      <div style="display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap;">
+        <a href="tel:${safeTel}" style="flex: 1; text-align: center; background: #B8332A; color: #FFFFFF; text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;">
+          Call ${escapeHtml(resource.phonePrimary)}
         </a>
-        <a href="${directionsUrl}" target="_blank" rel="noopener noreferrer" style="background: #1f2937; color: #60a5fa; border: 1px solid #374151; text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;">
-          Directions ↗
+        <a href="${directionsUrl}" target="_blank" rel="noopener noreferrer" style="background: #0E4D52; color: #FFFFFF; text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 500;">
+          Directions
+        </a>
+        <a href="${streetViewUrl}" target="_blank" rel="noopener noreferrer" style="background: #EAEFFA; color: #1E3A6E; border: 1px solid rgba(43, 76, 140, 0.25); text-decoration: none; padding: 6px 8px; border-radius: 6px; font-size: 11px; font-weight: 500;">
+          Street View
         </a>
       </div>
     </div>
@@ -201,13 +229,13 @@ export function buildInfoWindowHtml(resource: NearbyResource): string {
  */
 export function buildReportInfoWindowHtml(report: NearbySafetyReport): string {
   return `
-    <div style="font-family: system-ui, -apple-system, sans-serif; background: #181102; color: #fde68a; padding: 12px; border-radius: 12px; max-width: 250px; line-height: 1.4; border: 1px solid #b45309;">
-      <span style="background: rgba(217, 119, 6, 0.2); color: #fbbf24; border: 1px solid #d97706; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700;">
-        ⚠️ CAUTION REPORT
+    <div style="font-family: system-ui, -apple-system, sans-serif; background: #FFFFFF; color: #1F1B16; padding: 12px; border-radius: 10px; max-width: 255px; line-height: 1.45; border: 1px solid rgba(217, 119, 6, 0.35); border-top: 3px solid #D97706;">
+      <span style="background: #FEF3DC; color: #92400E; border: 1px solid rgba(217, 119, 6, 0.3); padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 600;">
+        Caution report
       </span>
-      <h4 style="margin: 6px 0 4px 0; font-size: 13px; font-weight: 700; color: #fef3c7;">${escapeHtml(report.title)}</h4>
-      <p style="margin: 0 0 6px 0; font-size: 11px; color: #fcd34d;">${escapeHtml(report.description)}</p>
-      <p style="margin: 0; font-size: 10px; color: #d97706;">Reported by verified traveler • ${new Date(report.createdAt).toLocaleDateString()}</p>
+      <h4 style="margin: 6px 0 4px 0; font-size: 13px; font-weight: 600; color: #1F1B16;">${escapeHtml(report.title)}</h4>
+      <p style="margin: 0 0 6px 0; font-size: 11px; color: #5E554A;">${escapeHtml(report.description)}</p>
+      <p style="margin: 0; font-size: 10px; color: #6E655A;">Verified traveler report &middot; ${new Date(report.createdAt).toLocaleDateString()}</p>
     </div>
   `;
 }

@@ -1,33 +1,163 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-terracotta: #B8332A;
+  --color-terracotta-dark: #9B271F;
+  --color-terracotta-tint: #FDECEC;
+
+  --color-peacock: #0E4D52;
+  --color-peacock-deep: #09363A;
+  --color-peacock-bright: #0F6D72;
+  --color-peacock-tint: #E6F4F4;
+
+  --color-marigold: #D97706;
+  --color-marigold-tint: #FEF3DC;
+
+  --color-indigo-royal: #2B4C8C;
+  --color-indigo-tint: #EAEFFA;
+
+  --color-emerald-deep: #15803D;
+  --color-emerald-tint: #E7F7EE;
+
+  --color-plum: #7C2D56;
+  --color-plum-tint: #F8EAF1;
+
+  --color-paper: #F5EFE6;
+  --color-card: #FFFFFF;
+  --color-raised: #EFE9DF;
+  --color-well: #E7E0D3;
+  --color-ink: #1F1B16;
+  --color-ink-secondary: #5E554A;
+  --color-ink-muted: #6E655A;
+}
+
 @layer base {
   :root {
-    --background: #090D16;
-    --surface: #111827;
-    --surface-raised: #1F2937;
-    --surface-border: #374151;
+    --background: #F5EFE6;
+    --sidebar: #0E4D52;
+    --sidebar-deep: #09363A;
+    --surface: #FFFFFF;
+    --surface-raised: #EFE9DF;
+    --surface-well: #E7E0D3;
+    --surface-border: rgba(31, 27, 22, 0.1);
+    --surface-border-strong: rgba(31, 27, 22, 0.18);
 
-    --text-primary: #F9FAFB;
-    --text-secondary: #9CA3AF;
-    --text-muted: #6B7280;
+    --text-primary: #1F1B16;
+    --text-secondary: #5E554A;
+    --text-muted: #6E655A;
 
-    --brand-primary: #BE123C;
-    --brand-primary-hover: #E11D48;
-    --brand-glow: rgba(190, 18, 60, 0.2);
+    --brand-primary: #B8332A;
+    --brand-primary-hover: #9B271F;
+    --brand-ink: #99261E;
+    --brand-tint: #FDECEC;
 
-    --safety-safe: #059669;
-    --safety-safe-bg: #064E3B;
+    --peacock-primary: #0F6D72;
+    --peacock-deep: #0E4D52;
+    --peacock-tint: #E6F4F4;
+
+    --safety-safe: #15803D;
+    --safety-safe-tint: #E7F7EE;
     --safety-warning: #D97706;
-    --safety-warning-bg: #78350F;
+    --safety-warning-tint: #FEF3DC;
     --safety-alert: #DC2626;
-    --safety-alert-bg: #7F1D1D;
+    --safety-alert-tint: #FDECEC;
+
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html {
+    background-color: var(--background);
+    color: var(--text-primary);
+    color-scheme: light;
   }
 
   body {
     background-color: var(--background);
     color: var(--text-primary);
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    font-family: var(--font-sans);
     min-height: 100vh;
     overflow-x: hidden;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.card-paper {
+  background-color: var(--surface);
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 2px 6px rgba(14, 77, 82, 0.05);
+}
+
+.card-raised {
+  background-color: var(--surface-raised);
+  border: 1px solid var(--surface-border);
+}
+
+@keyframes heroEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero-enter {
+  animation: heroEnter 420ms var(--ease-out) both;
+}
+
+.animate-stagger-1 {
+  animation: heroEnter 440ms var(--ease-out) 60ms both;
+}
+
+.animate-stagger-2 {
+  animation: heroEnter 460ms var(--ease-out) 130ms both;
+}
+
+.animate-stagger-3 {
+  animation: heroEnter 480ms var(--ease-out) 200ms both;
+}
+
+@keyframes panelFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-panel-switch {
+  animation: panelFadeSlide 280ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-enter,
+  .animate-stagger-1,
+  .animate-stagger-2,
+  .animate-stagger-3,
+  .animate-panel-switch {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-enter {
+    animation: none;
   }
 }

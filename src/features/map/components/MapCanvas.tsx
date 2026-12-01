@@ -5,6 +5,7 @@ import { setOptions, importLibrary } from "@googlemaps/js-api-loader";
 import type { NearbyResource, NearbySafetyReport, MapLayerState } from "../types";
 import {
   GOOGLE_MAPS_DARK_STYLE,
+  GOOGLE_MAPS_CLEAR_LIVE_STYLE,
   getMarkerSvgIcon,
   buildInfoWindowHtml,
   buildReportInfoWindowHtml,
@@ -15,7 +16,12 @@ import {
   Compass,
   AlertTriangle,
   RefreshCw,
+  Home,
+  Car,
+  Search,
 } from "lucide-react";
+
+const DEFAULT_CENTER: [number, number] = [75.7873, 26.9124];
 
 interface MapCanvasProps {
   resources: NearbyResource[];
@@ -23,11 +29,14 @@ interface MapCanvasProps {
   layers: MapLayerState;
   userLocation: { latitude: number; longitude: number } | null;
   onSelectResource: (resource: NearbyResource) => void;
-  center?: [number, number]; // [lng, lat]
+  onLocationSelect?: (lat: number, lng: number, label: string) => void;
+  isFollowing?: boolean;
+  center?: [number, number];
   zoom?: number;
+  radiusMeters?: number;
 }
 
-type MapThemeMode = "dark" | "standard" | "satellite";
+type MapThemeMode = "clear" | "standard" | "dark" | "satellite";
 
 export function MapCanvas({
   resources,
@@ -35,33 +44,44 @@ export function MapCanvas({
   layers,
   userLocation,
   onSelectResource,
-  center = [75.7873, 26.9124], // Default: Jaipur [lng, lat]
-  zoom = 13,
+  onLocationSelect,
+  isFollowing = false,
+  center = DEFAULT_CENTER,
+  zoom = 16,
+  radiusMeters = 10000,
 }: MapCanvasProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const mapInstanceRef = useRef<google.maps.Map | null>(null);
   const infoWindowRef = useRef<google.maps.InfoWindow | null>(null);
+  const trafficLayerRef = useRef<google.maps.TrafficLayer | null>(null);
+  const radiusCircleRef = useRef<google.maps.Circle | null>(null);
   const markersRef = useRef<google.maps.Marker[]>([]);
   const userMarkerRef = useRef<google.maps.Marker | null>(null);
   const userCircleRef = useRef<google.maps.Circle | null>(null);
+  const onSelectResourceRef = useRef(onSelectResource);
+  const onLocationSelectRef = useRef(onLocationSelect);
+
+  onSelectResourceRef.current = onSelectResource;
+  onLocationSelectRef.current = onLocationSelect;
 
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [activeTheme, setActiveTheme] = useState<MapThemeMode>("dark");
+  const [activeTheme, setActiveTheme] = useState<MapThemeMode>("clear");
+  const [showTraffic, setShowTraffic] = useState(false);
 
   const apiKey =
     process.env.NEXT_PUBLIC_MAPS_API_KEY ||
     process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ||
     "";
 
-  // Initialize Google Maps instance using official importLibrary API
   useEffect(() => {
     let isCancelled = false;
 
     if (!mapContainerRef.current) return;
 
     if (!apiKey) {
-      setLoadError("Google Maps API key is missing. Please check NEXT_PUBLIC_MAPS_API_KEY in .env.local.");
+      setLoadError("Google Maps API key is missing. Check NEXT_PUBLIC_MAPS_API_KEY.");
       setIsLoading(false);
       return;
     }
@@ -71,37 +91,56 @@ export function MapCanvas({
 
     async function initGoogleMap() {
       try {
-        setOptions({
-          key: apiKey,
-          v: "weekly",
-        });
+        setOptions({ key: apiKey, v: "weekly" });
 
         const mapsLib = (await importLibrary("maps")) as google.maps.MapsLibrary;
         await importLibrary("marker");
 
         if (isCancelled || !mapContainerRef.current) return;
 
-        const initialCenter = { lat: center[1], lng: center[0] };
-
         const map = new mapsLib.Map(mapContainerRef.current, {
-          center: initialCenter,
-          zoom: zoom,
+          center: { lat: center[1], lng: center[0] },
+          zoom,
+          tilt: 45,
           mapTypeId: mapsLib.MapTypeId.ROADMAP,
-          styles: GOOGLE_MAPS_DARK_STYLE,
+          styles: GOOGLE_MAPS_CLEAR_LIVE_STYLE,
           disableDefaultUI: false,
+          mapTypeControl: false,
           zoomControl: true,
-          streetViewControl: true, // Vital for female solo travelers to inspect lighting & surroundings
+          streetViewControl: true,
           fullscreenControl: true,
+          scaleControl: true,
           gestureHandling: "greedy",
-          backgroundColor: "#111827",
-        });
-
-        const infoWindow = new mapsLib.InfoWindow({
-          maxWidth: 320,
+          backgroundColor: "#EFE9DF",
         });
 
         mapInstanceRef.current = map;
-        infoWindowRef.current = infoWindow;
+        infoWindowRef.current = new mapsLib.InfoWindow({ maxWidth: 320 });
+        trafficLayerRef.current = new mapsLib.TrafficLayer();
+
+        // Bind Google Places Autocomplete for live street/colony/city search across India
+        try {
+          const placesLib = (await importLibrary("places")) as google.maps.PlacesLibrary;
+          if (!isCancelled && searchInputRef.current && placesLib?.Autocomplete) {
+            const autocomplete = new placesLib.Autocomplete(searchInputRef.current, {
+              componentRestrictions: { country: "in" },
+              fields: ["geometry", "name", "formatted_address"],
+            });
+            autocomplete.addListener("place_changed", () => {
+              const place = autocomplete.getPlace();
+              const loc = place.geometry?.location;
+              if (!loc) return;
+              const lat = loc.lat();
+              const lng = loc.lng();
+              map.panTo({ lat, lng });
+              map.setZoom(17);
+              onLocationSelectRef.current?.(lat, lng, place.name || place.formatted_address || "Selected location");
+            });
+          }
+        } catch {
+          // Graceful fallback if Places API is not enabled on the key
+        }
+
         setIsLoading(false);
       } catch (err: unknown) {
         if (isCancelled) return;
@@ -116,9 +155,15 @@ export function MapCanvas({
 
     return () => {
       isCancelled = true;
-      if (markersRef.current) {
-        markersRef.current.forEach((m) => m.setMap(null));
-        markersRef.current = [];
+      markersRef.current.forEach((m) => m.setMap(null));
+      markersRef.current = [];
+      if (trafficLayerRef.current) {
+        trafficLayerRef.current.setMap(null);
+        trafficLayerRef.current = null;
+      }
+      if (radiusCircleRef.current) {
+        radiusCircleRef.current.setMap(null);
+        radiusCircleRef.current = null;
       }
       if (userMarkerRef.current) {
         userMarkerRef.current.setMap(null);
@@ -132,44 +177,77 @@ export function MapCanvas({
     };
   }, [apiKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Handle Map Theme Changes (Dark Night Mode / Standard Road / Satellite)
   const handleSwitchTheme = (mode: MapThemeMode) => {
     const map = mapInstanceRef.current;
     if (!map || typeof window === "undefined" || !window.google?.maps) return;
 
     setActiveTheme(mode);
-
-    if (mode === "dark") {
+    if (mode === "clear") {
       map.setMapTypeId(google.maps.MapTypeId.ROADMAP);
-      map.setOptions({ styles: GOOGLE_MAPS_DARK_STYLE });
+      map.setOptions({ styles: GOOGLE_MAPS_CLEAR_LIVE_STYLE, tilt: 45 });
+      if ((map.getZoom() ?? 13) < 16) map.setZoom(17);
+    } else if (mode === "dark") {
+      map.setMapTypeId(google.maps.MapTypeId.ROADMAP);
+      map.setOptions({ styles: GOOGLE_MAPS_DARK_STYLE, tilt: 0 });
     } else if (mode === "standard") {
       map.setMapTypeId(google.maps.MapTypeId.ROADMAP);
-      map.setOptions({ styles: null });
-    } else if (mode === "satellite") {
+      map.setOptions({ styles: null, tilt: 0 });
+    } else {
       map.setMapTypeId(google.maps.MapTypeId.HYBRID);
-      map.setOptions({ styles: null });
+      map.setOptions({ styles: null, tilt: 45 });
+      if ((map.getZoom() ?? 13) < 16) map.setZoom(17);
     }
   };
 
-  // Pan to center when center coordinates change
+  const handleToggleTraffic = () => {
+    const map = mapInstanceRef.current;
+    const traffic = trafficLayerRef.current;
+    if (!map || !traffic) return;
+    const next = !showTraffic;
+    traffic.setMap(next ? map : null);
+    setShowTraffic(next);
+  };
+
+  const centerLng = center[0];
+  const centerLat = center[1];
+
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
-    const target = { lat: center[1], lng: center[0] };
-    map.panTo(target);
-  }, [center]);
+    map.panTo({ lat: centerLat, lng: centerLng });
+  }, [centerLat, centerLng]);
 
-  // Update Resources & Reports Markers
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || typeof window === "undefined" || !window.google?.maps) return;
+
+    const circleCenter = { lat: centerLat, lng: centerLng };
+    if (!radiusCircleRef.current) {
+      radiusCircleRef.current = new google.maps.Circle({
+        map,
+        center: circleCenter,
+        radius: radiusMeters,
+        clickable: false,
+        fillColor: "#0E4D52",
+        fillOpacity: 0.05,
+        strokeColor: "#0E4D52",
+        strokeOpacity: 0.35,
+        strokeWeight: 1.5,
+      });
+    } else {
+      radiusCircleRef.current.setCenter(circleCenter);
+      radiusCircleRef.current.setRadius(radiusMeters);
+    }
+  }, [centerLat, centerLng, radiusMeters, isLoading]);
+
   useEffect(() => {
     const map = mapInstanceRef.current;
     const infoWindow = infoWindowRef.current;
     if (!map || typeof window === "undefined" || !window.google?.maps) return;
 
-    // Clear existing resource and report markers
     markersRef.current.forEach((m) => m.setMap(null));
     markersRef.current = [];
 
-    // Filter and add resources
     resources.forEach((resource) => {
       const isPolice =
         resource.resourceType === "police_station" ||
@@ -188,7 +266,7 @@ export function MapCanvas({
 
       const marker = new google.maps.Marker({
         position: { lat: resource.latitude, lng: resource.longitude },
-        map: map,
+        map,
         title: resource.name,
         icon: {
           url: markerIcon.url,
@@ -199,51 +277,43 @@ export function MapCanvas({
       });
 
       marker.addListener("click", () => {
-        onSelectResource(resource);
+        onSelectResourceRef.current(resource);
         if (infoWindow) {
           infoWindow.setContent(buildInfoWindowHtml(resource));
-          infoWindow.open({
-            anchor: marker,
-            map: map,
-          });
+          infoWindow.open({ anchor: marker, map });
         }
       });
 
       markersRef.current.push(marker);
     });
 
-    // Add hazard community reports
     if (layers.hazards) {
       reports.forEach((report) => {
         const hazardIcon = getMarkerSvgIcon("hazard");
 
         const marker = new google.maps.Marker({
           position: { lat: report.latitude, lng: report.longitude },
-          map: map,
+          map,
           title: report.title,
           icon: {
             url: hazardIcon.url,
             scaledSize: new google.maps.Size(hazardIcon.size[0], hazardIcon.size[1]),
-            anchor: new google.maps.Point(hazardIcon.anchor[0], hazardIcon.anchor[1]),
+            anchor: new google.maps.Point(hazardIcon.anchor[0], markerIconAnchor(hazardIcon)),
           },
         });
 
         marker.addListener("click", () => {
           if (infoWindow) {
             infoWindow.setContent(buildReportInfoWindowHtml(report));
-            infoWindow.open({
-              anchor: marker,
-              map: map,
-            });
+            infoWindow.open({ anchor: marker, map });
           }
         });
 
         markersRef.current.push(marker);
       });
     }
-  }, [resources, reports, layers, onSelectResource]);
+  }, [resources, reports, layers]);
 
-  // Update User Location Pulsing Pin
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map || typeof window === "undefined" || !window.google?.maps) return;
@@ -266,8 +336,8 @@ export function MapCanvas({
     if (!userMarkerRef.current) {
       userMarkerRef.current = new google.maps.Marker({
         position: pos,
-        map: map,
-        title: "Your Current Location",
+        map,
+        title: "Your current location",
         zIndex: 9999,
         icon: {
           url: userIcon.url,
@@ -277,24 +347,25 @@ export function MapCanvas({
       });
 
       userCircleRef.current = new google.maps.Circle({
-        map: map,
+        map,
         center: pos,
         radius: 350,
-        fillColor: "#f43f5e",
-        fillOpacity: 0.15,
-        strokeColor: "#f43f5e",
+        fillColor: "#B8332A",
+        fillOpacity: 0.14,
+        strokeColor: "#B8332A",
         strokeOpacity: 0.5,
         strokeWeight: 1.5,
       });
     } else {
       userMarkerRef.current.setPosition(pos);
-      if (userCircleRef.current) {
-        userCircleRef.current.setCenter(pos);
-      }
+      if (userCircleRef.current) userCircleRef.current.setCenter(pos);
     }
-  }, [userLocation]);
 
-  // Auto-resize handler
+    if (isFollowing) {
+      map.panTo(pos);
+    }
+  }, [userLocation, isFollowing]);
+
   useEffect(() => {
     if (!mapContainerRef.current) return;
     const observer = new ResizeObserver(() => {
@@ -307,76 +378,122 @@ export function MapCanvas({
   }, []);
 
   return (
-    <div className="relative w-full h-full min-h-[500px] overflow-hidden rounded-2xl bg-[#0c101b] border border-gray-800">
-      {/* Google Maps Viewport Container */}
+    <div className="relative w-full h-full min-h-[500px] overflow-hidden rounded-[12px] bg-[#EFE9DF] border border-[rgba(31,27,22,0.1)]">
       <div ref={mapContainerRef} className="w-full h-full min-h-[500px]" />
 
-      {/* Floating Map Theme / Layer Toggles (Dark Safety, Standard Road, Satellite) */}
-      <div className="absolute bottom-4 left-4 z-10 flex items-center gap-1.5 bg-[#111827]/90 backdrop-blur-md border border-gray-700/80 p-1 rounded-xl shadow-2xl">
+      {/* Live Google Places Search (India) — responsive across mobile, tablet & desktop */}
+      <div className="flex items-center absolute top-15 sm:top-3 left-3 right-3 sm:left-auto sm:right-14 z-10 sm:w-72 bg-[#FFFFFF]/96 backdrop-blur-sm border border-[#0E4D52]/25 rounded-[10px] shadow-[0_8px_20px_rgba(14,77,82,0.14)] px-3 h-9.5">
+        <Search className="w-3.5 h-3.5 text-[#0E4D52] shrink-0 mr-2" strokeWidth={1.7} />
+        <input
+          ref={searchInputRef}
+          type="text"
+          aria-label="Search any street, colony, or landmark in India"
+          placeholder="Search street, colony, or city..."
+          className="w-full bg-transparent text-[12.5px] text-[#1F1B16] placeholder-[#6E655A] focus:outline-none"
+        />
+      </div>
+
+      {/* Map Mode & Live Traffic Switcher */}
+      <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-10 max-w-[calc(100%-1.5rem)] overflow-x-auto flex items-center gap-1 bg-[#FFFFFF]/96 backdrop-blur-sm border border-[#0E4D52]/20 p-1 rounded-[10px] shadow-[0_8px_24px_rgba(14,77,82,0.12)]">
         <button
-          onClick={() => handleSwitchTheme("dark")}
-          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-            activeTheme === "dark"
-              ? "bg-rose-600 text-white shadow-md shadow-rose-950"
-              : "text-gray-300 hover:text-white hover:bg-gray-800"
+          type="button"
+          onClick={() => handleSwitchTheme("clear")}
+          className={`flex items-center gap-1.5 h-7.5 px-2.5 rounded-[6px] text-[12px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
+            activeTheme === "clear"
+              ? "bg-[#0E4D52] text-[#FFFFFF]"
+              : "text-[#5E554A] hover:text-[#0E4D52]"
           }`}
-          title="HerRoute Night Safety Mode"
+          title="Live Clear street, house & building view"
         >
-          <Compass className="w-3.5 h-3.5" />
-          <span>Safety Dark</span>
+          <Home className="w-3.5 h-3.5" strokeWidth={1.6} />
+          <span>Live Clear</span>
         </button>
 
         <button
+          type="button"
           onClick={() => handleSwitchTheme("standard")}
-          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 h-7.5 px-2.5 rounded-[6px] text-[12px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
             activeTheme === "standard"
-              ? "bg-rose-600 text-white shadow-md shadow-rose-950"
-              : "text-gray-300 hover:text-white hover:bg-gray-800"
+              ? "bg-[#0E4D52] text-[#FFFFFF]"
+              : "text-[#5E554A] hover:text-[#0E4D52]"
           }`}
-          title="Google Roadmap View"
         >
-          <MapIcon className="w-3.5 h-3.5" />
+          <MapIcon className="w-3.5 h-3.5" strokeWidth={1.6} />
           <span>Roadmap</span>
         </button>
 
         <button
-          onClick={() => handleSwitchTheme("satellite")}
-          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-            activeTheme === "satellite"
-              ? "bg-rose-600 text-white shadow-md shadow-rose-950"
-              : "text-gray-300 hover:text-white hover:bg-gray-800"
+          type="button"
+          onClick={() => handleSwitchTheme("dark")}
+          className={`flex items-center gap-1.5 h-7.5 px-2.5 rounded-[6px] text-[12px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
+            activeTheme === "dark"
+              ? "bg-[#0E4D52] text-[#FFFFFF]"
+              : "text-[#5E554A] hover:text-[#0E4D52]"
           }`}
-          title="Google Satellite & Aerial Imagery"
         >
-          <Satellite className="w-3.5 h-3.5" />
-          <span>Satellite</span>
+          <Compass className="w-3.5 h-3.5" strokeWidth={1.6} />
+          <span>Night</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleSwitchTheme("satellite")}
+          className={`flex items-center gap-1.5 h-7.5 px-2.5 rounded-[6px] text-[12px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
+            activeTheme === "satellite"
+              ? "bg-[#0E4D52] text-[#FFFFFF]"
+              : "text-[#5E554A] hover:text-[#0E4D52]"
+          }`}
+          title="Aerial 3D houses & satellite view"
+        >
+          <Satellite className="w-3.5 h-3.5" strokeWidth={1.6} />
+          <span>Satellite 3D</span>
+        </button>
+
+        <span className="h-4 w-px bg-[rgba(31,27,22,0.12)] mx-0.5 shrink-0" aria-hidden="true" />
+
+        <button
+          type="button"
+          onClick={handleToggleTraffic}
+          className={`flex items-center gap-1.5 h-7.5 px-2.5 rounded-[6px] text-[12px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
+            showTraffic
+              ? "bg-[#15803D] text-[#FFFFFF]"
+              : "text-[#5E554A] hover:text-[#15803D]"
+          }`}
+          title="Toggle live Google Maps traffic overlay"
+        >
+          <Car className="w-3.5 h-3.5" strokeWidth={1.6} />
+          <span>Traffic</span>
         </button>
       </div>
 
-      {/* Loading State Overlay */}
       {isLoading && (
-        <div className="absolute inset-0 bg-[#0c101b]/85 backdrop-blur-sm flex flex-col items-center justify-center z-20 text-gray-300">
-          <RefreshCw className="w-8 h-8 text-rose-500 animate-spin mb-3" />
-          <p className="text-sm font-bold text-white tracking-wide">Loading Official Google Maps...</p>
-          <p className="text-xs text-gray-400 mt-1">Connecting to Google Maps JavaScript API</p>
+        <div className="absolute inset-0 bg-[#F7F4EE]/90 backdrop-blur-sm flex flex-col items-center justify-center z-20 text-[#5E554A]">
+          <RefreshCw className="w-6 h-6 text-[#B8332A] animate-spin mb-3" strokeWidth={1.5} />
+          <p className="text-[14px] font-medium text-[#1F1B16]">Loading Google Maps</p>
+          <p className="text-[12px] text-[#6E655A] mt-1">Initializing safety corridor layers</p>
         </div>
       )}
 
-      {/* Error Overlay */}
       {loadError && (
-        <div className="absolute inset-0 bg-[#0c101b]/95 backdrop-blur-md flex flex-col items-center justify-center z-30 p-6 text-center">
-          <AlertTriangle className="w-12 h-12 text-rose-500 mb-3" />
-          <h3 className="text-lg font-bold text-white mb-2">Google Maps Initialization Error</h3>
-          <p className="text-sm text-gray-300 max-w-md mb-4">{loadError}</p>
+        <div className="absolute inset-0 bg-[#FDFBF7]/95 flex flex-col items-center justify-center z-30 p-6 text-center">
+          <AlertTriangle className="w-8 h-8 text-[#B8332A] mb-3" strokeWidth={1.5} />
+          <h3 className="text-[16px] font-medium text-[#1F1B16] mb-1.5">
+            Unable to initialize map
+          </h3>
+          <p className="text-[13.5px] text-[#5E554A] max-w-md mb-4">{loadError}</p>
           <button
             onClick={() => window.location.reload()}
-            className="flex items-center gap-2 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-all cursor-pointer"
+            className="flex items-center gap-2 h-9 px-4 bg-[#1F1B16] hover:bg-[#332D25] text-[#FDFBF7] text-[13px] font-medium rounded-[8px] transition-[background-color] duration-150 cursor-pointer"
           >
-            <RefreshCw className="w-4 h-4" />
-            <span>Reload Page</span>
+            <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <span>Reload page</span>
           </button>
         </div>
       )}
     </div>
   );
+}
+
+function markerIconAnchor(icon: { anchor: [number, number] }) {
+  return icon.anchor[1];
 }

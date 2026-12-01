@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Navigation, MapPin, Send, MessageSquare, Copy, Check, AlertOctagon, RefreshCw } from "lucide-react";
+import { Navigation, MapPin, Send, MessageSquare, Copy, Check, AlertOctagon, RefreshCw, Camera, Download } from "lucide-react";
 import { generateSosMessageAction } from "../actions";
 import type { SosMessageData } from "../types";
 
@@ -12,10 +12,45 @@ export function EmergencySosSender() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [customNote, setCustomNote] = useState("");
+  const [evidencePhotoUrl, setEvidencePhotoUrl] = useState<string | null>(null);
+  const [capturingEvidence, setCapturingEvidence] = useState(false);
+
+  const captureEvidenceSnapshot = async () => {
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      setErrorMsg("Camera capture is unavailable on this browser. GPS SOS still works normally.");
+      return;
+    }
+
+    setCapturingEvidence(true);
+    setErrorMsg(null);
+    let stream: MediaStream | null = null;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+      const video = document.createElement("video");
+      video.srcObject = stream;
+      video.muted = true;
+      await video.play();
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        setEvidencePhotoUrl(canvas.toDataURL("image/jpeg", 0.85));
+      }
+    } catch {
+      setErrorMsg("Camera permission was denied or unavailable. GPS SOS alert is still ready.");
+    } finally {
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+      }
+      setCapturingEvidence(false);
+    }
+  };
 
   const detectLocationAndGenerate = () => {
     if (!navigator.geolocation) {
-      setErrorMsg("Geolocation is not supported by your browser. Please dial 112 directly.");
+      setErrorMsg("Geolocation is not supported by your browser. Dial 112 directly.");
       return;
     }
 
@@ -44,10 +79,9 @@ export function EmergencySosSender() {
           setErrorMsg(res.error.message);
         }
       },
-      (err) => {
+      () => {
         setLoadingLocation(false);
-        // Fallback to approximate default coordinates if permission denied or error
-        setErrorMsg("Unable to retrieve exact GPS location. Dial 112 directly or provide location manually.");
+        setErrorMsg("Unable to acquire exact GPS location. Dial 112 directly or share location manually.");
       },
       {
         enableHighAccuracy: true,
@@ -65,130 +99,159 @@ export function EmergencySosSender() {
   };
 
   return (
-    <div className="rounded-2xl border border-red-900/60 bg-gradient-to-br from-[#1c0d12] via-gray-900 to-[#120a10] p-5 shadow-2xl relative overflow-hidden">
-      <div className="absolute top-0 right-0 -mr-10 -mt-10 w-44 h-44 bg-rose-600/10 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="flex items-center gap-2.5 mb-3">
-        <span className="w-8 h-8 rounded-lg bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-400">
-          <AlertOctagon className="w-4 h-4" />
+    <div className="rounded-[14px] border border-[#B8332A]/25 border-t-[3px] border-t-[#B8332A] bg-[#FFFFFF] p-5 shadow-[0_2px_6px_rgba(184,51,42,0.06)]">
+      <div className="flex items-start gap-3 mb-4">
+        <span className="w-9 h-9 rounded-[8px] bg-[#FDECEC] border border-[#B8332A]/25 flex items-center justify-center text-[#B8332A] shrink-0 mt-0.5">
+          <AlertOctagon className="w-4.5 h-4.5" strokeWidth={1.6} />
         </span>
         <div>
-          <h3 className="font-bold text-white text-base">
-            Instant SOS Location Dispatch
-          </h3>
-          <p className="text-xs text-rose-300/80">
-            Send your live GPS coordinates & distress message to trusted contacts in 1 tap
+          <h2 className="font-medium text-[#1F1B16] text-[16px]">
+            SOS GPS location dispatch
+          </h2>
+          <p className="text-[13px] text-[#5E554A] mt-0.5">
+            Build an emergency SMS or WhatsApp message carrying your live GPS coordinates for trusted contacts
           </p>
         </div>
       </div>
 
       {errorMsg && (
-        <div className="mb-4 p-3 rounded-xl bg-red-950/60 border border-red-800 text-xs text-red-200">
+        <div className="mb-4 p-3 rounded-[8px] bg-[#FDECEC] border border-[#B8332A]/25 text-[13px] text-[#991B1B]">
           {errorMsg}
         </div>
       )}
 
-      {/* Action / Trigger State */}
       {!sosData ? (
         <div className="space-y-3">
-          <div className="p-3.5 rounded-xl bg-gray-900/80 border border-gray-800 text-xs text-gray-300 leading-relaxed">
-            When you tap below, HerRoute uses your phone&apos;s GPS to build an instant emergency message with a Google Maps pin ready to send via SMS or WhatsApp to your family or emergency contacts.
-          </div>
-
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <input
               type="text"
               value={customNote}
               onChange={(e) => setCustomNote(e.target.value)}
-              placeholder="Optional: What is happening? (e.g. Cab driver took wrong turn)"
+              placeholder="Optional situation note (e.g. cab vehicle number or route)"
               maxLength={140}
-              className="flex-1 bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-rose-500"
+              className="flex-1 h-10 bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3.5 text-[13.5px] text-[#1F1B16] placeholder-[#6E655A] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#B8332A]"
             />
-          </div>
 
-          <button
-            onClick={detectLocationAndGenerate}
-            disabled={loadingLocation}
-            className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-sm shadow-lg shadow-rose-950 transition cursor-pointer disabled:opacity-50"
-          >
-            {loadingLocation ? (
-              <>
-                <RefreshCw className="w-4 h-4 animate-spin" />
-                <span>Detecting Live GPS Location...</span>
-              </>
-            ) : (
-              <>
-                <Navigation className="w-4 h-4 fill-current" />
-                <span>Detect GPS & Prepare Emergency Alert</span>
-              </>
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={detectLocationAndGenerate}
+              disabled={loadingLocation}
+              className="h-10 px-4 rounded-[8px] bg-[#B8332A] hover:bg-[#9B271F] text-[#FFFFFF] font-medium text-[13.5px] inline-flex items-center justify-center gap-2 transition-[background-color] duration-150 cursor-pointer disabled:opacity-50 shrink-0"
+            >
+              {loadingLocation ? (
+                <>
+                  <RefreshCw className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+                  <span>Detecting GPS</span>
+                </>
+              ) : (
+                <>
+                  <Navigation className="w-4 h-4" strokeWidth={1.5} />
+                  <span>Prepare GPS alert</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       ) : (
-        <div className="space-y-4">
-          <div className="p-3.5 rounded-xl bg-gray-950 border border-rose-900/40 text-xs">
-            <div className="flex items-center justify-between text-gray-400 mb-1.5 font-medium">
-              <span className="flex items-center gap-1 text-emerald-400">
-                <MapPin className="w-3.5 h-3.5" />
-                GPS Locked: {coordinates?.lat.toFixed(5)}, {coordinates?.lng.toFixed(5)}
+        <div className="space-y-3.5">
+          <div className="p-3.5 rounded-[10px] bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.08)] text-[13px]">
+            <div className="flex items-center justify-between text-[#5E554A] mb-2">
+              <span className="flex items-center gap-1.5 font-mono text-[12px] text-[#15803D] tabular-nums">
+                <MapPin className="w-3.5 h-3.5" strokeWidth={1.5} />
+                GPS locked: {coordinates?.lat.toFixed(5)}, {coordinates?.lng.toFixed(5)}
               </span>
               {coordinates?.accuracy && (
-                <span className="text-gray-500 text-[11px]">
-                  Accuracy: ±{Math.round(coordinates.accuracy)}m
+                <span className="font-mono text-[11.5px] text-[#6E655A] tabular-nums">
+                  Accuracy ±{Math.round(coordinates.accuracy)}m
                 </span>
               )}
             </div>
-            <pre className="text-gray-200 font-mono text-[11px] whitespace-pre-wrap leading-relaxed bg-black/40 p-2.5 rounded-lg border border-gray-900">
+            <pre className="text-[#1F1B16] font-mono text-[12px] whitespace-pre-wrap leading-[1.55] bg-[#FDFBF7] p-3 rounded-[8px] border border-[rgba(31,27,22,0.08)]">
               {sosData.formattedSmsText}
             </pre>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <a
               href={sosData.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition shadow-md shadow-emerald-950"
+              className="h-9 px-4 rounded-[8px] bg-[#15803D] hover:bg-[#166534] text-[#FDFBF7] font-medium text-[13px] inline-flex items-center gap-2 transition-[background-color] duration-150"
             >
-              <Send className="w-3.5 h-3.5" />
+              <Send className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>Send WhatsApp</span>
             </a>
 
             <a
               href={sosData.smsUri}
-              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition shadow-md shadow-sky-950"
+              className="h-9 px-4 rounded-[8px] bg-[#1F1B16] hover:bg-[#332D25] text-[#FDFBF7] font-medium text-[13px] inline-flex items-center gap-2 transition-[background-color] duration-150"
             >
-              <MessageSquare className="w-3.5 h-3.5" />
+              <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>Send SMS</span>
             </a>
 
             <button
+              type="button"
               onClick={handleCopyAlert}
-              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold text-xs border border-gray-700 transition cursor-pointer"
+              className="h-9 px-3.5 rounded-[8px] bg-[#EFE9DF] hover:bg-[#E7E0D3] text-[#1F1B16] font-medium text-[13px] border border-[rgba(31,27,22,0.08)] inline-flex items-center gap-1.5 transition-[background-color] duration-150 cursor-pointer"
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-emerald-400">Copied!</span>
+                  <Check className="w-3.5 h-3.5 text-[#15803D]" strokeWidth={1.5} />
+                  <span className="text-[#15803D]">Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Copy Text</span>
+                  <Copy className="w-3.5 h-3.5 text-[#5E554A]" strokeWidth={1.5} />
+                  <span>Copy text</span>
                 </>
               )}
             </button>
-          </div>
 
-          <div className="flex justify-end">
             <button
-              onClick={detectLocationAndGenerate}
-              className="text-[11px] text-rose-400 hover:text-rose-300 flex items-center gap-1 transition cursor-pointer"
+              type="button"
+              onClick={captureEvidenceSnapshot}
+              disabled={capturingEvidence}
+              className="h-9 px-3.5 rounded-[8px] bg-[#FEF3DC] hover:bg-[#FDE68A] text-[#92400E] font-medium text-[13px] border border-[#D97706]/30 inline-flex items-center gap-1.5 transition-[background-color] duration-150 cursor-pointer disabled:opacity-50"
             >
-              <RefreshCw className="w-3 h-3" />
-              <span>Update GPS coordinates</span>
+              <Camera className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <span>{capturingEvidence ? "Capturing..." : "Capture photo evidence"}</span>
+            </button>
+
+            {evidencePhotoUrl && (
+              <a
+                href={evidencePhotoUrl}
+                download={`herroute-sos-evidence-${Date.now()}.jpg`}
+                className="h-9 px-3.5 rounded-[8px] bg-[#E6F4F4] hover:bg-[#D5ECEC] text-[#0E4D52] font-medium text-[13px] border border-[#0F6D72]/25 inline-flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <span>Save evidence (.jpg)</span>
+              </a>
+            )}
+
+            <button
+              type="button"
+              onClick={detectLocationAndGenerate}
+              className="ml-auto text-[12.5px] text-[#99261E] hover:text-[#1F1B16] font-medium inline-flex items-center gap-1 cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <span>Refresh GPS</span>
             </button>
           </div>
+
+          {evidencePhotoUrl && (
+            <div className="p-2.5 rounded-[10px] bg-[#FAF7F2] border border-[rgba(31,27,22,0.1)] flex items-center gap-3">
+              <img
+                src={evidencePhotoUrl}
+                alt="Captured SOS photo evidence"
+                className="w-16 h-12 object-cover rounded-[6px] border border-[rgba(31,27,22,0.15)]"
+              />
+              <div className="text-[12px] text-[#5E554A]">
+                <p className="font-semibold text-[#1F1B16]">Timestamped evidence snapshot ready</p>
+                <p>Save the JPEG and attach it in WhatsApp/SMS alongside your GPS alert.</p>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

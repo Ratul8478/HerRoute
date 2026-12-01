@@ -1,111 +1,106 @@
-# Graph Report - safeher-travel  (2026-11-25)
+# Graph Report - safeher-travel  (2026-11-28)
 
 ## Corpus Check
-- 252 files · ~337,510 words
+- 290 files · ~350,922 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 26 file(s) not represented in the graph (top: .xml 12, (none) 2, .ttf 2)
 
 ## Summary
-- 1628 nodes · 3829 edges · 81 communities (66 shown, 10 thin omitted)
+- 1535 nodes · 3980 edges · 79 communities (63 shown, 11 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 20 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
-## Graph Freshness
-- Built from commit: `04164328`
-- Run `git rev-parse HEAD` and compare to check if the graph is stale.
-- Run `graphify update .` after code changes (no API cost).
-
 ## Community Hubs (Navigation)
-- DashboardScreen.kt
-- database.types.ts
-- GeoPointModel
-- SafeHerRepository
-- DeviceSafetyHelpers
-- SafeHerViewModel
-- reports/actions.ts
-- auth/actions.ts
-- admin/page.tsx
-- 2. Server Actions Specification
-- E2eeCryptoManager
-- profile/actions.ts
-- lucide-react
-- createClient
-- contacts/actions.ts
-- LoginActivity.kt
-- TripCardResolution
-- trips/types.ts
-- P0 — Core MVP Modules
-- CompanionsScreen.kt
-- package.json
-- 🌟 Core Features & Modules
-- TripDossierHub.tsx
-- react
-- emergency/page.tsx
-- OtpSecurityGuard
-- compilerOptions
-- 3. Screen Specifications for P0 Modules
-- transit-safety/page.tsx
-- supabase/middleware.ts
-- stays/data.ts
-- WeatherSafetyHub.tsx
-- 2. Detailed Phase Breakdown & Deliverables
-- trips/actions.ts
-- HerRoute — Production Deployment Guide & Founder Handbook
-- map/actions.ts
-- getAuthenticatedUser
-- SafeHerViewModel.kt
-- devDependencies
-- .onCreate
-- PrivateChatScreen.kt
-- CommunityScreen.kt
-- UiState
-- explore/page.tsx
-- ActiveJourneyDashboard.tsx
-- useBatteryAwareLocation.ts
-- LoginScreen
-- TripsScreen.kt
-- dependencies
-- Success
-- OtpSecurityAndCompanionsTest
-- HerRoute — Production Deployment & Operational Runbook
-- 2. Core Entities Specification (20 Tables)
-- SmsOtpAutoReadHelper.kt
-- HerRoute — Privacy Architecture & DPDP Act Compliance Model
-- 2. Test Tiers & Execution Standards
-- medical/data.ts
-- OnVerificationStateChangedCallbacks
-- route.ts
-- NormalizedPhoneResult
-- firestore.test.js
-- scripts
-- HerRoute — System Architecture & Component Topology
-- PhoneNumberNormalizerTest
-- SafeRouteMapScreen.kt
-- HerRoute — Technical Requirements Document (TRD)
-- ExampleRobolectricTest
-- gradlew
-- cn.ts
-- vercel.json
-- ExampleInstrumentedTest
-- ExampleUnitTest
-- next-env.d.ts
-- postcss.config.mjs
-- sw.js
-- next
+- Community 0
+- Community 1
+- Community 2
+- Community 3
+- Community 4
+- Community 5
+- Community 6
+- Community 7
+- Community 8
+- Community 9
+- Community 10
+- Community 11
+- Community 12
+- Community 13
+- Community 14
+- Community 15
+- Community 16
+- Community 17
+- Community 18
+- Community 19
+- Community 20
+- Community 21
+- Community 22
+- Community 23
+- Community 24
+- Community 25
+- Community 26
+- Community 27
+- Community 28
+- Community 29
+- Community 30
+- Community 31
+- Community 32
+- Community 33
+- Community 34
+- Community 35
+- Community 36
+- Community 37
+- Community 38
+- Community 39
+- Community 40
+- Community 41
+- Community 42
+- Community 43
+- Community 44
+- Community 45
+- Community 46
+- Community 47
+- Community 48
+- Community 49
+- Community 50
+- Community 51
+- Community 52
+- Community 53
+- Community 54
+- Community 55
+- Community 56
+- Community 57
+- Community 58
+- Community 59
+- Community 60
+- Community 61
+- Community 62
+- Community 63
+- Community 64
+- Community 65
+- Community 66
+- Community 67
+- Community 68
+- Community 69
+- Community 70
+- Community 71
+- Community 72
+- Community 73
 
 ## God Nodes (most connected - your core abstractions)
 1. `SafeHerViewModel` - 141 edges
-2. `lucide-react` - 76 edges
+2. `lucide-react` - 80 edges
 3. `SafeHerRepository` - 71 edges
-4. `react` - 65 edges
+4. `react` - 69 edges
 5. `GeoPointModel` - 53 edges
-6. `createClient()` - 49 edges
-7. `vitest` - 27 edges
-8. `DeviceSafetyHelpers` - 26 edges
-9. `RouteTravelMode` - 25 edges
-10. `PhoneLoginViewModel` - 24 edges
+6. `createClient()` - 52 edges
+7. `getAuthenticatedAuthContext()` - 39 edges
+8. `vitest` - 28 edges
+9. `DeviceSafetyHelpers` - 26 edges
+10. `RouteTravelMode` - 25 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `GoogleMapsSafeRouteCanvas()` --calls--> `GlowingSafeAreasOverlay()`  [INFERRED]
+  legacy-android/app/src/main/java/com/example/ui/components/SafeRouteMapCanvas.kt → legacy-android/app/src/main/java/com/example/ui/components/RouteAnalysisOverlay.kt
 - `DashboardScreen()` --calls--> `AccountHubScreen()`  [INFERRED]
   legacy-android/app/src/main/java/com/example/ui/screens/DashboardScreen.kt → legacy-android/app/src/main/java/com/example/ui/screens/AccountHubScreen.kt
 - `CommunityHubScreen()` --calls--> `CompanionsScreen()`  [INFERRED]
@@ -114,247 +109,245 @@
   legacy-android/app/src/main/java/com/example/ui/screens/CommunityScreen.kt → legacy-android/app/src/main/java/com/example/ui/screens/PrivateChatScreen.kt
 - `CommunityHubScreen()` --calls--> `PrivateChatRoomScreen()`  [INFERRED]
   legacy-android/app/src/main/java/com/example/ui/screens/CommunityScreen.kt → legacy-android/app/src/main/java/com/example/ui/screens/PrivateChatScreen.kt
-- `DashboardScreen()` --calls--> `CommunityHubScreen()`  [INFERRED]
-  legacy-android/app/src/main/java/com/example/ui/screens/DashboardScreen.kt → legacy-android/app/src/main/java/com/example/ui/screens/CommunityScreen.kt
 
 ## Import Cycles
 - None detected.
 
-## Communities (81 total, 10 thin omitted)
+## Communities (79 total, 11 thin omitted)
 
-### Community 0 - "DashboardScreen.kt"
-Cohesion: 0.05
-Nodes (74): androidx, CoroutineScope, Credential, CredentialManager, FirebaseAuth, FirebaseUser, LazyListState, UserProfile (+66 more)
-
-### Community 1 - "database.types.ts"
-Cohesion: 0.11
-Nodes (22): metadata, upvoteSafetyReportAction(), FlagReportDialog(), FlagReportDialogProps, CATEGORIES, IncidentSubmissionForm(), INDIAN_CITIES, ReportCard() (+14 more)
-
-### Community 2 - "GeoPointModel"
-Cohesion: 0.06
-Nodes (35): JSONObject, SafeRouteScoringEngine, Flow, LocalNetworkActivityMonitor, NetworkCallback, AreaPresence, ColoredRouteSegment, FamilyPoiNode (+27 more)
-
-### Community 3 - "SafeHerRepository"
+### Community 0 - "Community 0"
 Cohesion: 0.07
-Nodes (14): handleFirestoreError(), OperationType, CREATE, DELETE, GET, LIST, UPDATE, WRITE (+6 more)
+Nodes (15): handleFirestoreError(), OperationType, CREATE, DELETE, GET, LIST, UPDATE, WRITE (+7 more)
 
-### Community 4 - "DeviceSafetyHelpers"
+### Community 1 - "Community 1"
+Cohesion: 0.08
+Nodes (30): JSONObject, SafeRouteScoringEngine, AreaPresence, ColoredRouteSegment, FamilyPoiNode, GeocodedPlace, GeoPointModel, LocalNetworkActivitySnapshot (+22 more)
+
+### Community 2 - "Community 2"
+Cohesion: 0.06
+Nodes (63): androidx, CoroutineScope, Credential, CredentialManager, FirebaseAuth, FirebaseUser, LazyListState, UserProfile (+55 more)
+
+### Community 3 - "Community 3"
 Cohesion: 0.05
 Nodes (31): android, CryptoVault, SecretKey, CapturedLocation, DeviceSafetyHelpers, EmergencyDispatchGateway, ByteArray, Context (+23 more)
 
-### Community 6 - "reports/actions.ts"
+### Community 4 - "Community 4"
+Cohesion: 0.05
+Nodes (3): ActiveSosBannerState, Trip, SafeHerViewModel
+
+### Community 5 - "Community 5"
+Cohesion: 0.06
+Nodes (39): @supabase/ssr, @supabase/supabase-js, metadata, ReportIncidentPage(), FlagReportDialog(), FlagReportDialogProps, CATEGORIES, IncidentSubmissionForm() (+31 more)
+
+### Community 6 - "Community 6"
+Cohesion: 0.11
+Nodes (38): LoginPage(), metadata, AppShell(), demoTravelerSignInAction(), signInAction(), signOutAction(), signUpAction(), LoginForm() (+30 more)
+
+### Community 7 - "Community 7"
+Cohesion: 0.11
+Nodes (34): AdminConsolePage(), dynamic, DashboardLayout(), ProfilePage(), checkUserRoleAction(), ensureAdminOrModerator(), getAdminOverviewStatsAction(), getAuditLogsAction() (+26 more)
+
+### Community 8 - "Community 8"
+Cohesion: 0.11
+Nodes (29): TripDetailPage(), TripDetailPageProps, NewTripPage(), CURATED_DESTINATIONS, addTripStop(), createTrip(), deleteTripStop(), generateShareToken() (+21 more)
+
+### Community 9 - "Community 9"
+Cohesion: 0.12
+Nodes (22): vitest, flagSafetyReportAction(), getSafetyReportsFeedAction(), __resetMockReports(), submitSafetyReportAction(), FlagReportInput, flagReportSchema, GetReportsQueryInput (+14 more)
+
+### Community 10 - "Community 10"
 Cohesion: 0.15
-Nodes (14): vitest, flagSafetyReportAction(), getSafetyReportsFeedAction(), mockFlagsStore, mockReportsStore, __resetMockReports(), submitSafetyReportAction(), FlagReportInput (+6 more)
+Nodes (29): zod, CheckInsPage(), recordAuditLogAction(), cancelCheckIn(), confirmCheckIn(), createCheckIn(), enrichCheckIn(), getActiveCheckIn() (+21 more)
 
-### Community 7 - "auth/actions.ts"
-Cohesion: 0.16
-Nodes (24): metadata, signInAction(), signUpAction(), RegisterForm(), ResetPasswordInput, ResetPasswordSchema, SignInInput, SignInSchema (+16 more)
+### Community 11 - "Community 11"
+Cohesion: 0.11
+Nodes (13): lucide-react, OFFLINE_HELPLINES, MedicalSharePageProps, PublicMedicalSharePage(), SharedTripPage(), SharePageProps, AppShellProps, NAV_SECTIONS (+5 more)
 
-### Community 8 - "admin/page.tsx"
-Cohesion: 0.27
-Nodes (11): AdminStatsCards(), AdminStatsCardsProps, AuditLogViewer(), AuditLogViewerProps, ModerationQueueTable(), ModerationQueueTableProps, AdminOverviewStats, AuditLogEntry (+3 more)
-
-### Community 9 - "2. Server Actions Specification"
-Cohesion: 0.07
-Nodes (27): 1. General Request & Response Contracts, 2.1 Authentication Module (`src/features/auth/actions.ts`), 2.2 Profile & DPDP Consent (`src/features/profile/actions.ts`), 2.3 Trip Management (`src/features/trips/actions.ts`), 2.4 Scheduled Check-Ins (`src/features/check-ins/actions.ts`), 2.5 Safety Reports (`src/features/safety-reports/actions.ts`), 2.6 Admin & Moderation (`src/features/moderation/actions.ts`), 2. Server Actions Specification (+19 more)
-
-### Community 10 - "E2eeCryptoManager"
+### Community 12 - "Community 12"
 Cohesion: 0.14
 Nodes (7): E2eeCryptoManager, EncryptedPayload, ByteArray, SecretKey, LocalIdentityKey, SafeHerSecurityAndCryptoTest, PrivateKey
 
-### Community 11 - "profile/actions.ts"
+### Community 13 - "Community 13"
+Cohesion: 0.19
+Nodes (22): GlowingSafeZone, SafetyScoreBreakdown, isGoogleMapsSdkConfigured(), EnteredSafeZoneBanner(), GlowingSafeZoneBreakdownDialog(), Color, Dp, Modifier (+14 more)
+
+### Community 14 - "Community 14"
+Cohesion: 0.15
+Nodes (10): Context, Intent, OtpSmsExtractor, SmsOtpAutoReadHelper, BroadcastReceiver, Flow, LocalNetworkActivityMonitor, NetworkCallback (+2 more)
+
+### Community 15 - "Community 15"
+Cohesion: 0.15
+Nodes (20): BitmapDrawable, GeoPoint, MapLayerType, HYBRID, NORMAL, SATELLITE, TERRAIN, MapPinDropMode (+12 more)
+
+### Community 16 - "Community 16"
+Cohesion: 0.15
+Nodes (18): DestinationsPage(), REGION_CHIP_STYLES, DestinationDossierPage(), getDestinationBySlug(), getDestinations(), DestinationCard(), DestinationCardProps, getRegionAccent() (+10 more)
+
+### Community 17 - "Community 17"
+Cohesion: 0.19
+Nodes (16): TrustedContactsPage(), addTrustedContact(), deleteTrustedContact(), getTrustedContacts(), mockContactsStore, __resetMockContacts(), AddContactModal(), AddContactModalProps (+8 more)
+
+### Community 18 - "Community 18"
+Cohesion: 0.08
+Nodes (23): description, name, private, version, clsx, eslint, eslint-config-next, @googlemaps/js-api-loader (+15 more)
+
+### Community 19 - "Community 19"
+Cohesion: 0.13
+Nodes (14): GeminiSafetyService, GroundedSafetyBrief, Bitmap, ByteArray, Flow, Result, ReportClassification, TripCardResolution (+6 more)
+
+### Community 20 - "Community 20"
+Cohesion: 0.16
+Nodes (18): CompanionConnection, CompanionProfile, CompanionVerificationBadge, BACKGROUND_CHECKED, ID_VERIFIED, PHONE_VERIFIED, VOUCHED_SISTER, ApplyCompanionDialog() (+10 more)
+
+### Community 21 - "Community 21"
 Cohesion: 0.17
 Nodes (15): metadata, cancelAccountDeletionAction(), requestAccountDeletionAction(), toggleConsentAction(), updateProfileAction(), ConsentItem, ConsentSettings(), DeleteAccountModal() (+7 more)
 
-### Community 12 - "lucide-react"
-Cohesion: 0.10
-Nodes (10): lucide-react, metadata, FirComplaintBuilder(), LegalRightsCardDeck(), PoliceInteractionGuide(), LEGAL_AUTHORITIES_DIRECTORY, STATUTORY_LEGAL_RIGHTS, FirDraftData (+2 more)
+### Community 22 - "Community 22"
+Cohesion: 0.18
+Nodes (15): generateSosMessageAction(), getEmergencyHelplinesAction(), EmergencyHelplineCard(), EmergencyHelplineCardProps, EmergencySosSender(), INDIA_EMERGENCY_HELPLINES, EmergencyNearbyQueryInput, emergencyNearbyQuerySchema (+7 more)
 
-### Community 13 - "createClient"
-Cohesion: 0.19
-Nodes (21): AdminConsolePage(), checkUserRoleAction(), ensureAdminOrModerator(), getAdminOverviewStatsAction(), getAuditLogsAction(), getModerationQueueAction(), mockAuditLogsStore, mockModerationStore (+13 more)
-
-### Community 14 - "contacts/actions.ts"
-Cohesion: 0.08
-Nodes (34): DestinationsPage(), DestinationDossierPage(), TrustedContactsPage(), addTrustedContact(), deleteTrustedContact(), getTrustedContacts(), mockContactsStore, __resetMockContacts() (+26 more)
-
-### Community 15 - "LoginActivity.kt"
-Cohesion: 0.14
-Nodes (11): getActiveAppCheckProviderLabel(), Job, StateFlow, ViewModel, ViewModelProvider, PhoneLoginUiState, PhoneLoginViewModel, StepPill() (+3 more)
-
-### Community 16 - "TripCardResolution"
-Cohesion: 0.13
-Nodes (13): GeminiSafetyService, GroundedSafetyBrief, Bitmap, ByteArray, Flow, Result, ReportClassification, TripCardResolution (+5 more)
-
-### Community 17 - "trips/types.ts"
-Cohesion: 0.27
-Nodes (10): CheckInsPage(), TripsPage(), getTrips(), ShareTripModal(), ShareTripModalProps, TripCard(), TripCardProps, SharedTripView (+2 more)
-
-### Community 18 - "P0 — Core MVP Modules"
-Cohesion: 0.09
-Nodes (21): 1. Problem Statement, 2. Product Vision & Non-Goals, 3. User Personas, 4.10 Admin & Moderation Console, 4.1 Authentication & RBAC, 4.2 User Profile & DPDP Consent Management, 4.3 Safety Intelligence, 4.4 Destination Safety Map (+13 more)
-
-### Community 19 - "CompanionsScreen.kt"
-Cohesion: 0.17
-Nodes (18): CompanionConnection, CompanionProfile, CompanionVerificationBadge, BACKGROUND_CHECKED, ID_VERIFIED, PHONE_VERIFIED, VOUCHED_SISTER, ApplyCompanionDialog() (+10 more)
-
-### Community 20 - "package.json"
-Cohesion: 0.09
-Nodes (21): description, name, private, version, eslint, eslint-config-next, @hookform/resolvers, jsdom (+13 more)
-
-### Community 21 - "🌟 Core Features & Modules"
-Cohesion: 0.09
-Nodes (21): 1. 🚨 Emergency Hub & Official Indian Helplines (`/emergency`), 1. Prerequisites, 2. Clone & Install, 2. 🗺️ Live Safety Intelligence & Vector Maps (`/explore`, `/destinations`), 3. Environment Variables, 3. 👥 Trusted Contacts Hub (`/trusted-contacts`), 4. Run Development Server, 4. 🧳 Solo Journeys & Cryptographic Share Tokens (`/trips`, `/share/[token]`) (+13 more)
-
-### Community 22 - "TripDossierHub.tsx"
-Cohesion: 0.24
-Nodes (10): metadata, TripDossierHub(), BNSS_LEGAL_RIGHTS_SUMMARY, CITY_POLICE_DIRECTORY, SAMPLE_DOSSIER, CityPoliceContact, StaySummary, TravelerMedicalSummary (+2 more)
-
-### Community 23 - "react"
-Cohesion: 0.14
-Nodes (27): react, zod, cancelCheckIn(), confirmCheckIn(), createCheckIn(), enrichCheckIn(), getActiveCheckIn(), getCheckIns() (+19 more)
-
-### Community 24 - "emergency/page.tsx"
-Cohesion: 0.11
-Nodes (24): metadata, generateSosMessageAction(), getEmergencyHelplinesAction(), getNearbyEmergencyStationsAction(), EmergencyAudioSiren(), EmergencyHelplineCard(), EmergencyHelplineCardProps, EmergencySosSender() (+16 more)
-
-### Community 25 - "OtpSecurityGuard"
+### Community 23 - "Community 23"
 Cohesion: 0.21
 Nodes (8): Allowed, AttemptsRemaining, Blocked, LockedOut, OtpFailureOutcome, OtpSecurityGuard, OtpSendEligibility, OtpVerifyEligibility
 
-### Community 26 - "compilerOptions"
+### Community 24 - "Community 24"
 Cohesion: 0.10
 Nodes (20): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+12 more)
 
-### Community 27 - "3. Screen Specifications for P0 Modules"
-Cohesion: 0.10
-Nodes (19): 1.1 Color Palette & Semantic Tokens, 1.2 Typography Hierarchy, 1. Visual Design System & Design Tokens, 2.1 Mobile Viewport (< 768px), 2.2 Desktop / Tablet Viewport (≥ 768px), 2. Navigation Architecture, 3. Screen Specifications for P0 Modules, 4. State Matrix for Every Screen (+11 more)
+### Community 25 - "Community 25"
+Cohesion: 0.18
+Nodes (13): react, TripsPage(), CreateCheckInModalProps, ShareTripModal(), ShareTripModalProps, TripCard(), TripCardProps, formatStopTime() (+5 more)
 
-### Community 28 - "transit-safety/page.tsx"
+### Community 26 - "Community 26"
+Cohesion: 0.15
+Nodes (14): ExploreSafetyMapPage(), MapCanvas, getNearbySafetyReports(), getNearbySafetyResources(), isValidCoordinate(), MapControls(), MapControlsProps, RADIUS_OPTIONS (+6 more)
+
+### Community 27 - "Community 27"
 Cohesion: 0.17
 Nodes (12): metadata, MetroCoachNavigator(), ChecklistItem, DEFAULT_CHECKLIST, NightTravelChecklist(), PrepaidBoothDirectory(), METRO_SAFETY_DIRECTORY, PREPAID_BOOTHS_DIRECTORY (+4 more)
 
-### Community 29 - "supabase/middleware.ts"
-Cohesion: 0.19
-Nodes (9): @supabase/ssr, @supabase/supabase-js, IMPORTANT: Do not run code between createServerClient and, updateSession(), AUTH_ROUTES, config, middleware(), PROTECTED_PREFIXES (+1 more)
-
-### Community 30 - "stays/data.ts"
+### Community 28 - "Community 28"
 Cohesion: 0.19
 Nodes (10): metadata, HiddenLensDetectorGuide(), HotelSafetyProtocols(), RoomSafetyAuditor(), DETECTION_TECHNIQUES, HOTEL_SELECTION_RULES, ROOM_AUDIT_ITEMS, DetectionTechnique (+2 more)
 
-### Community 31 - "WeatherSafetyHub.tsx"
+### Community 29 - "Community 29"
 Cohesion: 0.23
 Nodes (13): metadata, WeatherSafetyHub(), calculateWeatherTransitRisk(), DISASTER_HELPLINES, WEATHER_HOTSPOTS, WEATHER_SURVIVAL_RULES, IMDAlertLevel, TransitMode (+5 more)
 
-### Community 32 - "2. Detailed Phase Breakdown & Deliverables"
-Cohesion: 0.11
-Nodes (17): 1. Overview of Implementation Phases, 2. Detailed Phase Breakdown & Deliverables, 3. Strict Phase Approval Protocol, HerRoute — Master Implementation Roadmap & Phased Execution Plan, Phase 0: Repository Audit & Environment Baseline (COMPLETED), Phase 10: Admin Dashboard, Moderation & Audit Trail, Phase 11: End-to-End Verification, Security Audit & PWA Setup, Phase 12: Production Deployment Readiness & Handover (+9 more)
+### Community 30 - "Community 30"
+Cohesion: 0.14
+Nodes (10): AiTaskState, Error, Idle, ByteArray, StateFlow, T, Loading, QuintSignal (+2 more)
 
-### Community 33 - "trips/actions.ts"
-Cohesion: 0.11
-Nodes (27): TripDetailPage(), TripDetailPageProps, NewTripPage(), SharedTripPage(), SharePageProps, CURATED_DESTINATIONS, addTripStop(), createTrip() (+19 more)
+### Community 31 - "Community 31"
+Cohesion: 0.18
+Nodes (9): metadata, FirComplaintBuilder(), LegalRightsCardDeck(), PoliceInteractionGuide(), LEGAL_AUTHORITIES_DIRECTORY, STATUTORY_LEGAL_RIGHTS, FirDraftData, LegalAuthorityContact (+1 more)
 
-### Community 34 - "HerRoute — Production Deployment Guide & Founder Handbook"
-Cohesion: 0.12
-Nodes (16): 1. Zero-Budget Production Stack Architecture, 2. Step-by-Step Supabase Database Provisioning, 3. Step-by-Step Vercel Deployment, 4. Post-Deployment Verification Checklist, 5.1 Moderating Community Safety Reports, 5.2 Adding New Verified Emergency Resources, 5.3 Handling DPDP Data Deletion Requests, 5. Day-2 Operational Handbook (+8 more)
+### Community 32 - "Community 32"
+Cohesion: 0.25
+Nodes (12): metadata, MedicalEmergencyHub(), COMMON_ALLERGIES, COMMON_CONDITIONS, GOOD_SAMARITAN_LAW, profileRegistry, SAMPLE_MEDICAL_PROFILE, saveMedicalProfile() (+4 more)
 
-### Community 35 - "map/actions.ts"
-Cohesion: 0.42
-Nodes (7): ExploreSafetyMapPage(), getNearbySafetyReports(), getNearbySafetyResources(), isValidCoordinate(), VERIFIED_SAFETY_REPORTS, VERIFIED_SAFETY_RESOURCES, calculateHaversineDistance()
+### Community 33 - "Community 33"
+Cohesion: 0.13
+Nodes (13): CAPABILITIES, CORRIDORS, LandingAtlasPreview(), LandingScenariosSection(), REGIONS, ScenarioId, SCENARIOS, ScenarioSpec (+5 more)
 
-### Community 36 - "getAuthenticatedUser"
-Cohesion: 0.20
-Nodes (10): DashboardPage(), metadata, DashboardLayout(), ProfilePage(), BottomNav(), DashboardHeader(), signOutAction(), clearLocalSession() (+2 more)
+### Community 34 - "Community 34"
+Cohesion: 0.15
+Nodes (14): BitmapDescriptor, RouteSafetyLevel, CAUTION, SAFE, UNSAFE, SafeZoneGlowTier, GENTLE_SAFE, RADIANT_SANCTUARY (+6 more)
 
-### Community 37 - "SafeHerViewModel.kt"
-Cohesion: 0.22
-Nodes (16): ActiveDirectSession, Booking, CommunityMessage, ConsentRecord, DecryptedDirectMessage, DirectMessage, DirectThread, GrievanceTicket (+8 more)
+### Community 35 - "Community 35"
+Cohesion: 0.26
+Nodes (10): ActiveJourneyPage(), metadata, ActiveJourneyDashboard(), PRESET_JOURNEYS, GuardianStatus, JourneyDestination, JourneyState, useJourneyGuardian() (+2 more)
 
-### Community 38 - "devDependencies"
+### Community 36 - "Community 36"
+Cohesion: 0.28
+Nodes (13): Booking, CommunityMessage, ConsentRecord, DirectMessage, DirectThread, GrievanceTicket, SafeHerConstants, SharedTrip (+5 more)
+
+### Community 37 - "Community 37"
+Cohesion: 0.25
+Nodes (14): RouteStrategy, FASTEST, SAFEST, SHORTEST, SafeRouteOption, FloatingMapControlStack(), Color, ImageVector (+6 more)
+
+### Community 38 - "Community 38"
+Cohesion: 0.16
+Nodes (6): Job, StateFlow, ViewModel, ViewModelProvider, PhoneLoginViewModel, PhoneAuthCredential
+
+### Community 39 - "Community 39"
 Cohesion: 0.12
 Nodes (16): devDependencies, eslint, eslint-config-next, @googlemaps/js-api-loader, jsdom, postcss, tailwindcss, @tailwindcss/postcss (+8 more)
 
-### Community 39 - ".onCreate"
+### Community 40 - "Community 40"
+Cohesion: 0.31
+Nodes (10): CheckInCard(), CheckInCardProps, CheckInCountdown(), CheckInCountdownProps, CreateCheckInModal(), toLocalDateTimeInput(), QuickConfirmButton(), QuickConfirmButtonProps (+2 more)
+
+### Community 41 - "Community 41"
+Cohesion: 0.23
+Nodes (11): metadata, TripDossierPage(), TripDossierHub(), BNSS_LEGAL_RIGHTS_SUMMARY, CITY_POLICE_DIRECTORY, SAMPLE_DOSSIER, CityPoliceContact, StaySummary (+3 more)
+
+### Community 42 - "Community 42"
 Cohesion: 0.23
 Nodes (9): AppCheckVerificationStatus, configureAppCheck(), Context, Intent, verifyAppCheckAttestation(), Activity, Bundle, ComponentActivity (+1 more)
 
-### Community 40 - "PrivateChatScreen.kt"
-Cohesion: 0.40
-Nodes (9): DirectThreadSummary, DirectMessagesInboxSection(), DirectThreadCard(), EncryptedMessageBubble(), Dp, PaddingValues, PrivateChatRoomScreen(), SafetyVerificationFingerprintDialog() (+1 more)
+### Community 43 - "Community 43"
+Cohesion: 0.19
+Nodes (13): Error, T, Loading, Success, UiState, AccountHubScreen(), PaddingValues, PaddingValues (+5 more)
 
-### Community 41 - "CommunityScreen.kt"
+### Community 44 - "Community 44"
+Cohesion: 0.25
+Nodes (11): ActiveDirectSession, DecryptedDirectMessage, DirectThreadSummary, DirectMessagesInboxSection(), DirectThreadCard(), EncryptedMessageBubble(), Dp, PaddingValues (+3 more)
+
+### Community 45 - "Community 45"
 Cohesion: 0.30
 Nodes (14): CommunityRoom, CommunityChatRoomView(), CommunityHubScreen(), CommunityMessageBubble(), CommunityRoomCard(), CommunitySegmentTab(), CreateCircleDialog(), Dp (+6 more)
 
-### Community 42 - "UiState"
-Cohesion: 0.29
-Nodes (7): Error, T, Loading, Success, UiState, AccountHubScreen(), PaddingValues
-
-### Community 43 - "explore/page.tsx"
-Cohesion: 0.16
-Nodes (20): @googlemaps/js-api-loader, MapCanvas, MapCanvas(), MapCanvasProps, MapThemeMode, MapControls(), MapControlsProps, buildInfoWindowHtml() (+12 more)
-
-### Community 44 - "ActiveJourneyDashboard.tsx"
-Cohesion: 0.22
-Nodes (10): metadata, ActiveJourneyDashboard(), PRESET_JOURNEYS, GuardianStatus, JourneyDestination, JourneyState, useJourneyGuardian(), ResourceCard() (+2 more)
-
-### Community 45 - "useBatteryAwareLocation.ts"
-Cohesion: 0.33
-Nodes (4): BatteryManager, BatterySafetyState, NavigatorWithBattery, useBatteryAwareLocation()
-
-### Community 46 - "LoginScreen"
-Cohesion: 0.24
-Nodes (11): 1. Threat Modeling & OWASP Top 10 Mitigations, 2. Row Level Security (RLS) Implementation Architecture, 3. Secret Management & Defense-in-Depth, HerRoute — Security Architecture & Threat Model, OtpSecuritySnapshot, LoginScreen(), HardenedOtpDigitCells(), Modifier (+3 more)
-
-### Community 47 - "TripsScreen.kt"
-Cohesion: 0.22
-Nodes (11): PaddingValues, Trip, NewTripDialog(), TripAiDetailDialog(), TripListCard(), TripsScreen(), AiTaskState, Error (+3 more)
-
-### Community 48 - "dependencies"
+### Community 46 - "Community 46"
 Cohesion: 0.15
-Nodes (13): dependencies, clsx, @hookform/resolvers, lucide-react, maplibre-gl, next, react, react-dom (+5 more)
+Nodes (9): next, metadata, metadata, DashboardPage(), FIELD_TOOLS, metadata, resetPasswordAction(), ForgotPasswordForm() (+1 more)
 
-### Community 49 - "Success"
-Cohesion: 0.21
-Nodes (5): ByteArray, StateFlow, T, QuintSignal, Success
+### Community 47 - "Community 47"
+Cohesion: 0.18
+Nodes (10): EmergencyHubPage(), metadata, getNearbyEmergencyStationsAction(), EmergencyAudioSiren(), CallStage, FakeCallSimulator(), PRESET_CALLERS, NearestStationsList() (+2 more)
 
-### Community 51 - "HerRoute — Production Deployment & Operational Runbook"
-Cohesion: 0.15
-Nodes (12): 1. Executive Architecture Summary, 2. Environment Variables Configuration, 3. Database & PostGIS Setup, 4. Scheduled Check-In Escalation Cron, 5. Production Build & Verification Commands, 6. Complete Inventory of 28 Production Routes, 7. Knowledge Graph & Future Agent Handoff (`/graphify`), Google Maps API Key Hardening (+4 more)
+### Community 48 - "Community 48"
+Cohesion: 0.25
+Nodes (11): MapCanvasProps, ResourceCard(), ResourceCardProps, VERIFIED_SAFETY_REPORTS, VERIFIED_SAFETY_RESOURCES, GeoCoordinate, MapLayerState, MapViewportState (+3 more)
 
-### Community 52 - "2. Core Entities Specification (20 Tables)"
-Cohesion: 0.20
-Nodes (9): 1. Entity Relationship (ER) Diagram, 2. Core Entities Specification (20 Tables), 3. Spatial & Performance Indexes, 4. Data Retention & Anonymization Policies, Group 1: Identity, Consent & Access Control, Group 2: Safety Intelligence & Spatial Geography, Group 3: Trip Management & Scheduled Check-ins, Group 4: Operations, Monetization & Compliance (+1 more)
-
-### Community 53 - "SmsOtpAutoReadHelper.kt"
+### Community 49 - "Community 49"
 Cohesion: 0.33
-Nodes (5): Context, Intent, OtpSmsExtractor, SmsOtpAutoReadHelper, BroadcastReceiver
+Nodes (6): Canvas, Bitmap, TripPostcardRenderer, FloatingHoldSosButton(), Modifier, Paint
 
-### Community 54 - "HerRoute — Privacy Architecture & DPDP Act Compliance Model"
-Cohesion: 0.22
-Nodes (8): 1. Core Privacy Principles, 2. DPDP Consent Architecture (`user_consents`), 3. Location Privacy & Spatial Obfuscation (Fuzzing), 4. Right to Erasure & Account Deletion Workflow, 5. Trusted Contact Data Protection, Consent Workflow Rules, EXIF Metadata Stripping, HerRoute — Privacy Architecture & DPDP Act Compliance Model
+### Community 50 - "Community 50"
+Cohesion: 0.32
+Nodes (11): getActiveAppCheckProviderLabel(), OtpSecuritySnapshot, LoginScreen(), PhoneLoginUiState, StepPill(), WarmTrustLoginHeader(), HardenedOtpDigitCells(), Modifier (+3 more)
 
-### Community 55 - "2. Test Tiers & Execution Standards"
-Cohesion: 0.22
-Nodes (8): 1. Testing Pyramid Overview, 2.1 Tier 1: Unit Testing (Vitest), 2.2 Tier 2: Row Level Security (RLS) Authorization Tests, 2.3 Tier 3: Server Actions Integration Testing, 2.4 Tier 4: End-to-End (E2E) Browser Testing (Playwright), 2. Test Tiers & Execution Standards, 3. Continuous Integration (GitHub Actions), HerRoute — Automated Testing Strategy & Quality Assurance Framework
-
-### Community 56 - "medical/data.ts"
-Cohesion: 0.14
-Nodes (18): metadata, metadata, viewport, MedicalSharePageProps, PublicMedicalSharePage(), ServiceWorkerRegister(), MedicalEmergencyHub(), COMMON_ALLERGIES (+10 more)
-
-### Community 57 - "OnVerificationStateChangedCallbacks"
+### Community 51 - "Community 51"
 Cohesion: 0.29
-Nodes (5): FirebaseException, EnterOtp, EnterPhone, PhoneAuthStep, OnVerificationStateChangedCallbacks
+Nodes (10): DEFAULT_CENTER, MapCanvas(), MapThemeMode, markerIconAnchor(), buildInfoWindowHtml(), buildReportInfoWindowHtml(), escapeHtml(), getMarkerSvgIcon() (+2 more)
 
-### Community 58 - "route.ts"
-Cohesion: 0.73
-Nodes (4): GET(), handleCronExecution(), POST(), triggerEscalationCheck()
+### Community 52 - "Community 52"
+Cohesion: 0.17
+Nodes (12): dependencies, clsx, @hookform/resolvers, lucide-react, next, react, react-dom, react-hook-form (+4 more)
 
-### Community 59 - "NormalizedPhoneResult"
+### Community 54 - "Community 54"
+Cohesion: 0.38
+Nodes (7): GET(), handleCronExecution(), POST(), mockCheckInsStore, StoredCheckIn, triggerEscalationCheck(), EscalationAlertPayload
+
+### Community 55 - "Community 55"
+Cohesion: 0.25
+Nodes (6): FirebaseException, EnterOtp, EnterPhone, PhoneAuthStep, OnVerificationStateChangedCallbacks, PhoneAuthProvider
+
+### Community 56 - "Community 56"
+Cohesion: 0.25
+Nodes (6): instrumentSans, jetbrainsMono, metadata, newsreader, viewport, ServiceWorkerRegister()
+
+### Community 57 - "Community 57"
 Cohesion: 0.36
 Nodes (4): Invalid, NormalizedPhoneResult, PhoneNumberNormalizer, Valid
 
-### Community 61 - "firestore.test.js"
+### Community 58 - "Community 58"
+Cohesion: 0.39
+Nodes (6): Bundle, ComponentActivity, MainActivity, SafeAreaCardPreview(), SafeRouteMapControlsPreview(), SafeHerTheme()
+
+### Community 59 - "Community 59"
 Cohesion: 0.25
 Nodes (5): [emulatorHost, emulatorPortStr], emulatorPort, fs, {
   initializeTestEnvironment,
@@ -362,53 +355,41 @@ Nodes (5): [emulatorHost, emulatorPortStr], emulatorPort, fs, {
   assertSucceeds,
 }, { test, before, after, beforeEach }
 
-### Community 62 - "scripts"
+### Community 60 - "Community 60"
 Cohesion: 0.25
 Nodes (8): scripts, build, dev, lint, start, test, test:watch, typecheck
 
-### Community 63 - "HerRoute — System Architecture & Component Topology"
-Cohesion: 0.29
-Nodes (6): 1. High-Level Architecture Overview, 2. Directory Layout & Module Structure, 3. Core Data Flow & Separation of Concerns, 4. Key Architectural Safeguards, HerRoute — System Architecture & Component Topology, Presentation to Persistence Flow
+### Community 62 - "Community 62"
+Cohesion: 0.40
+Nodes (4): BucketEntry, RateLimitResult, rateLimitStore, __resetRateLimits()
 
-### Community 66 - "SafeRouteMapScreen.kt"
-Cohesion: 0.05
-Nodes (75): BitmapDescriptor, BitmapDrawable, Canvas, GeoPoint, Bitmap, PostcardArtSpec, TripPostcardRenderer, GlowingSafeZone (+67 more)
-
-### Community 67 - "HerRoute — Technical Requirements Document (TRD)"
-Cohesion: 0.33
-Nodes (5): 1. System Topology & Technology Stack, 2. Infrastructure Budget & Free-Tier Operational Limits, 3. Performance & Quality Attributes (SLOs), 4. Error Handling & Resilience Architecture, HerRoute — Technical Requirements Document (TRD)
-
-### Community 69 - "gradlew"
+### Community 64 - "Community 64"
 Cohesion: 0.83
 Nodes (3): gradlew script, die(), warn()
 
-### Community 71 - "vercel.json"
+### Community 66 - "Community 66"
 Cohesion: 0.50
 Nodes (3): crons, framework, $schema
 
-### Community 88 - "next"
-Cohesion: 0.17
-Nodes (7): nextConfig, next, metadata, metadata, resetPasswordAction(), ForgotPasswordForm(), LoginForm()
-
 ## Knowledge Gaps
-- **352 isolated node(s):** `EnterPhone`, `CREATE`, `UPDATE`, `DELETE`, `LIST` (+347 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 478 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **257 isolated node(s):** `next/core-web-vitals`, `EnterPhone`, `CREATE`, `UPDATE`, `DELETE` (+252 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 366 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `SafeHerViewModel` connect `SafeHerViewModel` to `DashboardScreen.kt`, `SafeRouteMapScreen.kt`, `GeoPointModel`, `DeviceSafetyHelpers`, `SafeHerViewModel.kt`, `PrivateChatScreen.kt`, `CommunityScreen.kt`, `UiState`, `TripsScreen.kt`, `TripCardResolution`, `Success`, `CompanionsScreen.kt`?**
-  _High betweenness centrality (0.071) - this node is a cross-community bridge._
-- **Why does `lucide-react` connect `lucide-react` to `database.types.ts`, `auth/actions.ts`, `admin/page.tsx`, `profile/actions.ts`, `contacts/actions.ts`, `trips/types.ts`, `package.json`, `TripDossierHub.tsx`, `react`, `emergency/page.tsx`, `transit-safety/page.tsx`, `stays/data.ts`, `WeatherSafetyHub.tsx`, `trips/actions.ts`, `getAuthenticatedUser`, `explore/page.tsx`, `ActiveJourneyDashboard.tsx`, `medical/data.ts`, `next`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
-- **Why does `DeviceSafetyHelpers` connect `DeviceSafetyHelpers` to `DashboardScreen.kt`, `SafeRouteMapScreen.kt`, `UiState`, `TripsScreen.kt`, `CompanionsScreen.kt`?**
-  _High betweenness centrality (0.031) - this node is a cross-community bridge._
-- **What connects `EnterPhone`, `CREATE`, `UPDATE` to the rest of the system?**
-  _352 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `DashboardScreen.kt` be split into smaller, more focused modules?**
-  _Cohesion score 0.050817160367722165 - nodes in this community are weakly interconnected._
-- **Should `database.types.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.10752688172043011 - nodes in this community are weakly interconnected._
-- **Should `GeoPointModel` be split into smaller, more focused modules?**
-  _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._
+- **Why does `SafeHerViewModel` connect `Community 4` to `Community 0`, `Community 1`, `Community 2`, `Community 3`, `Community 36`, `Community 37`, `Community 43`, `Community 44`, `Community 45`, `Community 13`, `Community 15`, `Community 19`, `Community 20`, `Community 30`?**
+  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+- **Why does `lucide-react` connect `Community 11` to `Community 5`, `Community 6`, `Community 7`, `Community 8`, `Community 16`, `Community 17`, `Community 18`, `Community 21`, `Community 22`, `Community 25`, `Community 26`, `Community 27`, `Community 28`, `Community 29`, `Community 31`, `Community 32`, `Community 33`, `Community 35`, `Community 40`, `Community 41`, `Community 46`, `Community 47`, `Community 48`, `Community 51`?**
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
+- **Why does `react` connect `Community 25` to `Community 5`, `Community 6`, `Community 7`, `Community 8`, `Community 11`, `Community 16`, `Community 17`, `Community 18`, `Community 21`, `Community 22`, `Community 26`, `Community 27`, `Community 28`, `Community 29`, `Community 31`, `Community 32`, `Community 33`, `Community 35`, `Community 40`, `Community 41`, `Community 46`, `Community 47`, `Community 48`, `Community 51`, `Community 56`?**
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+- **What connects `next/core-web-vitals`, `EnterPhone`, `CREATE` to the rest of the system?**
+  _257 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Community 0` be split into smaller, more focused modules?**
+  _Cohesion score 0.07086834733893557 - nodes in this community are weakly interconnected._
+- **Should `Community 1` be split into smaller, more focused modules?**
+  _Cohesion score 0.07522774022920953 - nodes in this community are weakly interconnected._
+- **Should `Community 2` be split into smaller, more focused modules?**
+  _Cohesion score 0.06354642313546423 - nodes in this community are weakly interconnected._

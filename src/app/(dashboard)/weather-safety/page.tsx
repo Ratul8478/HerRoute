@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { CloudRain, PhoneCall, ShieldCheck, AlertTriangle, Wind, Compass } from "lucide-react";
+import { CloudRain, PhoneCall, Wind } from "lucide-react";
 import { WeatherSafetyHub } from "@/features/weather/components/WeatherSafetyHub";
 
 export const metadata: Metadata = {
@@ -12,44 +11,38 @@ export const metadata: Metadata = {
 export default function WeatherSafetyPage() {
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
-      {/* Page Title & Hero */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-cyan-950/70 via-[#0d1c24] to-gray-900 border border-cyan-800/40 p-6 rounded-2xl shadow-xl">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-cyan-400 bg-cyan-950 px-2.5 py-0.5 rounded-full border border-cyan-800 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
-              India Climate & Weather Sentinel
-            </span>
-            <span className="text-xs text-gray-400">• Monsoon & Hill-Station Intelligence</span>
+      <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-[#92400E] text-[#FFFFFF] p-6 sm:p-7 rounded-[16px] shadow-[0_8px_22px_rgba(146,64,14,0.2)]">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 text-xs font-medium text-[#92400E] bg-[#FEF3DC] px-2.5 py-1 rounded-[6px]">
+            <CloudRain className="w-3.5 h-3.5" strokeWidth={1.6} />
+            <span>Monsoon, hill-station &amp; climate advisories</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
-            <CloudRain className="w-6 h-6 text-cyan-400" />
-            Monsoon, Ghats & Extreme Weather Sentinel
+          <h1 className="font-display text-2xl sm:text-3xl font-normal text-[#FFFFFF] tracking-[-0.02em]">
+            Monsoon, Ghats &amp; Weather Sentinel
           </h1>
-          <p className="text-xs sm:text-sm text-gray-300 max-w-2xl leading-relaxed">
-            Severe rainfall, urban waterlogging, mountain landslides, and winter expressway fog trap solo female travelers in isolated bottlenecks. Access real-world vehicle escape protocols, high-risk hotspot directories, and dynamic transit risk scoring.
+          <p className="text-sm text-[#FEF3DC] max-w-2xl leading-relaxed">
+            Waterlogging, ghat landslides, and winter highway fog trap solo commuters at predictable bottlenecks. Evaluate corridor risk by transit mode, locate high-alert subways, and keep NDRF dispatch numbers within reach.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <a
             href="tel:1078"
-            className="flex items-center gap-2 px-4 py-2.5 bg-cyan-700 hover:bg-cyan-600 text-white font-bold text-xs rounded-xl shadow-lg shadow-cyan-950 transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FFFFFF] hover:bg-[#FEF3DC] text-[#92400E] font-semibold text-xs rounded-[8px] transition-colors"
           >
-            <Wind className="w-4 h-4" />
-            <span>NDRF 1078</span>
+            <Wind className="w-4 h-4" strokeWidth={1.6} />
+            <span className="font-mono tabular-nums">NDRF 1078</span>
           </a>
           <a
             href="tel:112"
-            className="flex items-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-red-950 transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#D9382E] hover:bg-[#B8332A] text-[#FFFFFF] font-medium text-xs rounded-[8px] transition-colors"
           >
-            <PhoneCall className="w-4 h-4" />
-            <span>Emergency 112</span>
+            <PhoneCall className="w-4 h-4" strokeWidth={1.6} />
+            <span className="font-mono tabular-nums">Emergency 112</span>
           </a>
         </div>
-      </div>
+      </header>
 
-      {/* Main Interactive Weather Safety Hub */}
       <WeatherSafetyHub />
     </div>
   );

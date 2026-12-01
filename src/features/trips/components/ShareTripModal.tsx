@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import type { Trip } from "../types";
-import { X, Share2, Copy, Check, ShieldCheck, HeartHandshake } from "lucide-react";
+import { X, Share2, Copy, Check, ShieldCheck } from "lucide-react";
 
 interface ShareTripModalProps {
   isOpen: boolean;
@@ -27,97 +27,110 @@ export function ShareTripModal({ isOpen, trip, onClose }: ShareTripModalProps) {
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback
+      // Fallback ignored if clipboard blocked
     }
   };
 
   return (
     <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1F1B16]/45 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="share-trip-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in"
     >
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-rose-50 text-terracotta">
-              <Share2 className="w-5 h-5" />
+      <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#D97706] rounded-[16px] w-full max-w-md shadow-[0_20px_50px_-16px_rgba(31,27,22,0.24)] overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#D97706]/20 flex items-center justify-between bg-[#FEF3DC]/70">
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-[8px] bg-[#FEF3DC] border border-[#D97706]/25 flex items-center justify-center text-[#B45309]">
+              <Share2 className="w-4 h-4" strokeWidth={1.6} />
             </span>
             <div>
-              <h2 id="share-trip-modal-title" className="text-lg font-bold text-slate-900">
-                Share Trip Itinerary
+              <h2
+                id="share-trip-modal-title"
+                className="text-base font-semibold text-[#1F1B16]"
+              >
+                Share live itinerary
               </h2>
-              <p className="text-xs text-slate-500">For Parents, Partner & Trusted Loved Ones</p>
+              <p className="text-xs text-[#92400E]">
+                Read-only pass for trusted family
+              </p>
             </div>
           </div>
 
           <button
-            onClick={onClose}
             type="button"
+            onClick={onClose}
             aria-label="Close modal"
-            className="text-slate-400 hover:text-slate-600 p-1 rounded-full transition-colors"
+            className="w-8 h-8 rounded-[8px] flex items-center justify-center text-[#6E655A] hover:text-[#1F1B16] hover:bg-[#FFFFFF] transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        <div className="space-y-4 my-5">
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Anyone with this secure link can view your itinerary, current trip status, and local emergency helplines. <strong>No login or app install required</strong> for your loved ones.
+        <div className="p-6 space-y-5">
+          <p className="text-sm text-[#5E554A] leading-relaxed">
+            Anyone with this link can view stops, transit windows, and active check-in status for{" "}
+            <strong className="font-semibold text-[#1F1B16]">{trip.title}</strong> without signing in.
           </p>
 
-          {/* Share Link Box */}
-          <div className="flex items-center gap-2 p-2 rounded-2xl bg-slate-50 border border-slate-200">
-            <input
-              type="text"
-              readOnly
-              value={shareUrl}
-              className="flex-1 bg-transparent px-2 text-xs font-mono text-slate-700 outline-none truncate"
-            />
-            <button
-              onClick={handleCopy}
-              type="button"
-              className="px-3.5 py-2 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
+          <div>
+            <label
+              htmlFor="share-trip-url"
+              className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5"
             >
-              {copied ? (
-                <>
-                  <Check className="w-3.5 h-3.5" />
-                  <span>Copied!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Copy Link</span>
-                </>
-              )}
-            </button>
+              Read-only share link
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                id="share-trip-url"
+                type="text"
+                readOnly
+                value={shareUrl}
+                className="flex-1 px-3 py-2 rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#FAF7F2] text-[#1F1B16] text-xs font-mono select-all focus:outline-none focus:border-[#0E4D52]"
+              />
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="px-3.5 py-2 rounded-[8px] bg-[#D97706] hover:bg-[#B45309] text-[#FFFFFF] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
-          {/* Privacy & Safety Guarantee */}
-          <div className="bg-sand-light/50 border border-sand rounded-2xl p-4 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Privacy & Safety Safeguards</span>
+          <div className="p-4 rounded-[12px] bg-[#E7F7EE] border border-[#15803D]/25 space-y-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#115E31]">
+              <ShieldCheck className="w-4 h-4 text-[#15803D]" strokeWidth={1.6} />
+              <span>Privacy safeguards on shared links</span>
             </div>
-            <ul className="text-xs text-slate-600 space-y-1 list-disc pl-4">
-              <li>Read-only access: Viewers cannot modify your itinerary or check-in timer.</li>
-              <li>No personal identifiers: Only your display name and itinerary are shown.</li>
-              <li>Instant Revocation: You can delete the trip anytime to immediately break the link.</li>
+            <ul className="text-xs text-[#14532D] space-y-1 pl-6 list-disc">
+              <li>Personal email and account credentials stay hidden</li>
+              <li>Unauthenticated viewers cannot edit stops or contacts</li>
+              <li>Helpline shortcuts (<span className="font-mono font-semibold">112</span> / <span className="font-mono font-semibold">1091</span>) stay one tap away</li>
             </ul>
           </div>
-        </div>
 
-        <div className="pt-3 border-t border-slate-100 flex justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors"
-          >
-            Done
-          </button>
+          <div className="flex justify-end pt-1">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-[8px] bg-[#0E4D52] hover:bg-[#09363A] text-[#FFFFFF] text-sm font-medium transition-colors cursor-pointer"
+            >
+              Done
+            </button>
+          </div>
         </div>
       </div>
     </div>

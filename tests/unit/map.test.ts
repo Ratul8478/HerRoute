@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { calculateHaversineDistance, formatDistance } from "@/lib/geo/haversine";
 import { getNearbySafetyResources, getNearbySafetyReports } from "@/features/map/actions";
+import { computeAreaSafetyScore } from "@/features/map/safety-score";
 
 describe("Spatial Geo Utilities & Distance Calculations", () => {
   it("calculates 0 meters for identical coordinates", () => {
@@ -78,5 +79,20 @@ describe("Proximity Resource Actions", () => {
     if (!result.success) return;
 
     expect(Array.isArray(result.data)).toBe(true);
+  });
+
+  it("computes composite Area Safety Score from nearby resources and hazard reports", async () => {
+    const [resResult, repResult] = await Promise.all([
+      getNearbySafetyResources(26.9124, 75.7873, 25000),
+      getNearbySafetyReports(26.9124, 75.7873, 25000),
+    ]);
+    expect(resResult.success).toBe(true);
+    expect(repResult.success).toBe(true);
+    if (!resResult.success || !repResult.success) return;
+
+    const breakdown = computeAreaSafetyScore(resResult.data, repResult.data);
+    expect(breakdown.score).toBeGreaterThanOrEqual(1.5);
+    expect(breakdown.score).toBeLessThanOrEqual(9.8);
+    expect(["High Safety", "Moderate", "Exercise Caution"]).toContain(breakdown.label);
   });
 });

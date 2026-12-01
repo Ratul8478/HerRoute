@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createTrip } from "@/features/trips/actions";
 import { CURATED_DESTINATIONS } from "@/features/destinations/seedData";
-import { Compass, Calendar, ArrowLeft, AlertCircle } from "lucide-react";
+import { Compass, ArrowLeft, AlertCircle } from "lucide-react";
 
 export default function NewTripPage() {
   const router = useRouter();
@@ -42,137 +42,128 @@ export default function NewTripPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
-      {/* Back button */}
-      <div className="mb-6">
+    <div className="max-w-2xl space-y-6">
+      <div>
         <Link
           href="/trips"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors"
+          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#1E3A6E] hover:text-[#0E4D52] transition-[color] duration-150"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Journeys</span>
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.6} />
+          <span>Back to journeys</span>
         </Link>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
-        <div className="flex items-center gap-3 pb-6 border-b border-slate-100 mb-6">
-          <div className="p-3 rounded-2xl bg-rose-50 text-terracotta">
-            <Compass className="w-6 h-6" />
+      <div className="bg-[#FFFFFF] rounded-[16px] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#2B4C8C] p-6 sm:p-7 shadow-[0_2px_8px_rgba(31,27,22,0.04)]">
+        <div className="flex items-start gap-3 pb-5 border-b border-[rgba(31,27,22,0.08)] mb-6">
+          <div className="w-10 h-10 rounded-[10px] bg-[#EAEFFA] text-[#2B4C8C] flex items-center justify-center shrink-0">
+            <Compass className="w-5 h-5" strokeWidth={1.6} />
           </div>
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-900">
-              Plan New Solo Journey
+            <h1 className="font-display text-[26px] font-normal leading-[1.15] text-[#1F1B16]">
+              Plan a solo journey
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Set up your destination, dates, and safety parameters.
+            <p className="text-[13.5px] text-[#5E554A] mt-0.5">
+              Connect itinerary dates with local Indian destination dossiers and check-in alerts
             </p>
           </div>
         </div>
 
         {error && (
-          <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2.5">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+          <div className="mb-5 p-3 rounded-[8px] bg-[#FDECEC] border border-[#D9382E]/30 text-[#9B271F] text-[13px] flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} />
             <span>{error}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Journey Title */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              Journey Title
+            <label className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5">
+              Journey title
             </label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Solo Heritage Tour in Jaipur & Pushkar"
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/20 focus:border-terracotta"
+              placeholder="Solo heritage loop in Jaipur and Pushkar"
+              className="w-full h-10 px-3.5 rounded-[8px] bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] text-[14px] text-[#1F1B16] placeholder-[#6E655A] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#2B4C8C]"
             />
           </div>
 
-          {/* Primary Destination */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              Primary Destination (India)
+            <label className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5">
+              Primary destination (India)
             </label>
             <select
               value={destinationId}
               onChange={(e) => setDestinationId(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/20 focus:border-terracotta bg-white"
+              className="w-full h-10 px-3.5 rounded-[8px] bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] text-[14px] text-[#1F1B16] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#2B4C8C]"
             >
               {CURATED_DESTINATIONS.map((dest) => (
                 <option key={dest.id} value={dest.id}>
-                  {dest.name}, {dest.state} (Safety Score: {dest.safetyScore}/10)
+                  {dest.name}, {dest.state} ({dest.safetyScore}/10)
                 </option>
               ))}
             </select>
-            <p className="text-[11px] text-slate-500 mt-1">
-              Selecting a destination links verified local police stations, 24/7 hospitals, and women help desks to your emergency deck.
+            <p className="text-[12px] text-[#6E655A] mt-1">
+              Links verified police stations, 24/7 hospitals, and state helplines to your trip sheet.
             </p>
           </div>
 
-          {/* Dates Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Start Date
+              <label className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5">
+                Start date
               </label>
-              <div className="relative">
-                <input
-                  type="date"
-                  required
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/20 focus:border-terracotta"
-                />
-              </div>
+              <input
+                type="date"
+                required
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-full h-10 px-3.5 rounded-[8px] bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] font-mono text-[13.5px] text-[#1F1B16] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#2B4C8C]"
+              />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                End Date
+              <label className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5">
+                End date
               </label>
-              <div className="relative">
-                <input
-                  type="date"
-                  required
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/20 focus:border-terracotta"
-                />
-              </div>
+              <input
+                type="date"
+                required
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="w-full h-10 px-3.5 rounded-[8px] bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] font-mono text-[13.5px] text-[#1F1B16] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#2B4C8C]"
+              />
             </div>
           </div>
 
-          {/* Accommodation / Emergency Notes */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              Accommodation & Transit Notes <span className="text-slate-400 font-normal">(Optional)</span>
+            <label className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5">
+              Stay &amp; transit notes <span className="text-[#6E655A] font-normal">(optional)</span>
             </label>
             <textarea
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Staying at Zostel Jaipur MI Road. Taking Shatabdi Express from Delhi."
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/20 focus:border-terracotta resize-none"
+              placeholder="Guesthouse address, arrival train number, or local coordinator details"
+              className="w-full p-3.5 rounded-[8px] bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] text-[13.5px] text-[#1F1B16] placeholder-[#6E655A] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#2B4C8C] resize-none"
             />
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
+          <div className="pt-4 flex items-center justify-end gap-2.5 border-t border-[rgba(31,27,22,0.08)]">
             <Link
               href="/trips"
-              className="px-5 py-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors"
+              className="h-9 px-4 rounded-[8px] text-[13px] font-medium text-[#5E554A] hover:text-[#1F1B16] inline-flex items-center"
             >
               Cancel
             </Link>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-3 rounded-xl text-xs font-bold text-white bg-terracotta hover:bg-terracotta-dark shadow-md transition-all disabled:opacity-50"
+              className="h-9 px-4 rounded-[8px] text-[13.5px] font-medium text-[#FFFFFF] bg-[#2B4C8C] hover:bg-[#1E3A6E] transition-[background-color] duration-150 disabled:opacity-50 cursor-pointer"
             >
-              {isSubmitting ? "Creating Journey..." : "Create Journey & Add Stops"}
+              {isSubmitting ? "Creating journey" : "Create journey"}
             </button>
           </div>
         </form>

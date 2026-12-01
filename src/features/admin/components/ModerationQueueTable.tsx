@@ -1,17 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  CheckCircle,
-  XCircle,
-  AlertOctagon,
-  ShieldAlert,
-  Clock,
-  MapPin,
-  RefreshCw,
-  Eye,
-  X,
-} from "lucide-react";
+import { AlertOctagon, ShieldAlert, MapPin, RefreshCw, X } from "lucide-react";
 import { performModerationActionAction } from "../actions";
 import type { ModerationQueueItem, ModerationActionType } from "../types";
 
@@ -47,8 +37,8 @@ export function ModerationQueueTable({
       type === "approve"
         ? "Verified report details and confirmed accuracy for community safety intelligence."
         : type === "quarantine"
-        ? "Quarantined due to community flags and pending investigation."
-        : "Report rejected as inconsistent or non-factual."
+        ? "Quarantined due to community flags pending review."
+        : "Report rejected as inconsistent or inaccurate."
     );
     setErrorMsg(null);
     setSuccessMsg(null);
@@ -70,41 +60,43 @@ export function ModerationQueueTable({
     setIsSubmitting(false);
 
     if (res.success) {
-      setSuccessMsg(`Report successfully marked as ${actionType}ed and logged to audit trail.`);
+      setSuccessMsg(`Marked as ${actionType} and logged to audit trail.`);
       onActionComplete();
       setTimeout(() => {
         setSelectedItem(null);
         setActionType(null);
         setSuccessMsg(null);
-      }, 1500);
+      }, 1400);
     } else {
       setErrorMsg(res.error.message);
     }
   };
 
   return (
-    <div className="rounded-2xl border border-gray-800 bg-gray-900/60 p-5 shadow-xl">
+    <div className="rounded-[16px] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#5E1D3F] bg-[#FFFFFF] p-5 shadow-[0_2px_8px_rgba(31,27,22,0.04)]">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div>
-          <h3 className="font-bold text-white text-base flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-rose-400" />
-            <span>Community Report Moderation Queue</span>
+          <h3 className="font-semibold text-[#1F1B16] text-[16px] flex items-center gap-2">
+            <span className="w-7 h-7 rounded-[7px] bg-[#F8EAF1] text-[#7C2D56] flex items-center justify-center shrink-0">
+              <ShieldAlert className="w-4 h-4" strokeWidth={1.6} />
+            </span>
+            <span>Community moderation queue</span>
           </h3>
-          <p className="text-xs text-gray-400 mt-0.5">
-            Audit, verify, quarantine, or reject crowd-sourced safety observations
+          <p className="text-[13px] text-[#5E554A] mt-0.5">
+            Verify, quarantine, or reject crowd-sourced corridor reports
           </p>
         </div>
 
-        {/* Filter chips */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           {(["all", "pending", "flagged", "quarantined"] as const).map((tab) => (
             <button
               key={tab}
+              type="button"
               onClick={() => setFilter(tab)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition cursor-pointer shrink-0 ${
+              className={`h-8 px-3 rounded-[8px] text-[12.5px] font-medium capitalize transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
                 filter === tab
-                  ? "bg-rose-900/80 text-rose-200 border border-rose-700"
-                  : "bg-gray-800 text-gray-400 hover:text-gray-200"
+                  ? "bg-[#5E1D3F] text-[#FFFFFF]"
+                  : "bg-[#FAF7F2] border border-[rgba(31,27,22,0.1)] text-[#5E554A] hover:text-[#1F1B16]"
               }`}
             >
               {tab}
@@ -114,52 +106,52 @@ export function ModerationQueueTable({
       </div>
 
       {filteredItems.length === 0 ? (
-        <div className="py-12 text-center text-xs text-gray-500">
-          No reports currently match the {filter} filter. Moderation queue is clear!
+        <div className="py-12 text-center text-[13px] text-[#6E655A]">
+          No reports matching {filter}. Queue is clear.
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+          <table className="w-full text-left text-[13px] border-collapse">
             <thead>
-              <tr className="border-b border-gray-800 text-gray-400 font-semibold">
-                <th className="pb-3 px-3">Report & Observation</th>
-                <th className="pb-3 px-3">Category</th>
-                <th className="pb-3 px-3">Severity</th>
-                <th className="pb-3 px-3">Status</th>
-                <th className="pb-3 px-3">Flags</th>
-                <th className="pb-3 px-3 text-right">Moderator Actions</th>
+              <tr className="border-b border-[rgba(31,27,22,0.1)] text-[#5E554A] font-semibold text-[12px] bg-[#FAF7F2]">
+                <th className="py-2.5 px-3 font-semibold">Observation</th>
+                <th className="py-2.5 px-3 font-semibold">Category</th>
+                <th className="py-2.5 px-3 font-semibold">Severity</th>
+                <th className="py-2.5 px-3 font-semibold">Status</th>
+                <th className="py-2.5 px-3 font-semibold">Flags</th>
+                <th className="py-2.5 px-3 text-right font-semibold">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-850">
+            <tbody className="divide-y divide-[rgba(31,27,22,0.08)]">
               {filteredItems.map((item) => (
-                <tr key={item.id} className="hover:bg-gray-800/40 transition">
+                <tr key={item.id} className="hover:bg-[#FAF7F2] transition-[background-color] duration-150">
                   <td className="py-3 px-3 max-w-xs">
-                    <div className="font-bold text-white truncate">{item.title}</div>
-                    <div className="text-[11px] text-gray-400 truncate mt-0.5">
+                    <div className="font-semibold text-[#1F1B16] truncate">{item.title}</div>
+                    <div className="text-[12px] text-[#5E554A] truncate mt-0.5">
                       {item.description}
                     </div>
-                    <div className="text-[10px] text-gray-400 mt-1 flex items-center gap-2">
-                      <span className="flex items-center gap-0.5">
-                        <MapPin className="w-3 h-3" />
+                    <div className="font-mono text-[11px] text-[#0E4D52] mt-1 flex items-center gap-1 tabular-nums">
+                      <MapPin className="w-3 h-3" strokeWidth={1.5} />
+                      <span>
                         {item.latitude.toFixed(3)}, {item.longitude.toFixed(3)}
                       </span>
                     </div>
                   </td>
 
                   <td className="py-3 px-3">
-                    <span className="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-gray-800 text-gray-300">
+                    <span className="inline-block px-2 py-0.5 rounded-[5px] text-[12px] font-medium bg-[#EAEFFA] text-[#1E3A6E] capitalize">
                       {item.category.replace("_", " ")}
                     </span>
                   </td>
 
                   <td className="py-3 px-3">
                     <span
-                      className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
+                      className={`inline-block px-2 py-0.5 rounded-full font-mono text-[11.5px] font-semibold tabular-nums ${
                         item.severity >= 4
-                          ? "bg-red-950 text-red-300 border border-red-800"
+                          ? "bg-[#FDECEC] text-[#9B271F]"
                           : item.severity === 3
-                          ? "bg-amber-950 text-amber-300 border border-amber-800"
-                          : "bg-emerald-950 text-emerald-300 border border-emerald-800"
+                          ? "bg-[#FEF3DC] text-[#92400E]"
+                          : "bg-[#E7F7EE] text-[#115E31]"
                       }`}
                     >
                       Lvl {item.severity}
@@ -168,51 +160,51 @@ export function ModerationQueueTable({
 
                   <td className="py-3 px-3">
                     <span
-                      className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                      className={`inline-block px-2 py-0.5 rounded-full text-[12px] font-semibold capitalize ${
                         item.status === "approved"
-                          ? "text-emerald-400 bg-emerald-950/60 border border-emerald-800/60"
+                          ? "text-[#115E31] bg-[#E7F7EE]"
                           : item.status === "quarantined"
-                          ? "text-red-400 bg-red-950/60 border border-red-800/60"
+                          ? "text-[#9B271F] bg-[#FDECEC]"
                           : item.status === "pending"
-                          ? "text-amber-400 bg-amber-950/60 border border-amber-800/60"
-                          : "text-gray-400 bg-gray-800"
+                          ? "text-[#92400E] bg-[#FEF3DC]"
+                          : "text-[#5E554A] bg-[#FAF7F2]"
                       }`}
                     >
                       {item.status}
                     </span>
                   </td>
 
-                  <td className="py-3 px-3">
+                  <td className="py-3 px-3 font-mono tabular-nums text-[12px]">
                     {item.flagsCount > 0 ? (
-                      <span className="font-bold text-red-400 flex items-center gap-1">
-                        <AlertOctagon className="w-3 h-3" />
-                        <span>{item.flagsCount} flags</span>
+                      <span className="font-semibold text-[#B8332A] flex items-center gap-1">
+                        <AlertOctagon className="w-3.5 h-3.5" strokeWidth={1.6} />
+                        <span>{item.flagsCount}</span>
                       </span>
                     ) : (
-                      <span className="text-gray-400">0</span>
+                      <span className="text-[#6E655A]">0</span>
                     )}
                   </td>
 
                   <td className="py-3 px-3 text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <button
+                        type="button"
                         onClick={() => handleOpenAction(item, "approve")}
-                        className="px-2.5 py-1 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-800 text-[11px] font-semibold transition cursor-pointer"
-                        title="Approve & Verify Report"
+                        className="h-7 px-2.5 rounded-[6px] bg-[#E7F7EE] hover:bg-[#D2F0DF] text-[#115E31] text-[12px] font-semibold cursor-pointer"
                       >
                         Approve
                       </button>
                       <button
+                        type="button"
                         onClick={() => handleOpenAction(item, "quarantine")}
-                        className="px-2.5 py-1 rounded-lg bg-amber-950 hover:bg-amber-900 text-amber-300 border border-amber-800 text-[11px] font-semibold transition cursor-pointer"
-                        title="Quarantine Report"
+                        className="h-7 px-2.5 rounded-[6px] bg-[#FEF3DC] hover:bg-[#FCE6BD] text-[#92400E] text-[12px] font-semibold cursor-pointer"
                       >
                         Quarantine
                       </button>
                       <button
+                        type="button"
                         onClick={() => handleOpenAction(item, "reject")}
-                        className="px-2.5 py-1 rounded-lg bg-red-950 hover:bg-red-900 text-red-300 border border-red-800 text-[11px] font-semibold transition cursor-pointer"
-                        title="Reject Report"
+                        className="h-7 px-2.5 rounded-[6px] bg-[#FDECEC] hover:bg-[#FAD6D6] text-[#9B271F] text-[12px] font-semibold cursor-pointer"
                       >
                         Reject
                       </button>
@@ -225,43 +217,41 @@ export function ModerationQueueTable({
         </div>
       )}
 
-      {/* Moderation Decision Modal */}
       {selectedItem && actionType && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-gray-800 bg-[#111827] p-6 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1F1B16]/45 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-[16px] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#5E1D3F] bg-[#FFFFFF] p-6 shadow-[0_12px_32px_rgba(31,27,22,0.14)] relative text-[#1F1B16]">
             <button
               onClick={() => {
                 setSelectedItem(null);
                 setActionType(null);
               }}
               type="button"
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition cursor-pointer"
+              aria-label="Close moderation dialog"
+              className="absolute top-4 right-4 p-1.5 rounded-[6px] text-[#6E655A] hover:text-[#1F1B16] hover:bg-[#F5EFE6] cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" strokeWidth={1.5} />
             </button>
 
-            <h3 className="font-bold text-white text-base mb-1 capitalize">
-              {actionType} Safety Report
+            <h3 className="font-semibold text-[#1F1B16] text-[16px] mb-1 capitalize">
+              {actionType} observation
             </h3>
-            <p className="text-xs text-gray-400 mb-3 truncate">
-              {selectedItem.title}
-            </p>
+            <p className="text-[12.5px] text-[#5E554A] mb-4 truncate">{selectedItem.title}</p>
 
             {successMsg ? (
-              <div className="p-4 rounded-xl bg-emerald-950/60 border border-emerald-800 text-xs font-semibold text-emerald-300 text-center">
+              <div className="p-4 rounded-[10px] bg-[#E7F7EE] border border-[#15803D]/25 text-[13px] font-semibold text-[#115E31] text-center">
                 {successMsg}
               </div>
             ) : (
               <form onSubmit={handleSubmitAction} className="space-y-4">
                 {errorMsg && (
-                  <div className="p-3 rounded-xl bg-red-950/60 border border-red-800 text-xs text-red-200">
+                  <div className="p-3 rounded-[8px] bg-[#FDECEC] border border-[#D9382E]/30 text-[13px] text-[#9B271F]">
                     {errorMsg}
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-300 mb-1">
-                    Moderation Justification & DPDP Audit Note
+                  <label className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5">
+                    Audit note
                   </label>
                   <textarea
                     value={reasonNotes}
@@ -269,40 +259,37 @@ export function ModerationQueueTable({
                     required
                     rows={3}
                     maxLength={500}
-                    placeholder="Provide justification for compliance audit trail..."
-                    className="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 text-xs text-gray-200 focus:outline-none focus:border-rose-500 resize-none"
+                    placeholder="Reason for compliance ledger"
+                    className="w-full bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] rounded-[8px] p-3 text-[13px] text-[#1F1B16] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#5E1D3F] resize-none"
                   />
-                  <p className="text-[10px] text-gray-400 mt-1">
-                    This reason is recorded immutably in the DPDP Act compliance audit ledger.
-                  </p>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-[rgba(31,27,22,0.08)]">
                   <button
                     type="button"
                     onClick={() => {
                       setSelectedItem(null);
                       setActionType(null);
                     }}
-                    className="px-4 py-2 rounded-xl text-xs font-medium text-gray-400 hover:text-white transition cursor-pointer"
+                    className="h-9 px-3.5 rounded-[8px] text-[13px] font-medium text-[#5E554A] hover:text-[#1F1B16] cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white shadow-md transition cursor-pointer disabled:opacity-50 capitalize ${
+                    className={`h-9 px-4 rounded-[8px] text-[13px] font-medium text-[#FFFFFF] flex items-center gap-1.5 cursor-pointer disabled:opacity-50 capitalize ${
                       actionType === "approve"
-                        ? "bg-emerald-600 hover:bg-emerald-500"
+                        ? "bg-[#15803D] hover:bg-[#115E31]"
                         : actionType === "quarantine"
-                        ? "bg-amber-600 hover:bg-amber-500"
-                        : "bg-red-600 hover:bg-red-500"
+                        ? "bg-[#D97706] hover:bg-[#B45309]"
+                        : "bg-[#B8332A] hover:bg-[#9B271F]"
                     }`}
                   >
                     {isSubmitting ? (
                       <>
-                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                        <span>Processing...</span>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />
+                        <span>Saving</span>
                       </>
                     ) : (
                       <span>Confirm {actionType}</span>

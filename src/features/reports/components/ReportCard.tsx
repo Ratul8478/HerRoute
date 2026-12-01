@@ -41,39 +41,51 @@ export function ReportCard({ report, onReportFlagged }: ReportCardProps) {
     switch (cat) {
       case "poor_lighting":
         return {
-          label: "Poor Lighting",
+          label: "Poor lighting",
           icon: Lightbulb,
-          color: "text-amber-400 bg-amber-950/60 border-amber-800/60",
+          dot: "bg-[#D97706]",
+          topBorder: "border-t-[#D97706]",
+          iconBox: "bg-[#FEF3DC] text-[#B45309]",
         };
       case "harassment":
         return {
-          label: "Harassment Alert",
+          label: "Harassment alert",
           icon: AlertTriangle,
-          color: "text-red-400 bg-red-950/60 border-red-800/60",
+          dot: "bg-[#B8332A]",
+          topBorder: "border-t-[#B8332A]",
+          iconBox: "bg-[#FDECEC] text-[#B8332A]",
         };
       case "safe_haven":
         return {
-          label: "Safe Haven",
+          label: "Safe haven",
           icon: ShieldCheck,
-          color: "text-emerald-400 bg-emerald-950/60 border-emerald-800/60",
+          dot: "bg-[#15803D]",
+          topBorder: "border-t-[#15803D]",
+          iconBox: "bg-[#E7F7EE] text-[#15803D]",
         };
       case "police_assistance":
         return {
-          label: "Police Presence",
+          label: "Police presence",
           icon: Shield,
-          color: "text-sky-400 bg-sky-950/60 border-sky-800/60",
+          dot: "bg-[#2B4C8C]",
+          topBorder: "border-t-[#2B4C8C]",
+          iconBox: "bg-[#EAEFFA] text-[#2B4C8C]",
         };
       case "transport_tip":
         return {
-          label: "Transit Safety",
+          label: "Transit note",
           icon: Car,
-          color: "text-purple-400 bg-purple-950/60 border-purple-800/60",
+          dot: "bg-[#0E4D52]",
+          topBorder: "border-t-[#0E4D52]",
+          iconBox: "bg-[#E6F4F4] text-[#0E4D52]",
         };
       default:
         return {
-          label: "Safety Notice",
+          label: "Safety notice",
           icon: AlertCircle,
-          color: "text-gray-400 bg-gray-800/60 border-gray-700/60",
+          dot: "bg-[#7C2D56]",
+          topBorder: "border-t-[#7C2D56]",
+          iconBox: "bg-[#F8EAF1] text-[#7C2D56]",
         };
     }
   };
@@ -81,21 +93,21 @@ export function ReportCard({ report, onReportFlagged }: ReportCardProps) {
   const getSeverityBadge = (level: number) => {
     if (level >= 4) {
       return (
-        <span className="text-[10px] font-bold text-red-300 bg-red-950 border border-red-800 px-2 py-0.5 rounded-full">
-          Level {level} · High Severity
+        <span className="font-mono text-[11px] font-semibold text-[#9B271F] bg-[#FDECEC] border border-[#D9382E]/25 px-2 py-0.5 rounded-full">
+          Level {level} · High
         </span>
       );
     }
     if (level === 3) {
       return (
-        <span className="text-[10px] font-semibold text-amber-300 bg-amber-950 border border-amber-800 px-2 py-0.5 rounded-full">
+        <span className="font-mono text-[11px] font-semibold text-[#92400E] bg-[#FEF3DC] border border-[#D97706]/25 px-2 py-0.5 rounded-full">
           Level {level} · Caution
         </span>
       );
     }
     return (
-      <span className="text-[10px] font-medium text-emerald-300 bg-emerald-950 border border-emerald-800 px-2 py-0.5 rounded-full">
-        Level {level} · Low Severity
+      <span className="font-mono text-[11px] font-semibold text-[#115E31] bg-[#E7F7EE] border border-[#15803D]/25 px-2 py-0.5 rounded-full">
+        Level {level} · Low
       </span>
     );
   };
@@ -105,8 +117,7 @@ export function ReportCard({ report, onReportFlagged }: ReportCardProps) {
 
   const formatDate = (dateStr: string) => {
     try {
-      const d = new Date(dateStr);
-      return d.toLocaleDateString("en-IN", {
+      return new Date(dateStr).toLocaleDateString("en-IN", {
         month: "short",
         day: "numeric",
         hour: "2-digit",
@@ -118,16 +129,17 @@ export function ReportCard({ report, onReportFlagged }: ReportCardProps) {
   };
 
   return (
-    <div className="rounded-xl border border-gray-800 bg-gray-950/70 p-4 hover:border-gray-700/80 transition flex flex-col justify-between">
+    <div
+      className={`rounded-[12px] border border-[rgba(31,27,22,0.09)] border-t-[3px] ${catConfig.topBorder} bg-[#FFFFFF] p-4 flex flex-col justify-between shadow-[0_1px_4px_rgba(31,27,22,0.03)]`}
+    >
       <div>
-        <div className="flex items-start justify-between gap-2 mb-2">
+        <div className="flex items-start justify-between gap-2 mb-2.5">
           <div className="flex items-center gap-2">
-            <span
-              className={`w-7 h-7 rounded-lg flex items-center justify-center border shrink-0 ${catConfig.color}`}
-            >
-              <Icon className="w-3.5 h-3.5" />
+            <span className={`w-7 h-7 rounded-[7px] flex items-center justify-center shrink-0 ${catConfig.iconBox}`}>
+              <Icon className="w-3.5 h-3.5" strokeWidth={1.6} />
             </span>
-            <span className="text-xs font-semibold text-gray-200">
+            <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#1F1B16]">
+              <span className={`w-1.5 h-1.5 rounded-full ${catConfig.dot}`} aria-hidden="true" />
               {catConfig.label}
             </span>
           </div>
@@ -135,56 +147,56 @@ export function ReportCard({ report, onReportFlagged }: ReportCardProps) {
           <div className="flex items-center gap-1.5 shrink-0">
             {getSeverityBadge(report.severity)}
             {report.isVerified && (
-              <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-1.5 py-0.5 rounded flex items-center gap-0.5">
-                <ShieldCheck className="w-3 h-3" />
+              <span className="text-[11px] font-semibold text-[#115E31] bg-[#E7F7EE] border border-[#15803D]/25 px-2 py-0.5 rounded-full flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3" strokeWidth={1.6} />
                 Verified
               </span>
             )}
           </div>
         </div>
 
-        <h4 className="font-bold text-white text-sm mb-1">{report.title}</h4>
-        <p className="text-xs text-gray-400 leading-relaxed mb-3">
+        <h4 className="font-semibold text-[#1F1B16] text-[14.5px] mb-1">{report.title}</h4>
+        <p className="text-[13px] text-[#5E554A] leading-[1.55] mb-3">
           {report.description}
         </p>
       </div>
 
-      <div className="flex items-center justify-between pt-2.5 border-t border-gray-900 text-[11px] text-gray-500">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between pt-2.5 border-t border-[rgba(31,27,22,0.08)] text-[11.5px] text-[#6E655A] gap-2 flex-wrap">
+        <div className="flex items-center gap-3 font-mono tabular-nums">
           <span className="flex items-center gap-1">
-            <Clock className="w-3 h-3" />
+            <Clock className="w-3 h-3 text-[#0E4D52]" strokeWidth={1.5} />
             {formatDate(report.createdAt)}
           </span>
-          <span className="flex items-center gap-1 text-gray-400">
-            <MapPin className="w-3 h-3" />
+          <span className="flex items-center gap-1">
+            <MapPin className="w-3 h-3 text-[#0E4D52]" strokeWidth={1.5} />
             {report.latitude.toFixed(3)}, {report.longitude.toFixed(3)}
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <button
             onClick={handleUpvote}
             disabled={hasUpvoted || isUpvoting}
             type="button"
-            className={`flex items-center gap-1 transition cursor-pointer px-2 py-0.5 rounded ${
+            className={`flex items-center gap-1 transition-[color,background-color] duration-150 cursor-pointer px-2.5 py-1 rounded-[6px] ${
               hasUpvoted
-                ? "text-emerald-400 bg-emerald-950/60 font-semibold"
-                : "text-gray-400 hover:text-emerald-400 hover:bg-gray-800/60"
+                ? "text-[#115E31] bg-[#E7F7EE] font-semibold"
+                : "text-[#5E554A] hover:text-[#0E4D52] hover:bg-[#E6F4F4]"
             }`}
             title="Confirm report as helpful"
           >
-            <ThumbsUp className="w-3 h-3" />
+            <ThumbsUp className="w-3 h-3" strokeWidth={1.5} />
             <span>{hasUpvoted ? "Confirmed" : "Helpful"}</span>
-            {upvotes > 0 && <span className="font-mono">({upvotes})</span>}
+            {upvotes > 0 && <span className="font-mono tabular-nums">({upvotes})</span>}
           </button>
 
           <button
             onClick={() => setIsFlagOpen(true)}
             type="button"
-            className="flex items-center gap-1 text-gray-500 hover:text-amber-400 transition cursor-pointer"
-            title="Flag as inappropriate or inaccurate"
+            className="flex items-center gap-1 text-[#6E655A] hover:text-[#B8332A] transition-[color] duration-150 cursor-pointer"
+            title="Flag observation"
           >
-            <Flag className="w-3 h-3" />
+            <Flag className="w-3 h-3" strokeWidth={1.5} />
             <span>Flag</span>
           </button>
         </div>

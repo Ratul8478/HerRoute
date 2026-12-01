@@ -1,17 +1,14 @@
 import React from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   HeartPulse,
   PhoneCall,
   AlertTriangle,
-  ShieldCheck,
   Ambulance,
-  User,
   Building,
-  CheckCircle2,
 } from "lucide-react";
-import { getMedicalProfileByToken, GOOD_SAMARITAN_LAW } from "@/features/medical/data";
+import { BrandMark } from "@/components/layout/BrandMark";
+import { getMedicalProfileByToken } from "@/features/medical/data";
 
 interface MedicalSharePageProps {
   params: Promise<{ token: string }>;
@@ -26,177 +23,182 @@ export default async function PublicMedicalSharePage({ params }: MedicalSharePag
   }
 
   return (
-    <div className="min-h-screen bg-[#090D16] text-white p-4 sm:p-6 pb-20">
-      <div className="max-w-2xl mx-auto space-y-6">
-        {/* Urgent Emergency Header */}
-        <div className="bg-gradient-to-r from-red-700 via-rose-700 to-red-800 rounded-3xl p-6 shadow-2xl text-white space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-black uppercase tracking-wider bg-black/40 px-3 py-1 rounded-full flex items-center gap-1.5">
-              <HeartPulse className="w-4 h-4 text-white animate-pulse" />
-              FIRST RESPONDER MEDICAL PASS
-            </span>
-            <span className="text-xs font-mono font-bold bg-white text-red-700 px-2.5 py-0.5 rounded-full">
-              SEC 396 BNSS ACTIVE
+    <div className="min-h-screen bg-[#F5EFE6] text-[#1F1B16] pb-16">
+      <div className="bg-[#0E4D52] border-b border-[#09363A] px-4 sm:px-6 py-4">
+        <div className="max-w-2xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <BrandMark href="/" size="sm" variant="onDark" />
+          <span className="text-xs font-mono font-semibold text-[#92400E] bg-[#FEF3DC] px-2.5 py-1 rounded-full">
+            Section 396 BNSS active
+          </span>
+        </div>
+      </div>
+
+      <div className="max-w-2xl mx-auto space-y-5 pt-6 px-4 sm:px-6">
+        {/* High-Contrast Emergency Header */}
+        <header className="bg-[#B8332A] border border-[#9B271F] rounded-[16px] p-6 text-[#FFFFFF] space-y-4 shadow-[0_6px_20px_rgba(184,51,42,0.2)]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold bg-[#FFFFFF]/15 px-2.5 py-1 rounded-full inline-flex items-center gap-1.5">
+              <HeartPulse className="w-4 h-4" strokeWidth={1.6} />
+              <span>First-responder medical pass</span>
             </span>
           </div>
 
-          <div className="flex items-center justify-between pt-2">
+          <div className="flex items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight">{profile.fullName}</h1>
-              <div className="text-xs text-rose-100 mt-1">
-                {profile.organDonor ? "✓ Registered Organ Donor" : "Emergency Patient"}
+              <h1 className="font-display text-2xl sm:text-3xl font-normal tracking-[-0.02em]">
+                {profile.fullName}
+              </h1>
+              <div className="text-xs text-[#FFFFFF]/90 mt-1">
+                {profile.organDonor ? "Registered organ donor" : "Emergency patient"}
               </div>
             </div>
 
-            {/* Prominent Blood Group Badge */}
-            <div className="bg-white text-red-700 px-4 py-2 rounded-2xl text-center shadow-lg shrink-0">
-              <div className="text-[10px] uppercase font-bold text-gray-500">BLOOD GROUP</div>
-              <div className="text-3xl font-black leading-none">{profile.bloodGroup}</div>
+            <div className="bg-[#FFFFFF] text-[#B8332A] px-4 py-2.5 rounded-[12px] text-center shrink-0">
+              <div className="text-[10px] font-semibold text-[#6E655A]">Blood group</div>
+              <div className="text-2xl sm:text-3xl font-mono tabular-nums font-semibold leading-none mt-0.5">
+                {profile.bloodGroup}
+              </div>
             </div>
           </div>
-        </div>
+        </header>
 
-        {/* Immediate Paramedic Rescue Directive */}
+        {/* Immediate Rescue Directive */}
         {profile.rescueInstructions && (
-          <div className="p-4 rounded-2xl bg-red-950/50 border border-red-700/80 space-y-1">
-            <div className="text-xs font-bold uppercase tracking-wider text-red-300 flex items-center gap-1.5">
-              <AlertTriangle className="w-4 h-4 text-red-400" />
-              Immediate Rescue Directive
+          <div className="p-4 rounded-[12px] bg-[#FDECEC] border border-[#D9382E]/30 space-y-1.5">
+            <div className="text-xs font-semibold text-[#9B271F] inline-flex items-center gap-1.5">
+              <AlertTriangle className="w-4 h-4" strokeWidth={1.6} />
+              <span>Immediate rescue directive</span>
             </div>
-            <p className="text-sm font-semibold text-white leading-relaxed">
+            <p className="text-sm font-medium text-[#1F1B16] leading-relaxed">
               {profile.rescueInstructions}
             </p>
           </div>
         )}
 
-        {/* Critical Allergies Box */}
-        <div className="bg-[#111827] border border-gray-800 rounded-2xl p-5 shadow-xl space-y-3">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
-            <AlertTriangle className="w-4 h-4 text-rose-400" />
-            Documented Drug & Severe Allergies
+        {/* Critical Allergies */}
+        <section className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#B8332A] rounded-[14px] p-5 space-y-3 shadow-[0_2px_6px_rgba(31,27,22,0.04)]">
+          <h2 className="text-xs font-semibold text-[#B8332A] inline-flex items-center gap-1.5">
+            <AlertTriangle className="w-4 h-4" strokeWidth={1.6} />
+            <span>Documented drug &amp; severe allergies</span>
           </h2>
           {profile.allergies.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {profile.allergies.map((allergy) => (
                 <span
                   key={allergy}
-                  className="px-3 py-1.5 bg-red-950/80 border border-red-700 text-white rounded-xl text-xs font-extrabold shadow-sm"
+                  className="px-3 py-1 bg-[#FDECEC] border border-[#D9382E]/25 text-[#9B271F] rounded-[8px] text-xs font-semibold"
                 >
-                  ⚠ {allergy}
+                  {allergy}
                 </span>
               ))}
             </div>
           ) : (
-            <div className="text-xs text-gray-400">No known drug allergies reported.</div>
+            <div className="text-xs text-[#6E655A]">No known drug allergies reported.</div>
           )}
           {profile.customAllergies && (
-            <div className="text-xs text-gray-300 italic pt-1">
+            <div className="text-xs text-[#5E554A] pt-1">
               &ldquo;{profile.customAllergies}&rdquo;
             </div>
           )}
-        </div>
+        </section>
 
-        {/* Pre-Existing Medical Conditions & Daily Medications */}
+        {/* Conditions & Medications */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="bg-[#111827] border border-gray-800 rounded-2xl p-5 shadow-xl space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400">
-              Chronic Conditions
-            </h3>
-            <div className="text-xs text-gray-200 leading-relaxed font-semibold">
+          <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#D97706] rounded-[14px] p-5 space-y-1.5 shadow-[0_2px_6px_rgba(31,27,22,0.04)]">
+            <h3 className="text-xs font-semibold text-[#92400E]">Chronic conditions</h3>
+            <div className="text-sm text-[#1F1B16] leading-relaxed">
               {profile.conditions.join(", ") || "None declared"}
             </div>
           </div>
 
-          <div className="bg-[#111827] border border-gray-800 rounded-2xl p-5 shadow-xl space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-cyan-400">
-              Current Medications
-            </h3>
-            <div className="text-xs text-gray-200 leading-relaxed font-semibold">
+          <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#2B4C8C] rounded-[14px] p-5 space-y-1.5 shadow-[0_2px_6px_rgba(31,27,22,0.04)]">
+            <h3 className="text-xs font-semibold text-[#1E3A6E]">Current medications</h3>
+            <div className="text-sm text-[#1F1B16] leading-relaxed">
               {profile.medications || "None declared"}
             </div>
           </div>
         </div>
 
-        {/* In Case of Emergency (ICE) Contacts */}
-        <div className="bg-[#111827] border border-gray-800 rounded-2xl p-5 shadow-xl space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-gray-300">
-            Emergency Contacts (ICE) — Tap to Call
+        {/* Emergency Contacts */}
+        <section className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#0E4D52] rounded-[14px] p-5 space-y-3 shadow-[0_2px_6px_rgba(31,27,22,0.04)]">
+          <h3 className="text-xs font-semibold text-[#0E4D52]">
+            In case of emergency (ICE) &middot; Tap to call
           </h3>
           <div className="space-y-2.5">
             {profile.contacts.map((contact, i) => (
               <div
                 key={i}
-                className="p-3.5 rounded-xl bg-gray-900 border border-gray-800 flex items-center justify-between gap-3"
+                className="p-3.5 rounded-[10px] bg-[#FAF7F2] border border-[rgba(31,27,22,0.08)] flex items-center justify-between gap-3"
               >
                 <div>
-                  <div className="font-bold text-sm text-white">{contact.name}</div>
-                  <div className="text-xs text-gray-400">{contact.relation}</div>
+                  <div className="font-semibold text-sm text-[#1F1B16]">{contact.name}</div>
+                  <div className="text-xs text-[#6E655A]">{contact.relation}</div>
                 </div>
                 <a
                   href={`tel:${contact.phone.replace(/[^0-9+]/g, "")}`}
-                  className="px-4 py-2 bg-rose-700 hover:bg-rose-600 text-white font-mono font-bold text-xs rounded-xl shadow-lg transition flex items-center gap-1.5"
+                  className="px-3.5 py-2 bg-[#B8332A] hover:bg-[#9B271F] text-[#FFFFFF] font-mono tabular-nums font-semibold text-xs rounded-[8px] transition-colors inline-flex items-center gap-1.5 shrink-0"
                 >
-                  <PhoneCall className="w-3.5 h-3.5" />
-                  <span>Call {contact.phone}</span>
+                  <PhoneCall className="w-3.5 h-3.5" strokeWidth={1.6} />
+                  <span>{contact.phone}</span>
                 </a>
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
-        {/* Health Insurance & TPA Details */}
+        {/* Health Insurance */}
         {profile.insurancePolicyNumber && (
-          <div className="bg-[#111827] border border-gray-800 rounded-2xl p-5 shadow-xl space-y-2 text-xs">
-            <h3 className="font-bold uppercase tracking-wider text-gray-300">
-              Health Insurance & Cashless TPA
+          <section className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#15803D] rounded-[14px] p-5 space-y-2 text-xs shadow-[0_2px_6px_rgba(31,27,22,0.04)]">
+            <h3 className="font-semibold text-[#115E31]">
+              Health insurance &amp; cashless TPA
             </h3>
-            <div className="flex items-center justify-between font-mono pt-1 text-gray-200">
-              <span>Policy Number:</span>
-              <strong className="text-white">{profile.insurancePolicyNumber}</strong>
+            <div className="flex items-center justify-between font-mono tabular-nums pt-1 text-[#1F1B16]">
+              <span className="text-[#5E554A] font-sans">Policy number:</span>
+              <strong className="font-semibold">{profile.insurancePolicyNumber}</strong>
             </div>
             {profile.insuranceTpaPhone && (
-              <div className="flex items-center justify-between font-mono text-gray-200">
-                <span>TPA Emergency Desk:</span>
+              <div className="flex items-center justify-between font-mono tabular-nums text-[#1F1B16]">
+                <span className="text-[#5E554A] font-sans">TPA desk:</span>
                 <a
                   href={`tel:${profile.insuranceTpaPhone.replace(/[^0-9+*#-]/g, "")}`}
-                  className="text-rose-400 underline font-bold"
+                  className="text-[#0E4D52] underline font-semibold"
                 >
                   {profile.insuranceTpaPhone}
                 </a>
               </div>
             )}
-          </div>
+          </section>
         )}
 
-        {/* Mandatory Hospital Stabilization Mandate (BNSS 2023) */}
-        <div className="p-5 rounded-2xl bg-black/60 border border-gray-800 space-y-3 text-xs leading-relaxed text-gray-300">
-          <div className="font-bold text-white flex items-center gap-2 text-sm">
-            <Building className="w-4 h-4 text-rose-400" />
-            Statutory Hospital Stabilization Mandate (Section 396 BNSS 2023)
+        {/* BNSS Mandate */}
+        <section className="p-5 rounded-[14px] bg-[#EAEFFA] border border-[#2B4C8C]/20 space-y-2.5 text-xs leading-relaxed text-[#1E3A6E]">
+          <div className="font-semibold text-[#1E3A6E] inline-flex items-center gap-2 text-sm">
+            <Building className="w-4 h-4 text-[#2B4C8C]" strokeWidth={1.6} />
+            <span>Statutory hospital stabilization mandate (Section 396 BNSS 2023)</span>
           </div>
           <p>
-            Under <strong>Section 396 of the Bharatiya Nagarik Suraksha Sanhita (BNSS) 2023</strong>, all private and government hospitals across India are legally obligated to provide immediate free first-aid and medical treatment to victims of accidents or crimes without requiring advance payment, police clearance, or registration formalities.
+            Under <strong className="font-semibold text-[#1F1B16]">Section 396 of the Bharatiya Nagarik Suraksha Sanhita (BNSS) 2023</strong>, public and private hospitals across India must provide immediate free first-aid and trauma stabilization without requiring advance payment, police clearance, or registration formalities.
           </p>
-          <div className="pt-2 border-t border-gray-800 text-[11px] text-gray-400">
-            <strong>Good Samaritan Protection:</strong> Any bystander assisting this patient is completely shielded from civil liability or police interrogation under Section 134A of the Motor Vehicles Act.
+          <div className="pt-2 border-t border-[#2B4C8C]/15 text-[11px] text-[#1E3A6E]/85">
+            <strong className="font-semibold text-[#1F1B16]">Good Samaritan protection:</strong> Bystanders assisting injured travelers are legally shielded under Section 134A of the Motor Vehicles Act.
           </div>
-        </div>
+        </section>
 
-        {/* Fast Action Dialers */}
-        <div className="grid grid-cols-2 gap-3 pt-2">
+        {/* Fast Dialers */}
+        <div className="grid grid-cols-2 gap-3 pt-1">
           <a
             href="tel:108"
-            className="p-3 bg-red-700 hover:bg-red-600 text-white rounded-xl text-center font-bold text-xs shadow-lg transition flex items-center justify-center gap-2"
+            className="p-3 bg-[#B8332A] hover:bg-[#9B271F] text-[#FFFFFF] rounded-[10px] text-center font-semibold text-xs transition-colors flex items-center justify-center gap-2"
           >
-            <Ambulance className="w-4 h-4" />
-            <span>Call 108 Ambulance</span>
+            <Ambulance className="w-4 h-4" strokeWidth={1.6} />
+            <span className="font-mono tabular-nums">Call 108 Ambulance</span>
           </a>
           <a
             href="tel:112"
-            className="p-3 bg-gray-800 hover:bg-gray-700 text-white border border-gray-700 rounded-xl text-center font-bold text-xs shadow-lg transition flex items-center justify-center gap-2"
+            className="p-3 bg-[#0E4D52] hover:bg-[#09363A] text-[#FFFFFF] rounded-[10px] text-center font-semibold text-xs transition-colors flex items-center justify-center gap-2"
           >
-            <PhoneCall className="w-4 h-4 text-rose-400" />
-            <span>Call 112 Police</span>
+            <PhoneCall className="w-4 h-4" strokeWidth={1.6} />
+            <span className="font-mono tabular-nums">Call 112 Police</span>
           </a>
         </div>
       </div>

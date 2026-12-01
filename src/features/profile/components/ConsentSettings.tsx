@@ -1,48 +1,44 @@
 "use client";
 
 import { useState } from "react";
-import { ShieldCheck, Clock, Share2, MapPin, Bell, Loader2 } from "lucide-react";
+import { ShieldCheck, Clock, Share2, MapPin, Bell } from "lucide-react";
 import { toggleConsentAction } from "../actions";
 
 interface ConsentItem {
   purposeCode: "scheduled_checkin" | "trusted_contact_share" | "community_reporting" | "push_notifications";
   title: string;
   description: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   isGranted: boolean;
 }
 
-export function ConsentSettings({
-  activeConsents,
-}: {
-  activeConsents: string[];
-}) {
+export function ConsentSettings({ activeConsents }: { activeConsents: string[] }) {
   const [consents, setConsents] = useState<ConsentItem[]>([
     {
       purposeCode: "scheduled_checkin",
-      title: "Scheduled Trip Check-In Alerts",
-      description: "Allow HerRoute to monitor check-in schedules and automatically dispatch alert notifications if you miss a grace period.",
+      title: "Scheduled trip check-in alerts",
+      description: "Monitor check-in deadlines and alert trusted contacts if a grace window expires.",
       icon: Clock,
       isGranted: activeConsents.includes("scheduled_checkin"),
     },
     {
       purposeCode: "trusted_contact_share",
-      title: "Trusted Contacts Data Access",
-      description: "Permit designated emergency contacts to view your active trip itinerary and check-in confirmation logs.",
+      title: "Trusted contacts data access",
+      description: "Permit designated emergency contacts to view active itinerary stops and check-in timestamps.",
       icon: Share2,
       isGranted: activeConsents.includes("trusted_contact_share"),
     },
     {
       purposeCode: "community_reporting",
-      title: "Community Safety Contributions",
-      description: "Store fuzzed geographic coordinates when you submit ground observations (street lighting, safe havens, harassment warnings).",
+      title: "Community safety contributions",
+      description: "Store fuzzed coordinates when submitting public street-lighting or safe-haven notes.",
       icon: MapPin,
       isGranted: activeConsents.includes("community_reporting"),
     },
     {
       purposeCode: "push_notifications",
-      title: "Web Push & Mobile Notifications",
-      description: "Receive high-priority check-in reminders and local safety advisories directly on your device.",
+      title: "Device alerts & reminders",
+      description: "Deliver check-in countdown reminders and regional weather alerts.",
       icon: Bell,
       isGranted: activeConsents.includes("push_notifications"),
     },
@@ -54,17 +50,11 @@ export function ConsentSettings({
     setLoadingCode(purposeCode);
     try {
       const nextStatus = !currentStatus;
-      const res = await toggleConsentAction({
-        purposeCode,
-        granted: nextStatus,
-      });
-
+      const res = await toggleConsentAction({ purposeCode, granted: nextStatus });
       if (res.success) {
         setConsents((prev) =>
           prev.map((item) =>
-            item.purposeCode === purposeCode
-              ? { ...item, isGranted: nextStatus }
-              : item
+            item.purposeCode === purposeCode ? { ...item, isGranted: nextStatus } : item
           )
         );
       }
@@ -74,45 +64,49 @@ export function ConsentSettings({
   };
 
   return (
-    <div className="p-6 rounded-2xl bg-gray-900/80 border border-gray-800 shadow-xl">
+    <div className="p-6 rounded-[14px] bg-[#FFFFFF] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#15803D] shadow-[0_2px_6px_rgba(31,27,22,0.04)]">
       <div className="flex items-center gap-2 mb-1">
-        <ShieldCheck className="w-5 h-5 text-emerald-400" />
-        <h2 className="text-lg font-bold text-white">DPDP Privacy & Consent Controls</h2>
+        <span className="w-7 h-7 rounded-[7px] bg-[#E7F7EE] text-[#15803D] flex items-center justify-center shrink-0">
+          <ShieldCheck className="w-4 h-4" strokeWidth={1.6} />
+        </span>
+        <h2 className="text-[16px] font-semibold text-[#1F1B16]">
+          DPDP privacy &amp; consent controls
+        </h2>
       </div>
-      <p className="text-xs text-gray-400 mb-6 leading-relaxed">
-        Under India&apos;s <strong>Digital Personal Data Protection (DPDP) Act, 2023</strong>, you retain full ownership of your data. You may grant or withdraw specific processing consents at any time.
+      <p className="text-[13px] text-[#5E554A] mb-5 leading-[1.55]">
+        Under India&apos;s <strong className="font-semibold text-[#1F1B16]">DPDP Act, 2023</strong>, grant or withdraw optional processing consents at any time.
       </p>
 
-      <div className="space-y-4">
+      <div className="divide-y divide-[rgba(31,27,22,0.08)] border-t border-[rgba(31,27,22,0.08)]">
         {consents.map((item) => {
           const Icon = item.icon;
           const isLoading = loadingCode === item.purposeCode;
 
           return (
-            <div
-              key={item.purposeCode}
-              className="p-4 rounded-xl bg-gray-950/60 border border-gray-800 flex items-start justify-between gap-4"
-            >
+            <div key={item.purposeCode} className="py-4 first:pt-4 last:pb-0 flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-gray-800 flex items-center justify-center shrink-0 text-gray-300 mt-0.5">
-                  <Icon className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-[8px] bg-[#EAEFFA] border border-[#2B4C8C]/20 flex items-center justify-center shrink-0 text-[#2B4C8C] mt-0.5">
+                  <Icon className="w-4 h-4" strokeWidth={1.6} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-white">{item.title}</h3>
-                  <p className="text-xs text-gray-400 mt-0.5 leading-relaxed">{item.description}</p>
+                  <h3 className="text-[14px] font-semibold text-[#1F1B16]">{item.title}</h3>
+                  <p className="text-[12.5px] text-[#5E554A] mt-0.5 leading-[1.5]">{item.description}</p>
                 </div>
               </div>
 
               <button
                 type="button"
+                role="switch"
+                aria-checked={item.isGranted}
+                aria-label={`Toggle ${item.title}`}
                 onClick={() => handleToggle(item.purposeCode, item.isGranted)}
                 disabled={isLoading}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  item.isGranted ? "bg-rose-700" : "bg-gray-800"
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-[background-color] duration-150 ${
+                  item.isGranted ? "bg-[#15803D]" : "bg-[#D5CCC0]"
                 } ${isLoading ? "opacity-50" : ""}`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-[#FFFFFF] shadow-[0_1px_2px_rgba(31,27,22,0.2)] transition-transform duration-150 ${
                     item.isGranted ? "translate-x-5" : "translate-x-0"
                   }`}
                 />

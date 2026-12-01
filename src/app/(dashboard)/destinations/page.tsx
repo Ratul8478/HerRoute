@@ -4,8 +4,43 @@ import React, { useState, useEffect } from "react";
 import { getDestinations } from "@/features/destinations/actions";
 import { DestinationCard } from "@/features/destinations/components/DestinationCard";
 import { ALL_INDIAN_STATES, REGIONS_LIST } from "@/features/destinations/statesData";
-import type { DestinationSummary, IndianRegion } from "@/features/destinations/types";
-import { Search, MapPin, Filter, Sparkles, X, ShieldCheck } from "lucide-react";
+import type { DestinationSummary } from "@/features/destinations/types";
+import { Search, MapPin, ChevronDown, X, Compass } from "lucide-react";
+
+const REGION_CHIP_STYLES: Record<string, { active: string; idle: string }> = {
+  All: {
+    active: "bg-[#0E4D52] text-[#FFFFFF] border-[#0E4D52]",
+    idle: "bg-[#E6F4F4] text-[#0E4D52] border-[#0F6D72]/20 hover:bg-[#D5ECEC]",
+  },
+  North: {
+    active: "bg-[#2B4C8C] text-[#FFFFFF] border-[#2B4C8C]",
+    idle: "bg-[#EAEFFA] text-[#1E3A6E] border-[#2B4C8C]/20 hover:bg-[#DCE5F7]",
+  },
+  South: {
+    active: "bg-[#15803D] text-[#FFFFFF] border-[#15803D]",
+    idle: "bg-[#E7F7EE] text-[#14532D] border-[#15803D]/20 hover:bg-[#D5F0E1]",
+  },
+  West: {
+    active: "bg-[#D97706] text-[#FFFFFF] border-[#D97706]",
+    idle: "bg-[#FEF3DC] text-[#92400E] border-[#D97706]/25 hover:bg-[#FCE8BE]",
+  },
+  East: {
+    active: "bg-[#0F6D72] text-[#FFFFFF] border-[#0F6D72]",
+    idle: "bg-[#E6F4F4] text-[#0E4D52] border-[#0F6D72]/20 hover:bg-[#D5ECEC]",
+  },
+  Central: {
+    active: "bg-[#B8332A] text-[#FFFFFF] border-[#B8332A]",
+    idle: "bg-[#FDECEC] text-[#99261E] border-[#B8332A]/20 hover:bg-[#FADADA]",
+  },
+  "North-East": {
+    active: "bg-[#7C2D56] text-[#FFFFFF] border-[#7C2D56]",
+    idle: "bg-[#F8EAF1] text-[#5E1D3F] border-[#7C2D56]/20 hover:bg-[#F2DCE7]",
+  },
+  "Union Territory": {
+    active: "bg-[#1E3A6E] text-[#FFFFFF] border-[#1E3A6E]",
+    idle: "bg-[#EAEFFA] text-[#1E3A6E] border-[#1E3A6E]/20 hover:bg-[#DCE5F7]",
+  },
+};
 
 export default function DestinationsPage() {
   const [destinations, setDestinations] = useState<DestinationSummary[]>([]);
@@ -14,10 +49,10 @@ export default function DestinationsPage() {
   const [selectedState, setSelectedState] = useState<string>("all");
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Filter available states based on selected region
-  const availableStates = selectedRegion === "All"
-    ? ALL_INDIAN_STATES
-    : ALL_INDIAN_STATES.filter((s) => s.region === selectedRegion);
+  const availableStates =
+    selectedRegion === "All"
+      ? ALL_INDIAN_STATES
+      : ALL_INDIAN_STATES.filter((s) => s.region === selectedRegion);
 
   useEffect(() => {
     let isMounted = true;
@@ -37,7 +72,6 @@ export default function DestinationsPage() {
 
   const handleRegionSelect = (region: string) => {
     setSelectedRegion(region);
-    // Reset state selector to "all" when changing region
     setSelectedState("all");
   };
 
@@ -47,142 +81,135 @@ export default function DestinationsPage() {
     setSelectedState("all");
   };
 
-  const hasActiveFilters = search.trim().length > 0 || selectedRegion !== "All" || selectedState !== "all";
+  const hasActiveFilters =
+    search.trim().length > 0 || selectedRegion !== "All" || selectedState !== "all";
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 space-y-8">
-      {/* Header */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-gray-900 via-gray-900/90 to-rose-950/40 border border-gray-800 shadow-xl">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-950/60 border border-rose-800/50 text-rose-300 text-xs font-bold mb-3 uppercase tracking-wider">
-          <ShieldCheck className="w-3.5 h-3.5 text-rose-400" />
-          Pan-India Coverage: 28 States &amp; 8 Union Territories
+    <div className="space-y-6">
+      {/* Peacock Teal Header Banner */}
+      <header className="rounded-[16px] bg-[#0E4D52] text-[#FDFBF7] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-end justify-between gap-5 shadow-[0_6px_18px_rgba(14,77,82,0.16)]">
+        <div>
+          <p className="inline-flex items-center gap-2 font-mono text-[12px] text-[#09363A] bg-[#D7F2EE] px-2.5 py-1 rounded-[6px] tabular-nums mb-2.5 font-medium">
+            <Compass className="w-3.5 h-3.5 text-[#0E4D52]" strokeWidth={1.6} />
+            <span>28 states · 8 union territories · 7 regions</span>
+          </p>
+          <h1 className="font-display text-[32px] sm:text-[38px] font-normal leading-[1.1] tracking-[-0.02em] text-[#FFFFFF]">
+            India safety dossier directory
+          </h1>
+          <p className="text-[14.5px] text-[#D7F2EE] mt-2 max-w-2xl leading-[1.55]">
+            City-by-city assessments covering night street lighting, public transit corridors, verified women&apos;s desks, and state helplines across India.
+          </p>
         </div>
-        <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
-          Indian Solo Travel Safety Directory
-        </h1>
-        <p className="text-gray-400 mt-2 max-w-3xl text-sm sm:text-base leading-relaxed">
-          Curated safety scores, verified women help desks, nighttime street lighting assessments, and reliable public transit corridors verified across all 36 Indian states and union territories.
-        </p>
 
-        {/* Quick Stats Pill Bar */}
-        <div className="flex flex-wrap items-center gap-3 mt-5 pt-5 border-t border-gray-800/80 text-xs text-gray-300">
-          <span className="flex items-center gap-1 bg-gray-950/60 px-3 py-1.5 rounded-xl border border-gray-800">
-            <span className="font-bold text-rose-400">36</span> Covered Entities
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0 font-mono text-[12px] tabular-nums">
+          <span className="px-3 py-1.5 rounded-[8px] bg-white/12 border border-white/15 text-[#FFFFFF]">
+            <strong>36</strong> dossiers
           </span>
-          <span className="flex items-center gap-1 bg-gray-950/60 px-3 py-1.5 rounded-xl border border-gray-800">
-            <span className="font-bold text-emerald-400">112 / 181</span> Unified Helplines
-          </span>
-          <span className="flex items-center gap-1 bg-gray-950/60 px-3 py-1.5 rounded-xl border border-gray-800">
-            <span className="font-bold text-sky-400">7</span> Geo-Zones
+          <span className="px-3 py-1.5 rounded-[8px] bg-[#D9382E] text-[#FFFFFF] font-medium">
+            112 &amp; 181 active
           </span>
         </div>
-      </div>
+      </header>
 
-      {/* Filter and Search Bar */}
-      <div className="bg-gray-900/90 p-5 rounded-3xl border border-gray-800 shadow-xl space-y-4">
-        {/* Search Input and State Selector */}
+      {/* Filter & Search Panel */}
+      <div className="bg-[#FFFFFF] p-4 sm:p-5 rounded-[14px] border border-[rgba(31,27,22,0.1)] border-t-[3px] border-t-[#0F6D72] shadow-[0_2px_8px_rgba(14,77,82,0.05)] space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {/* Search Box */}
           <div className="md:col-span-2 relative">
+            <Search
+              className="w-4 h-4 text-[#0E4D52] absolute left-3.5 top-3 pointer-events-none"
+              strokeWidth={1.6}
+            />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search across all 36 States, UTs, or Hub Cities (e.g. Gangtok, Kochi, Jaipur, Leh)..."
-              className="w-full pl-10 pr-10 py-3 rounded-2xl bg-gray-950 border border-gray-800 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500"
+              placeholder="Search city, state, or union territory"
+              className="w-full h-10 pl-10 pr-9 rounded-[8px] bg-[#F5EFE6]/80 border border-[rgba(14,77,82,0.18)] text-[14px] text-[#1F1B16] placeholder-[#6E655A] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#0F6D72] focus:ring-2 focus:ring-[#0F6D72]/15 transition-[background-color,border-color] duration-150"
             />
-            <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="absolute right-3 top-3 text-gray-400 hover:text-gray-200"
+                className="absolute right-3 top-3 text-[#6E655A] hover:text-[#1F1B16] cursor-pointer"
                 aria-label="Clear search"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             )}
           </div>
 
-          {/* State Selector Dropdown */}
           <div className="relative">
             <select
               value={selectedState}
               onChange={(e) => setSelectedState(e.target.value)}
-              className="w-full py-3 px-4 rounded-2xl bg-gray-950 border border-gray-800 text-sm text-gray-200 focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500 appearance-none cursor-pointer"
+              aria-label="Filter by state or union territory"
+              className="w-full h-10 pl-3.5 pr-9 rounded-[8px] bg-[#F5EFE6]/80 border border-[rgba(14,77,82,0.18)] text-[13.5px] text-[#1F1B16] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#0F6D72] appearance-none cursor-pointer"
             >
-              <option value="all">All States &amp; UTs ({availableStates.length})</option>
+              <option value="all">All states &amp; UTs ({availableStates.length})</option>
               {availableStates.map((st) => (
                 <option key={st.code} value={st.name}>
                   {st.name} ({st.type === "union_territory" ? "UT" : "State"})
                 </option>
               ))}
             </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-400">
-              <Filter className="w-4 h-4" />
-            </div>
+            <ChevronDown
+              className="w-4 h-4 text-[#0E4D52] pointer-events-none absolute right-3 top-3"
+              strokeWidth={1.6}
+            />
           </div>
         </div>
 
-        {/* Region Filter Pills */}
-        <div className="space-y-2 pt-2 border-t border-gray-800/80">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-              Filter By Geographic Region:
+        {/* Colorful Region Filter Chips */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[rgba(31,27,22,0.08)]">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {REGIONS_LIST.map((region) => {
+              const style = REGION_CHIP_STYLES[region] || REGION_CHIP_STYLES.All;
+              const isSelected = selectedRegion === region;
+              return (
+                <button
+                  key={region}
+                  type="button"
+                  onClick={() => handleRegionSelect(region)}
+                  className={`h-8 px-3 rounded-[8px] border text-[13px] font-medium transition-[background-color,color,border-color] duration-150 cursor-pointer ${
+                    isSelected ? style.active : style.idle
+                  }`}
+                >
+                  {region}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-3 text-[12.5px] text-[#5E554A] shrink-0 tabular-nums">
+            <span>
+              Showing <strong className="font-semibold text-[#0E4D52]">{destinations.length}</strong> of 36
             </span>
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="text-xs font-semibold text-rose-400 hover:text-rose-300 flex items-center gap-1"
+                className="text-[#B8332A] hover:text-[#1F1B16] font-medium inline-flex items-center gap-1 cursor-pointer"
               >
-                <X className="w-3.5 h-3.5" /> Reset Filters
+                <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <span>Reset</span>
               </button>
             )}
           </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {REGIONS_LIST.map((region) => (
-              <button
-                key={region}
-                type="button"
-                onClick={() => handleRegionSelect(region)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
-                  selectedRegion === region
-                    ? "bg-rose-600 text-white shadow-lg shadow-rose-900/30 font-bold"
-                    : "bg-gray-950 text-gray-300 hover:bg-gray-800 border border-gray-800/80"
-                }`}
-              >
-                {region}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Results Counter Bar */}
-        <div className="flex items-center justify-between pt-2 text-xs text-gray-400 border-t border-gray-800/60">
-          <span>
-            Showing <strong className="text-gray-200 font-bold">{destinations.length}</strong> of{" "}
-            <strong className="text-gray-200 font-bold">36</strong> Indian travel dossiers
-          </span>
-          {selectedState !== "all" && (
-            <span className="text-rose-300 font-medium">Filtered by: {selectedState}</span>
-          )}
         </div>
       </div>
 
       {/* Loading Skeleton */}
       {isLoading && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div
               key={i}
-              className="bg-gray-900 rounded-3xl border border-gray-800 p-6 animate-pulse space-y-4"
+              className="bg-[#FFFFFF] rounded-[14px] border border-[rgba(31,27,22,0.08)] p-5 space-y-3"
             >
-              <div className="h-4 bg-gray-800 rounded w-1/3"></div>
-              <div className="h-6 bg-gray-800 rounded w-2/3"></div>
-              <div className="h-16 bg-gray-950 rounded"></div>
-              <div className="h-10 bg-gray-950 rounded"></div>
+              <div className="h-3.5 bg-[#E6F4F4] rounded-[4px] w-1/3" />
+              <div className="h-5 bg-[#EFE9DF] rounded-[4px] w-2/3" />
+              <div className="h-14 bg-[#FAF7F2] rounded-[8px]" />
+              <div className="h-10 bg-[#FAF7F2] rounded-[8px]" />
             </div>
           ))}
         </div>
@@ -190,7 +217,7 @@ export default function DestinationsPage() {
 
       {/* Destination Grid */}
       {!isLoading && destinations.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {destinations.map((dest) => (
             <DestinationCard key={dest.id} destination={dest} />
           ))}
@@ -199,20 +226,22 @@ export default function DestinationsPage() {
 
       {/* Empty State */}
       {!isLoading && destinations.length === 0 && (
-        <div className="bg-gray-900/80 border border-gray-800 rounded-3xl p-12 text-center max-w-lg mx-auto shadow-xl">
-          <span className="text-4xl mb-3 block">📍</span>
-          <h3 className="text-lg font-bold text-white mb-1">
-            No Destinations Found
+        <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.1)] rounded-[14px] p-10 text-center max-w-md mx-auto">
+          <div className="w-10 h-10 rounded-[10px] bg-[#E6F4F4] flex items-center justify-center mx-auto mb-3 text-[#0E4D52]">
+            <MapPin className="w-5 h-5" strokeWidth={1.6} />
+          </div>
+          <h3 className="text-[16px] font-medium text-[#1F1B16] mb-1">
+            No matching destinations
           </h3>
-          <p className="text-sm text-gray-400 mb-5 leading-relaxed">
-            We couldn't find any destinations matching your filter criteria. Try resetting your search or exploring other regions.
+          <p className="text-[13.5px] text-[#5E554A] mb-5 leading-[1.55]">
+            Clear your search term or switch regions to view all 36 Indian dossiers.
           </p>
           <button
             type="button"
             onClick={handleResetFilters}
-            className="px-5 py-2.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 rounded-xl transition shadow-lg shadow-rose-900/30"
+            className="h-9 px-4 text-[13px] font-medium text-[#FFFFFF] bg-[#B8332A] hover:bg-[#9B271F] rounded-[8px] transition-[background-color] duration-150 cursor-pointer"
           >
-            Reset All Filters
+            Reset filters
           </button>
         </div>
       )}

@@ -30,40 +30,42 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
         emergencyBio: emergencyBio || undefined,
         city: city || undefined,
       });
-
-      if (!res.success) {
-        setFeedback({ type: "error", message: res.error.message });
-      } else {
-        setFeedback({ type: "success", message: "Profile updated successfully." });
-      }
+      setFeedback(
+        res.success
+          ? { type: "success", message: "Profile updated." }
+          : { type: "error", message: res.error.message }
+      );
     } catch {
-      setFeedback({ type: "error", message: "An unexpected network error occurred." });
+      setFeedback({ type: "error", message: "Network error while saving profile." });
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="p-6 rounded-2xl bg-gray-900/80 border border-gray-800 shadow-xl">
-      <h2 className="text-lg font-bold text-white mb-1 flex items-center gap-2">
-        <User className="w-5 h-5 text-rose-500" /> Traveler Identity & Emergency Bio
+    <div className="p-6 rounded-[14px] bg-[#FFFFFF] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#7C2D56] shadow-[0_2px_6px_rgba(31,27,22,0.04)]">
+      <h2 className="text-[16px] font-semibold text-[#1F1B16] mb-1 flex items-center gap-2">
+        <span className="w-7 h-7 rounded-[7px] bg-[#F8EAF1] text-[#7C2D56] flex items-center justify-center shrink-0">
+          <User className="w-4 h-4" strokeWidth={1.6} />
+        </span>
+        <span>Traveler identity &amp; emergency bio</span>
       </h2>
-      <p className="text-xs text-gray-400 mb-6">
-        This information is shared with your designated trusted contacts only when a check-in is missed or an emergency shortcut is triggered.
+      <p className="text-[13px] text-[#5E554A] mb-5">
+        Shared with designated trusted contacts only when a check-in escalates or SOS is triggered.
       </p>
 
       {feedback && (
         <div
-          className={`p-3.5 mb-6 rounded-xl text-xs flex items-center gap-2 ${
+          className={`p-3 mb-5 rounded-[8px] text-[13px] flex items-center gap-2 border ${
             feedback.type === "success"
-              ? "bg-emerald-950/40 border border-emerald-800/40 text-emerald-300"
-              : "bg-rose-950/40 border border-rose-800/40 text-rose-300"
+              ? "bg-[#E7F7EE] border-[#15803D]/25 text-[#115E31]"
+              : "bg-[#FDECEC] border-[#D9382E]/30 text-[#9B271F]"
           }`}
         >
           {feedback.type === "success" ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.5} />
           ) : (
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+            <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} />
           )}
           <span>{feedback.message}</span>
         </div>
@@ -71,56 +73,58 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-gray-300 mb-1.5">Display Name</label>
+          <label className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5">Display name</label>
           <input
             type="text"
             required
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-gray-950 border border-gray-800 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-rose-500 transition"
+            className="w-full h-10 px-3.5 rounded-[8px] bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] text-[14px] text-[#1F1B16] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#7C2D56]"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-gray-300 mb-1.5">Home City (India)</label>
+          <label className="block text-[13px] font-semibold text-[#1F1B16] mb-1.5">
+            Home city (India)
+          </label>
           <div className="relative">
-            <MapPin className="w-4 h-4 text-gray-500 absolute left-3 top-3 pointer-events-none" />
+            <MapPin className="w-4 h-4 text-[#7C2D56] absolute left-3 top-3 pointer-events-none" strokeWidth={1.5} />
             <input
               type="text"
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              placeholder="e.g. Bengaluru, Karnataka"
-              className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-gray-950 border border-gray-800 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-rose-500 transition"
+              placeholder="Bengaluru, Karnataka"
+              className="w-full h-10 pl-9 pr-3.5 rounded-[8px] bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] text-[14px] text-[#1F1B16] placeholder-[#6E655A] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#7C2D56]"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-gray-300 mb-1.5 flex items-center justify-between">
+          <label className="text-[13px] font-semibold text-[#1F1B16] mb-1.5 flex items-center justify-between">
             <span className="flex items-center gap-1.5">
-              <HeartPulse className="w-3.5 h-3.5 text-rose-400" /> Emergency Bio & Critical Medical Notes
+              <HeartPulse className="w-4 h-4 text-[#B8332A]" strokeWidth={1.6} />
+              <span>Emergency bio &amp; medical notes</span>
             </span>
-            <span className="text-[11px] text-gray-500">{emergencyBio.length}/300</span>
+            <span className="font-mono text-[11.5px] text-[#6E655A] tabular-nums">
+              {emergencyBio.length}/300
+            </span>
           </label>
           <textarea
             rows={3}
             value={emergencyBio}
             onChange={(e) => setEmergencyBio(e.target.value)}
-            placeholder="e.g. Blood Group O+, Asthma inhaler in backpack, Emergency contact: Sister Priya (+91 9876543210)"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-gray-950 border border-gray-800 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-rose-500 transition resize-none"
+            placeholder="Blood group, asthma inhaler location, primary emergency contact"
+            className="w-full p-3.5 rounded-[8px] bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] text-[13.5px] text-[#1F1B16] placeholder-[#6E655A] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#7C2D56] resize-none"
           />
-          <span className="text-[11px] text-gray-500 block mt-1">
-            Crucial context for first responders or family if you trigger an emergency alert.
-          </span>
         </div>
 
         <button
           type="submit"
           disabled={isLoading}
-          className="px-6 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-600 disabled:opacity-50 text-white font-semibold text-xs shadow-md shadow-rose-950 transition flex items-center gap-2 cursor-pointer"
+          className="h-9 px-4 rounded-[8px] bg-[#5E1D3F] hover:bg-[#47132E] disabled:opacity-50 text-[#FFFFFF] font-medium text-[13px] flex items-center gap-2 cursor-pointer transition-[background-color] duration-150"
         >
-          {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-          Save Profile Changes
+          {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />}
+          <span>Save profile changes</span>
         </button>
       </form>
     </div>

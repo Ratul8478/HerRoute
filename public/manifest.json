@@ -1,12 +1,12 @@
 {
-  "name": "HerRoute — Women's Travel Safety & Intelligence",
+  "name": "HerRoute — Women's Travel Safety Atlas",
   "short_name": "HerRoute",
-  "description": "Evidence-based destination safety intelligence, scheduled trip check-ins, and verified emergency hub for women traveling in India.",
+  "description": "Sourced destination safety dossiers across all 36 Indian states and UTs, scheduled trip check-ins, and verified emergency directories for women traveling in India.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0a0e17",
-  "theme_color": "#0a0e17",
+  "background_color": "#F7F4EE",
+  "theme_color": "#F7F4EE",
   "orientation": "portrait-primary",
   "categories": ["travel", "safety", "navigation"],
   "icons": [

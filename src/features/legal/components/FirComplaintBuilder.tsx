@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { FileText, Copy, Check, Printer, AlertCircle, RefreshCw, Send } from "lucide-react";
+import { FileText, Copy, Check, Printer } from "lucide-react";
 
 export function FirComplaintBuilder() {
   const [complainantName, setComplainantName] = useState("");
@@ -20,9 +20,13 @@ export function FirComplaintBuilder() {
     const name = complainantName.trim() || "[Your Full Name]";
     const phoneNum = phone.trim() || "[Your Mobile Number]";
     const loc = location.trim() || "[Exact Street / Landmark Location]";
-    const accused = accusedDetails.trim() || "Unidentified male individuals / vehicle details noted below";
-    const story = narrative.trim() || "[State the sequence of events clearly in chronological order]";
-    const ev = evidence.trim() || "CCTV footage from surrounding premises / Digital phone call records / GPS tracking log";
+    const accused =
+      accusedDetails.trim() || "Unidentified male individuals / vehicle details noted below";
+    const story =
+      narrative.trim() || "[State the sequence of events clearly in chronological order]";
+    const ev =
+      evidence.trim() ||
+      "CCTV footage from surrounding premises / Digital phone call records / GPS tracking log";
 
     return `TO:
 The Station House Officer (SHO),
@@ -62,10 +66,14 @@ Name: ${name}
 Contact: ${phoneNum}`;
   };
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(generateComplaintText());
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(generateComplaintText());
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Clipboard blocked
+    }
   };
 
   const handlePrint = () => {
@@ -75,70 +83,71 @@ Contact: ${phoneNum}`;
   };
 
   return (
-    <div className="bg-[#111827] border border-gray-800 rounded-2xl p-5 shadow-xl space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-800">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-rose-950 text-rose-400 border border-rose-800">
-              <FileText className="w-4 h-4" />
-            </span>
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-              Zero FIR & Police Complaint Draft Assistant
+    <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.1)] border-t-[3px] border-t-[#0E4D52] rounded-[14px] p-6 space-y-5 shadow-[0_2px_6px_rgba(14,77,82,0.05)]">
+      <div className="print:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[rgba(31,27,22,0.08)]">
+        <div className="flex items-start gap-2.5">
+          <span className="w-8 h-8 rounded-[8px] bg-[#E6F4F4] border border-[#0F6D72]/25 text-[#0E4D52] flex items-center justify-center shrink-0 mt-0.5">
+            <FileText className="w-4 h-4" strokeWidth={1.6} />
+          </span>
+          <div>
+            <h3 className="text-base font-medium text-[#1F1B16]">
+              Zero FIR &amp; formal police complaint builder
             </h3>
+            <p className="text-xs text-[#6E655A] mt-0.5">
+              Drafts a structured complaint formatted for direct submission or stamped acknowledgement at any Indian police station.
+            </p>
           </div>
-          <p className="text-xs text-gray-400 mt-0.5">
-            Generates a legally structured formal written complaint formatted for immediate submission at any Indian police station
-          </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
+            type="button"
             onClick={handleCopy}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-xl shadow-md transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#7C2D56] hover:bg-[#5E1D3F] text-[#FFFFFF] font-medium text-xs rounded-[8px] transition-colors cursor-pointer"
           >
-            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copied ? "Copied" : "Copy Complaint"}</span>
+            {copied ? <Check className="w-3.5 h-3.5" strokeWidth={1.75} /> : <Copy className="w-3.5 h-3.5" strokeWidth={1.6} />}
+            <span>{copied ? "Copied" : "Copy complaint"}</span>
           </button>
           <button
+            type="button"
             onClick={handlePrint}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-200 font-bold text-xs rounded-xl border border-gray-700 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#E6F4F4] hover:bg-[#D5ECEC] text-[#0E4D52] font-medium text-xs rounded-[8px] border border-[#0F6D72]/25 transition-colors cursor-pointer"
           >
-            <Printer className="w-3.5 h-3.5" />
+            <Printer className="w-3.5 h-3.5" strokeWidth={1.6} />
             <span>Print / PDF</span>
           </button>
         </div>
       </div>
 
-      {/* Form Input Fields */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
-        <div>
-          <label className="text-gray-400 font-bold block mb-1">Your Full Name</label>
+      <div className="print:hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+        <div className="space-y-1.5">
+          <label className="block font-medium text-[#1F1B16]">Your full name</label>
           <input
             type="text"
             value={complainantName}
             onChange={(e) => setComplainantName(e.target.value)}
             placeholder="e.g. Radhika Sharma"
-            className="w-full bg-[#0a0e17] border border-gray-800 rounded-xl px-3 py-2 text-white placeholder-gray-600 focus:outline-none focus:border-rose-500"
+            className="w-full bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3 py-2.5 text-[#1F1B16] placeholder:text-[#6E655A] focus:outline-none focus:border-[#B8332A] focus:bg-[#FDFBF7] transition-colors"
           />
         </div>
 
-        <div>
-          <label className="text-gray-400 font-bold block mb-1">Your Mobile Number</label>
+        <div className="space-y-1.5">
+          <label className="block font-medium text-[#1F1B16]">Your mobile number</label>
           <input
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="+91 98765 43210"
-            className="w-full bg-[#0a0e17] border border-gray-800 rounded-xl px-3 py-2 text-white placeholder-gray-600 focus:outline-none focus:border-rose-500"
+            placeholder="+91 98XXXXXXXX"
+            className="w-full bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3 py-2.5 text-[#1F1B16] font-mono placeholder:font-sans placeholder:text-[#6E655A] focus:outline-none focus:border-[#B8332A] focus:bg-[#FDFBF7] transition-colors"
           />
         </div>
 
-        <div>
-          <label className="text-gray-400 font-bold block mb-1">Incident Category</label>
+        <div className="space-y-1.5">
+          <label className="block font-medium text-[#1F1B16]">Incident category</label>
           <select
             value={incidentType}
             onChange={(e) => setIncidentType(e.target.value)}
-            className="w-full bg-[#0a0e17] border border-gray-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-rose-500 cursor-pointer"
+            className="w-full bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3 py-2.5 text-[#1F1B16] focus:outline-none focus:border-[#B8332A] focus:bg-[#FDFBF7] transition-colors"
           >
             <option>Harassment / Stalking</option>
             <option>Taxi / Cab Threat or Extortion</option>
@@ -148,79 +157,92 @@ Contact: ${phoneNum}`;
           </select>
         </div>
 
-        <div>
-          <label className="text-gray-400 font-bold block mb-1">City / State</label>
+        <div className="space-y-1.5">
+          <label className="block font-medium text-[#1F1B16]">City / state</label>
           <input
             type="text"
             value={city}
             onChange={(e) => setCity(e.target.value)}
             placeholder="e.g. Jaipur, Rajasthan"
-            className="w-full bg-[#0a0e17] border border-gray-800 rounded-xl px-3 py-2 text-white placeholder-gray-600 focus:outline-none focus:border-rose-500"
+            className="w-full bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3 py-2.5 text-[#1F1B16] placeholder:text-[#6E655A] focus:outline-none focus:border-[#B8332A] focus:bg-[#FDFBF7] transition-colors"
           />
         </div>
 
-        <div>
-          <label className="text-gray-400 font-bold block mb-1">Incident Date & Time</label>
+        <div className="space-y-1.5">
+          <label className="block font-medium text-[#1F1B16]">Incident date &amp; time</label>
           <div className="flex gap-2">
             <input
               type="date"
               value={incidentDate}
               onChange={(e) => setIncidentDate(e.target.value)}
-              className="w-full bg-[#0a0e17] border border-gray-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-rose-500"
+              className="w-full bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3 py-2.5 text-[#1F1B16] font-mono tabular-nums focus:outline-none focus:border-[#B8332A] focus:bg-[#FDFBF7] transition-colors"
             />
             <input
               type="time"
               value={incidentTime}
               onChange={(e) => setIncidentTime(e.target.value)}
-              className="w-32 bg-[#0a0e17] border border-gray-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-rose-500"
+              className="w-28 bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.14)] rounded-[8px] px-2.5 py-2.5 text-[#1F1B16] font-mono tabular-nums focus:outline-none focus:border-[#B8332A] focus:bg-[#FDFBF7] transition-colors"
             />
           </div>
         </div>
 
-        <div>
-          <label className="text-gray-400 font-bold block mb-1">Exact Location / Landmark</label>
+        <div className="space-y-1.5">
+          <label className="block font-medium text-[#1F1B16]">Exact location / landmark</label>
           <input
             type="text"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             placeholder="e.g. Near Platform 1 Exit, Jaipur Junction"
-            className="w-full bg-[#0a0e17] border border-gray-800 rounded-xl px-3 py-2 text-white placeholder-gray-600 focus:outline-none focus:border-rose-500"
+            className="w-full bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3 py-2.5 text-[#1F1B16] placeholder:text-[#6E655A] focus:outline-none focus:border-[#B8332A] focus:bg-[#FDFBF7] transition-colors"
           />
         </div>
 
-        <div className="sm:col-span-2 lg:col-span-3">
-          <label className="text-gray-400 font-bold block mb-1">
-            Particulars of Accused / Vehicle (Number Plate, Physical Appearance)
+        <div className="sm:col-span-2 lg:col-span-3 space-y-1.5">
+          <label className="block font-medium text-[#1F1B16]">
+            Particulars of accused / vehicle <span className="text-[#6E655A] font-normal">(number plate, description)</span>
           </label>
           <input
             type="text"
             value={accusedDetails}
             onChange={(e) => setAccusedDetails(e.target.value)}
-            placeholder="e.g. Auto-rickshaw plate RJ-14-TA-1234, male driver approx 35 yrs old, blue striped shirt"
-            className="w-full bg-[#0a0e17] border border-gray-800 rounded-xl px-3 py-2 text-white placeholder-gray-600 focus:outline-none focus:border-rose-500"
+            placeholder="e.g. Auto-rickshaw plate RJ-14-TA-1234, driver description"
+            className="w-full bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3 py-2.5 text-[#1F1B16] placeholder:text-[#6E655A] focus:outline-none focus:border-[#B8332A] focus:bg-[#FDFBF7] transition-colors"
           />
         </div>
 
-        <div className="sm:col-span-2 lg:col-span-3">
-          <label className="text-gray-400 font-bold block mb-1">Chronological Facts (What Happened)</label>
+        <div className="sm:col-span-2 lg:col-span-3 space-y-1.5">
+          <label className="block font-medium text-[#1F1B16]">Supporting evidence <span className="text-[#6E655A] font-normal">(CCTV locations, booking IDs, witnesses)</span></label>
+          <input
+            type="text"
+            value={evidence}
+            onChange={(e) => setEvidence(e.target.value)}
+            placeholder="e.g. Ride booking CRN, shop CCTV facing main road, co-passenger contact"
+            className="w-full bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3 py-2.5 text-[#1F1B16] placeholder:text-[#6E655A] focus:outline-none focus:border-[#B8332A] focus:bg-[#FDFBF7] transition-colors"
+          />
+        </div>
+
+        <div className="sm:col-span-2 lg:col-span-3 space-y-1.5">
+          <label className="block font-medium text-[#1F1B16]">Chronological statement of facts</label>
           <textarea
             rows={3}
             value={narrative}
             onChange={(e) => setNarrative(e.target.value)}
-            placeholder="State exactly what occurred: e.g. I booked a cab at 20:30 from station. The driver refused to start meter, took an unlit detour, verbally abused me and demanded extra cash..."
-            className="w-full bg-[#0a0e17] border border-gray-800 rounded-xl px-3 py-2 text-white placeholder-gray-600 focus:outline-none focus:border-rose-500 leading-relaxed"
+            placeholder="Describe the sequence cleanly with times, landmarks, and statements made..."
+            className="w-full bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3.5 py-2.5 text-[#1F1B16] placeholder:text-[#6E655A] focus:outline-none focus:border-[#B8332A] focus:bg-[#FDFBF7] transition-colors leading-relaxed"
           />
         </div>
       </div>
 
-      {/* Generated Formal Document Preview */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs font-bold text-gray-400">
-          <span>Official Legal Document Preview:</span>
-          <span className="text-rose-400 font-mono text-[10px]">SECTION 173(1) BNSS COMPLIANT</span>
+      {/* Document Preview */}
+      <div className="space-y-2 pt-1">
+        <div className="print:hidden flex items-center justify-between text-xs text-[#5E554A]">
+          <span className="font-medium">Formal document draft</span>
+          <span className="font-mono text-[11px] text-[#99261E] bg-[#B8332A]/[0.08] px-2 py-0.5 rounded-[5px]">
+            Section 173(1) BNSS compliant
+          </span>
         </div>
 
-        <pre className="p-4 bg-[#0a0e17] border border-gray-800 rounded-xl font-mono text-xs text-gray-200 whitespace-pre-wrap leading-relaxed select-all overflow-x-auto max-h-96">
+        <pre className="p-5 bg-white border border-[rgba(31,27,22,0.14)] rounded-[10px] font-mono text-xs text-[#1F1B16] whitespace-pre-wrap leading-relaxed select-all overflow-x-auto max-h-96 print:max-h-none print:border-none print:p-0">
           {generateComplaintText()}
         </pre>
       </div>

@@ -20,7 +20,7 @@ export function CheckInCountdown({ checkIn }: CheckInCountdownProps) {
       const now = Date.now();
 
       if (checkIn.status === "completed") {
-        setTimeLeftText("Confirmed Safe");
+        setTimeLeftText("Confirmed safe");
         setIsGrace(false);
         setIsOverdue(false);
         return;
@@ -28,7 +28,7 @@ export function CheckInCountdown({ checkIn }: CheckInCountdownProps) {
 
       if (checkIn.status === "escalated" || now >= graceEndTime) {
         const minsOverdue = Math.round((now - graceEndTime) / 60000);
-        setTimeLeftText(`Overdue (${minsOverdue}m past grace period)`);
+        setTimeLeftText(`Overdue (+${minsOverdue}m)`);
         setIsGrace(false);
         setIsOverdue(true);
         return;
@@ -36,7 +36,7 @@ export function CheckInCountdown({ checkIn }: CheckInCountdownProps) {
 
       if (now >= scheduledTime) {
         const minsLeftInGrace = Math.round((graceEndTime - now) / 60000);
-        setTimeLeftText(`Grace Period (${minsLeftInGrace}m before alert)`);
+        setTimeLeftText(`Grace (${minsLeftInGrace}m left)`);
         setIsGrace(true);
         setIsOverdue(false);
         return;
@@ -46,24 +46,20 @@ export function CheckInCountdown({ checkIn }: CheckInCountdownProps) {
       const hours = Math.floor(diff / (1000 * 60 * 60));
       const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
 
-      if (hours > 0) {
-        setTimeLeftText(`${hours}h ${minutes}m remaining`);
-      } else {
-        setTimeLeftText(`${minutes}m remaining`);
-      }
+      setTimeLeftText(hours > 0 ? `${hours}h ${minutes}m remaining` : `${minutes}m remaining`);
       setIsGrace(false);
       setIsOverdue(false);
     };
 
     update();
-    const interval = setInterval(update, 15000); // refresh every 15s
+    const interval = setInterval(update, 15000);
     return () => clearInterval(interval);
   }, [checkIn]);
 
   if (isOverdue) {
     return (
-      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">
-        <AlertCircle className="w-3.5 h-3.5 text-rose-600 animate-pulse" />
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[11.5px] font-semibold bg-[#FDECEC] text-[#9B271F] border border-[#D9382E]/30 tabular-nums">
+        <AlertCircle className="w-3.5 h-3.5" strokeWidth={1.6} />
         <span>{timeLeftText}</span>
       </span>
     );
@@ -71,16 +67,25 @@ export function CheckInCountdown({ checkIn }: CheckInCountdownProps) {
 
   if (isGrace) {
     return (
-      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 animate-pulse">
-        <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[11.5px] font-semibold bg-[#FEF3DC] text-[#92400E] border border-[#D97706]/30 tabular-nums">
+        <AlertTriangle className="w-3.5 h-3.5" strokeWidth={1.6} />
+        <span>{timeLeftText}</span>
+      </span>
+    );
+  }
+
+  if (checkIn.status === "completed") {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[11.5px] font-semibold bg-[#E7F7EE] text-[#115E31] border border-[#15803D]/25 tabular-nums">
+        <Clock className="w-3.5 h-3.5" strokeWidth={1.6} />
         <span>{timeLeftText}</span>
       </span>
     );
   }
 
   return (
-    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200">
-      <Clock className="w-3.5 h-3.5 text-blue-600" />
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[11.5px] font-semibold bg-[#E6F4F4] text-[#0E4D52] border border-[#0F6D72]/25 tabular-nums">
+      <Clock className="w-3.5 h-3.5" strokeWidth={1.6} />
       <span>{timeLeftText}</span>
     </span>
   );

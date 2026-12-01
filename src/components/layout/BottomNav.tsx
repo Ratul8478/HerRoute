@@ -2,65 +2,48 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MapPin, Shield, Clock, PhoneCall, User } from "lucide-react";
+import { MapPin, Compass, Clock, PhoneCall, User } from "lucide-react";
 
 export function BottomNav() {
   const pathname = usePathname();
 
   const tabs = [
-    { label: "Live Map", href: "/explore", icon: MapPin },
-    { label: "Cities", href: "/destinations", icon: Shield },
-    { label: "Check-In", href: "/check-ins", icon: Clock, highlight: true },
-    { label: "Emergency", href: "/emergency", icon: PhoneCall, urgent: true },
-    { label: "Profile", href: "/profile", icon: User },
+    { label: "Map", href: "/explore", icon: MapPin, dot: "text-[#5EEAD4]" },
+    { label: "States", href: "/destinations", icon: Compass, dot: "text-[#FCD34D]" },
+    { label: "Check-In", href: "/check-ins", icon: Clock, dot: "text-[#6EE7B7]" },
+    { label: "SOS 112", href: "/emergency", icon: PhoneCall, urgent: true, dot: "text-[#FFFFFF]" },
+    { label: "Account", href: "/profile", icon: User, dot: "text-[#E2F3F2]" },
   ];
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#0c101b]/95 backdrop-blur border-t border-gray-800/80 px-2 py-1.5 shadow-2xl">
+    <nav
+      aria-label="Mobile quick navigation"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0E4D52] border-t border-white/15 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]"
+    >
       <div className="flex items-center justify-around max-w-md mx-auto">
         {tabs.map((tab) => {
           const Icon = tab.icon;
-          const isActive = pathname.startsWith(tab.href);
-
-          if (tab.highlight) {
-            return (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                className="flex flex-col items-center justify-center -mt-5 relative group"
-              >
-                <div
-                  className={`w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition ${
-                    isActive
-                      ? "bg-rose-600 text-white shadow-rose-900/60 ring-2 ring-rose-400"
-                      : "bg-gradient-to-tr from-rose-700 to-rose-900 text-white shadow-rose-950/80"
-                  }`}
-                >
-                  <Icon className="w-5 h-5" />
-                </div>
-                <span className="text-[10px] font-semibold text-rose-300 mt-1">
-                  {tab.label}
-                </span>
-              </Link>
-            );
-          }
+          const isActive = pathname === tab.href || pathname.startsWith(tab.href + "/");
 
           return (
             <Link
               key={tab.href}
               href={tab.href}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-lg transition ${
+              className={`min-h-[44px] min-w-[54px] flex flex-col items-center justify-center py-1 px-2.5 rounded-[8px] transition-[color,background-color] duration-150 ${
                 isActive
                   ? tab.urgent
-                    ? "text-rose-400 font-bold"
-                    : "text-rose-400 font-bold"
+                    ? "bg-[#D9382E] text-[#FFFFFF] font-medium"
+                    : "bg-[#FFFFFF] text-[#0E4D52] font-medium"
                   : tab.urgent
-                  ? "text-rose-300/80 hover:text-rose-300"
-                  : "text-gray-400 hover:text-gray-200"
+                  ? "bg-[#D9382E]/90 text-[#FFFFFF]"
+                  : "text-[#D7F2EE] hover:text-[#FFFFFF]"
               }`}
             >
-              <Icon className="w-4 h-4 mb-1" />
-              <span className="text-[10px]">{tab.label}</span>
+              <Icon
+                className={`w-4 h-4 mb-0.5 ${isActive && !tab.urgent ? "text-[#0F6D72]" : tab.dot}`}
+                strokeWidth={1.6}
+              />
+              <span className="text-[11px] leading-tight">{tab.label}</span>
             </Link>
           );
         })}

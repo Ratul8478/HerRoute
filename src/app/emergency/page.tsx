@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { PhoneCall, AlertTriangle, Shield, HeartHandshake, Info, ShieldAlert } from "lucide-react";
-import { DashboardHeader } from "@/components/layout/DashboardHeader";
-import { BottomNav } from "@/components/layout/BottomNav";
+import { PhoneCall, Info, ShieldAlert, Shield } from "lucide-react";
+import { AppShell } from "@/components/layout/AppShell";
+import { getAuthenticatedUser } from "@/lib/auth/session";
 import { INDIA_EMERGENCY_HELPLINES, EMERGENCY_LEGAL_DISCLAIMER } from "@/features/emergency/constants";
 import { EmergencyHelplineCard } from "@/features/emergency/components/EmergencyHelplineCard";
 import { EmergencySosSender } from "@/features/emergency/components/EmergencySosSender";
@@ -12,117 +12,109 @@ import { NearestStationsList } from "@/features/emergency/components/NearestStat
 import { SafetyReportsFeed } from "@/features/reports/components/SafetyReportsFeed";
 
 export const metadata: Metadata = {
-  title: "Emergency Hub & Official Helplines | HerRoute",
+  title: "Emergency Hub & Official Helplines — HerRoute",
   description:
-    "1-Tap Official Indian Emergency Helplines (112, 1090, 181, 139), Live GPS SOS Dispatch, Nearest Stations & Community Safety Feed.",
+    "1-tap official Indian emergency helplines (112, 1090, 181, 139), live GPS SOS dispatch, nearest police desks, and community safety feed.",
 };
 
-export default function EmergencyHubPage() {
+export default async function EmergencyHubPage() {
+  const user = await getAuthenticatedUser();
+
   return (
-    <div className="min-h-screen bg-[#0a0e17] text-gray-100 pb-24 lg:pb-12">
-      <DashboardHeader />
-
-      <main className="max-w-6xl mx-auto px-4 py-6 space-y-6">
-        {/* Critical Emergency Banner */}
-        <section className="rounded-2xl border-2 border-red-600/70 bg-gradient-to-r from-red-950/90 via-[#250d14] to-gray-900 p-5 shadow-2xl relative overflow-hidden">
+    <AppShell userEmail={user?.email}>
+      <div className="space-y-6">
+        {/* Authoritative Crimson Emergency Banner */}
+        <section className="rounded-[16px] bg-[#9B271F] text-[#FFFFFF] p-6 sm:p-7 shadow-[0_8px_24px_rgba(155,39,31,0.22)]">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-start gap-3.5">
-              <span className="w-12 h-12 rounded-2xl bg-red-600 flex items-center justify-center text-white shrink-0 shadow-lg shadow-red-950 animate-pulse">
-                <PhoneCall className="w-6 h-6 fill-current" />
-              </span>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-red-400 bg-red-950/80 px-2 py-0.5 rounded border border-red-800">
-                    Emergency Hotline
-                  </span>
-                  <span className="text-xs text-gray-400">All-India 24/7 ERSS</span>
-                </div>
-                <h1 className="text-xl sm:text-2xl font-black text-white mt-1 tracking-tight">
-                  In Danger? Dial 112 Immediately
-                </h1>
-                <p className="text-xs sm:text-sm text-red-200/90 mt-1 max-w-xl">
-                  National Emergency Response Support System (ERSS) coordinates Police, Fire, Ambulance, and State Women Safety units nationwide.
-                </p>
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-2.5 text-[12px] font-mono bg-white/15 px-3 py-1 rounded-[6px]">
+                <span className="w-2 h-2 rounded-full bg-[#FDE68A]" aria-hidden="true" />
+                <span className="text-[#FFFFFF] font-medium">All-India 24/7 ERSS</span>
+                <span className="text-white/40">&middot;</span>
+                <span className="text-[#FDECEC]">Toll-free national dispatch</span>
               </div>
+              <h1 className="font-display text-[30px] sm:text-[36px] font-normal leading-[1.12] tracking-[-0.02em] text-[#FFFFFF]">
+                In danger? Dial 112 immediately
+              </h1>
+              <p className="text-[14px] text-[#FDECEC] max-w-2xl leading-[1.55]">
+                National Emergency Response Support System coordinates Police, Fire, Ambulance, and State Women Safety units across India.
+              </p>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0">
-              <a
-                href="tel:112"
-                className="w-full sm:w-auto flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-base shadow-xl shadow-red-950 transition cursor-pointer"
-              >
-                <PhoneCall className="w-5 h-5 fill-current" />
-                <span>Call 112 Now</span>
-              </a>
-            </div>
+            <a
+              href="tel:112"
+              className="h-11 px-5 rounded-[10px] bg-[#FFFFFF] hover:bg-[#FEF3DC] text-[#9B271F] font-semibold text-[14.5px] inline-flex items-center justify-center gap-2 shrink-0 shadow-[0_4px_12px_rgba(0,0,0,0.16)] transition-[background-color,transform] duration-150 active:scale-[0.98]"
+            >
+              <PhoneCall className="w-4 h-4" strokeWidth={1.8} />
+              <span className="font-mono tabular-nums">Call 112 now</span>
+            </a>
           </div>
 
-          {/* Legal disclaimer */}
-          <div className="mt-4 pt-3 border-t border-red-900/50 flex items-start gap-2 text-[11px] text-gray-400 leading-snug">
-            <Info className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+          <div className="mt-5 pt-3.5 border-t border-white/15 flex items-start gap-2 text-[12px] text-[#FDECEC]/90 leading-[1.5]">
+            <Info className="w-3.5 h-3.5 text-[#FDE68A] shrink-0 mt-0.5" strokeWidth={1.6} />
             <p>{EMERGENCY_LEGAL_DISCLAIMER}</p>
           </div>
         </section>
 
-        {/* Instant SOS Dispatch to Family / Trusted Contacts */}
+        {/* Instant SOS Dispatch */}
         <section>
           <EmergencySosSender />
         </section>
 
-        {/* Tactical Defense & Deterrent Toolkit */}
+        {/* Personal Deterrent Utilities */}
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-[8px] bg-[#FDECEC] border border-[#B8332A]/25 text-[#B8332A] flex items-center justify-center">
+              <ShieldAlert className="w-4 h-4" strokeWidth={1.6} />
+            </span>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                <ShieldAlert className="w-5 h-5 text-rose-500" />
-                <span>Tactical Defense & Deterrent Toolkit</span>
+              <h2 className="text-[18px] font-medium text-[#1F1B16]">
+                Personal deterrent utilities
               </h2>
-              <p className="text-xs text-gray-400">
-                Loud deterrent alarms, simulated incoming calls, and instant screen disguise for high-risk transit situations
+              <p className="text-[13px] text-[#5E554A]">
+                Audio alarm, simulated family/police call, and instant screen disguise during uneasy transit
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <EmergencyAudioSiren />
             <FakeCallSimulator />
             <StealthDisguiseModal />
           </div>
         </section>
 
-        {/* Official Indian Emergency Helplines */}
+        {/* Official Helplines Grid */}
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-[8px] bg-[#E6F4F4] border border-[#0F6D72]/25 text-[#0E4D52] flex items-center justify-center">
+              <Shield className="w-4 h-4" strokeWidth={1.6} />
+            </span>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                <Shield className="w-5 h-5 text-rose-400" />
-                <span>Official Indian Emergency Helplines</span>
+              <h2 className="text-[18px] font-medium text-[#1F1B16]">
+                Official Indian emergency helplines
               </h2>
-              <p className="text-xs text-gray-400">
-                Verified toll-free national numbers and specialized women safety squads
+              <p className="text-[13px] text-[#5E554A]">
+                Verified toll-free national and state women safety helplines, color-coded by dispatch type
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {INDIA_EMERGENCY_HELPLINES.map((helpline) => (
               <EmergencyHelplineCard key={helpline.id} helpline={helpline} />
             ))}
           </div>
         </section>
 
-        {/* Nearest Verified Emergency Stations (Police, 24/7 Hospitals) */}
         <section>
           <NearestStationsList />
         </section>
 
-        {/* Community Safety Reports & Hazard Alerts */}
         <section>
           <SafetyReportsFeed />
         </section>
-      </main>
-
-      <BottomNav />
-    </div>
+      </div>
+    </AppShell>
   );
 }

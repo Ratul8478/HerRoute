@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { CheckSquare, Square, ShieldCheck, AlertCircle, RefreshCw } from "lucide-react";
+import { ShieldCheck, RefreshCw, Check } from "lucide-react";
 
 interface ChecklistItem {
   id: string;
@@ -13,46 +13,45 @@ interface ChecklistItem {
 const DEFAULT_CHECKLIST: ChecklistItem[] = [
   {
     id: "child-lock",
-    label: "Check Rear Door Child-Lock",
+    label: "Check rear door child-lock",
     category: "vehicle",
-    tip: "Verify door latch opens freely from inside before the driver pulls away.",
+    tip: "Verify the interior latch opens smoothly from inside before the cab moves.",
   },
   {
     id: "plate-match",
-    label: "Match License Plate with App Booking",
+    label: "Match license plate with booking",
     category: "vehicle",
-    tip: "Never board if driver claims 'my other car broke down'. Number plate must match exactly.",
+    tip: "Never board if a driver claims their registered car changed; plate numbers must match.",
   },
   {
     id: "live-share",
-    label: "Share Live Trip Link with Family",
+    label: "Share live itinerary link with family",
     category: "digital",
-    tip: "Generate a secure share token from /trips or send a WhatsApp live location pin to your trusted contact.",
+    tip: "Generate a trip share link under Itineraries or send a live location pin before departure.",
   },
   {
     id: "battery-status",
-    label: "Ensure Phone Battery > 30% or Plug in Powerbank",
+    label: "Confirm phone charge above 30% or connect power bank",
     category: "digital",
-    tip: "A dead battery leaves you blind in an emergency. Switch to Battery Saver mode if below 30%.",
+    tip: "Switch to low-power mode early so navigation and check-in alerts remain active overnight.",
   },
   {
     id: "avoid-isolated-berth",
-    label: "Verify Berth / Seat Position",
+    label: "Verify berth or seat visibility",
     category: "behavior",
-    tip: "On trains or sleeper buses, stay near the coach conductor/TTE and avoid solitary unlit corners.",
+    tip: "On night trains or sleeper buses, stay near busy aisles or coach attendant stations.",
   },
   {
     id: "speed-dial-ready",
-    label: "112 / 1090 Emergency Speed Dial Ready",
+    label: "Keep 112 / 1090 quick-dial ready",
     category: "digital",
-    tip: "Keep HerRoute in your active tabs or save 112 on emergency lock screen bypass.",
+    tip: "Keep HerRoute open or assign emergency numbers to lockscreen emergency contacts.",
   },
 ];
 
 export function NightTravelChecklist() {
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
 
-  // Load saved checklist from localStorage
   useEffect(() => {
     if (typeof window !== "undefined") {
       try {
@@ -90,81 +89,84 @@ export function NightTravelChecklist() {
   const progress = Math.round((checkedIds.length / DEFAULT_CHECKLIST.length) * 100);
 
   return (
-    <div className="bg-[#111827] border border-gray-800 rounded-2xl p-5 shadow-xl space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-800">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-rose-950 text-rose-400 border border-rose-800">
-              <ShieldCheck className="w-4 h-4" />
-            </span>
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-              Solo Traveler Night Transit Pre-Boarding Checklist
+    <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.1)] border-t-[3px] border-t-[#2B4C8C] rounded-[14px] p-6 space-y-4 shadow-[0_2px_6px_rgba(14,77,82,0.05)]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[rgba(31,27,22,0.08)]">
+        <div className="flex items-start gap-2.5">
+          <span className="w-8 h-8 rounded-[8px] bg-[#EAEFFA] border border-[#2B4C8C]/25 text-[#2B4C8C] flex items-center justify-center shrink-0 mt-0.5">
+            <ShieldCheck className="w-4 h-4" strokeWidth={1.6} />
+          </span>
+          <div>
+            <h3 className="text-base font-medium text-[#1F1B16]">
+              Night transit pre-boarding checklist
             </h3>
+            <p className="text-xs text-[#6E655A] mt-0.5">
+              Run through these six checks before boarding late-night cabs, trains, or intercity buses.
+            </p>
           </div>
-          <p className="text-xs text-gray-400 mt-0.5">
-            Vital verification steps to complete before boarding late-night cabs, trains, or interstate buses
-          </p>
         </div>
 
         <button
+          type="button"
           onClick={resetChecklist}
-          className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-white px-2.5 py-1 bg-gray-800 rounded-lg transition cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1E3A6E] hover:text-[#FFFFFF] px-3 py-1.5 bg-[#EAEFFA] hover:bg-[#2B4C8C] border border-[#2B4C8C]/20 rounded-[8px] transition-colors cursor-pointer self-start sm:self-auto"
         >
-          <RefreshCw className="w-3 h-3" />
+          <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.6} />
           <span>Reset</span>
         </button>
       </div>
 
-      {/* Progress Bar */}
       <div>
-        <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
-          <span className="text-gray-300">
-            {checkedIds.length} of {DEFAULT_CHECKLIST.length} Safeguards Confirmed
+        <div className="flex items-center justify-between text-xs mb-1.5">
+          <span className="text-[#5E554A] font-mono tabular-nums">
+            {checkedIds.length} of {DEFAULT_CHECKLIST.length} checks verified
           </span>
-          <span className={progress === 100 ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>
-            {progress}% Ready
+          <span
+            className={`font-mono tabular-nums font-semibold ${
+              progress === 100 ? "text-[#15803D]" : "text-[#2B4C8C]"
+            }`}
+          >
+            {progress}% ready
           </span>
         </div>
-        <div className="w-full h-2 rounded-full bg-gray-800 overflow-hidden">
+        <div className="w-full h-2 rounded-full bg-[#EAEFFA] overflow-hidden">
           <div
             className={`h-full transition-all duration-300 ${
-              progress === 100 ? "bg-emerald-500" : "bg-rose-600"
+              progress === 100 ? "bg-[#15803D]" : "bg-[#2B4C8C]"
             }`}
             style={{ width: `${progress}%` }}
           />
         </div>
       </div>
 
-      {/* Checklist items */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
         {DEFAULT_CHECKLIST.map((item) => {
           const isChecked = checkedIds.includes(item.id);
           return (
-            <div
+            <button
               key={item.id}
+              type="button"
+              aria-pressed={isChecked}
               onClick={() => toggleItem(item.id)}
-              className={`p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 select-none ${
+              className={`p-3.5 rounded-[10px] border text-left transition-colors cursor-pointer flex items-start gap-3 ${
                 isChecked
-                  ? "bg-emerald-950/20 border-emerald-800/80 text-gray-200"
-                  : "bg-gray-900/50 border-gray-800 text-gray-400 hover:border-gray-700 hover:text-gray-200"
+                  ? "bg-[#E7F7EE] border-[#15803D]/35"
+                  : "bg-[#FAF7F2] border-[rgba(31,27,22,0.1)] hover:border-[#2B4C8C]/35"
               }`}
             >
-              <div className="mt-0.5 shrink-0">
-                {isChecked ? (
-                  <CheckSquare className="w-4 h-4 text-emerald-400" />
-                ) : (
-                  <Square className="w-4 h-4 text-gray-600" />
-                )}
-              </div>
+              <span
+                className={`mt-0.5 w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors ${
+                  isChecked
+                    ? "bg-[#15803D] border-[#15803D] text-[#FDFBF7]"
+                    : "bg-[#FDFBF7] border-[rgba(31,27,22,0.22)]"
+                }`}
+              >
+                {isChecked && <Check className="w-3 h-3" strokeWidth={2} />}
+              </span>
               <div className="text-xs">
-                <div className={`font-bold ${isChecked ? "text-white" : "text-gray-300"}`}>
-                  {item.label}
-                </div>
-                <div className="text-[11px] text-gray-400 mt-0.5 leading-snug">
-                  {item.tip}
-                </div>
+                <div className="font-medium text-[#1F1B16]">{item.label}</div>
+                <div className="text-[11px] text-[#5E554A] mt-0.5 leading-snug">{item.tip}</div>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

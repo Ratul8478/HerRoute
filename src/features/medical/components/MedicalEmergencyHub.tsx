@@ -5,15 +5,12 @@ import Link from "next/link";
 import {
   HeartPulse,
   QrCode,
-  ShieldAlert,
   PhoneCall,
   User,
-  Sparkles,
   Printer,
   Copy,
   CheckCircle2,
   AlertTriangle,
-  FileText,
   Ambulance,
   ExternalLink,
   ShieldCheck,
@@ -56,11 +53,15 @@ export function MedicalEmergencyHub() {
     });
   };
 
-  const handleCopyShareLink = () => {
+  const handleCopyShareLink = async () => {
     const url = `${typeof window !== "undefined" ? window.location.origin : ""}/share/medical/${profile.shareToken}`;
-    navigator.clipboard.writeText(url);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2500);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      // Clipboard blocked
+    }
   };
 
   const handlePrint = () => {
@@ -72,55 +73,59 @@ export function MedicalEmergencyHub() {
   const publicUrl = `/share/medical/${profile.shareToken}`;
 
   return (
-    <div className="space-y-8">
-      {/* 1. Top Controls & Tab Switcher (Hidden during print) */}
-      <div className="print:hidden bg-[#111827] border border-gray-800 rounded-2xl p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <HeartPulse className="w-5 h-5 text-red-500" />
-            First-Responder Medical Emergency & QR Lockscreen Studio
-          </h2>
-          <p className="text-xs text-gray-400 mt-0.5">
-            Configure your critical allergies, blood group, and emergency contacts. First responders and doctors scan the QR code during accidents or medical trauma.
-          </p>
+    <div className="space-y-6">
+      {/* Controls & Tab Switcher */}
+      <div className="print:hidden bg-[#FFFFFF] border border-[rgba(31,27,22,0.1)] border-t-[3px] border-t-[#B8332A] rounded-[14px] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-[0_2px_6px_rgba(14,77,82,0.05)]">
+        <div className="flex items-start gap-2.5">
+          <span className="w-8 h-8 rounded-[8px] bg-[#FDECEC] border border-[#B8332A]/25 text-[#B8332A] flex items-center justify-center shrink-0 mt-0.5">
+            <HeartPulse className="w-4 h-4" strokeWidth={1.6} />
+          </span>
+          <div>
+            <h2 className="text-base font-medium text-[#1F1B16]">
+              Medical emergency &amp; QR lockscreen studio
+            </h2>
+            <p className="text-xs text-[#6E655A] mt-0.5 leading-relaxed">
+              Configure blood group, allergies, and ICE numbers. First responders scan the unauthenticated QR pass without needing your PIN.
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          <div className="flex items-center bg-gray-900 border border-gray-800 rounded-xl p-1 text-xs">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex items-center bg-[#F5EFE6] border border-[rgba(31,27,22,0.1)] rounded-[10px] p-1 text-xs">
             <button
               type="button"
               onClick={() => setActiveTab("card")}
-              className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-[7px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "card"
-                  ? "bg-red-700 text-white shadow-md"
-                  : "text-gray-400 hover:text-white"
+                  ? "bg-[#B8332A] text-[#FFFFFF]"
+                  : "text-[#5E554A] hover:text-[#1F1B16]"
               }`}
             >
-              <QrCode className="w-3.5 h-3.5" />
-              <span>Lockscreen Card & QR</span>
+              <QrCode className="w-3.5 h-3.5" strokeWidth={1.6} />
+              <span>Lockscreen pass</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("form")}
-              className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-[7px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "form"
-                  ? "bg-red-700 text-white shadow-md"
-                  : "text-gray-400 hover:text-white"
+                  ? "bg-[#0E4D52] text-[#FFFFFF]"
+                  : "text-[#5E554A] hover:text-[#1F1B16]"
               }`}
             >
-              <User className="w-3.5 h-3.5" />
-              <span>Edit Vitals</span>
+              <User className="w-3.5 h-3.5" strokeWidth={1.6} />
+              <span>Edit vitals</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("legal")}
-              className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-[7px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "legal"
-                  ? "bg-red-700 text-white shadow-md"
-                  : "text-gray-400 hover:text-white"
+                  ? "bg-[#7C2D56] text-[#FFFFFF]"
+                  : "text-[#5E554A] hover:text-[#1F1B16]"
               }`}
             >
-              <ShieldCheck className="w-3.5 h-3.5" />
+              <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.6} />
               <span>Good Samaritan Law</span>
             </button>
           </div>
@@ -128,103 +133,107 @@ export function MedicalEmergencyHub() {
           <button
             type="button"
             onClick={handlePrint}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-lg transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0E4D52] hover:bg-[#09363A] text-[#FFFFFF] font-medium text-xs rounded-[8px] transition-colors cursor-pointer"
           >
-            <Printer className="w-4 h-4" />
-            <span>Print Pass</span>
+            <Printer className="w-3.5 h-3.5" strokeWidth={1.6} />
+            <span>Print pass</span>
           </button>
         </div>
       </div>
 
-      {/* 2. TAB 1: LOCKSCREEN CARD & QR DISPLAY */}
+      {/* Tab 1: Lockscreen Pass Preview */}
       {activeTab === "card" && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Lockscreen Mockup Container */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-7 flex flex-col items-center">
-            {/* Phone Lockscreen Mockup */}
-            <div className="w-full max-w-sm rounded-[2.5rem] bg-black p-4 border-4 border-gray-800 shadow-2xl relative overflow-hidden print:border-none print:shadow-none print:p-0 print:max-w-none">
-              {/* Simulated Phone Notch */}
-              <div className="w-32 h-4 bg-gray-900 rounded-b-xl mx-auto mb-3 flex items-center justify-center print:hidden">
-                <div className="w-2.5 h-2.5 rounded-full bg-gray-800" />
+            <div className="w-full max-w-sm rounded-[28px] bg-[#1F1B16] p-4 border border-[rgba(31,27,22,0.25)] shadow-[0_24px_48px_-16px_rgba(31,27,22,0.28)] relative overflow-hidden print:border-none print:shadow-none print:p-0 print:max-w-none print:bg-white">
+              <div className="w-24 h-3.5 bg-[#2E2821] rounded-b-[10px] mx-auto mb-3 flex items-center justify-center print:hidden">
+                <div className="w-2 h-2 rounded-full bg-[#4A4136]" />
               </div>
 
-              {/* High-Contrast Red Emergency Header */}
-              <div className="bg-gradient-to-r from-red-700 to-rose-700 rounded-2xl p-4 text-white shadow-lg space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-black uppercase tracking-wider bg-black/40 px-2 py-0.5 rounded flex items-center gap-1">
-                    <HeartPulse className="w-3.5 h-3.5 text-white animate-pulse" />
-                    EMERGENCY MEDICAL ID
+              {/* Emergency Header */}
+              <div className="bg-[#B8332A] rounded-[14px] p-4 text-[#FDFBF7] space-y-2.5">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="bg-[#1F1B16]/25 px-2 py-0.5 rounded-[4px] font-medium inline-flex items-center gap-1">
+                    <HeartPulse className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    Emergency Medical ID
                   </span>
-                  <span className="text-[10px] font-bold text-rose-200">HerRoute · India</span>
+                  <span className="text-[#FDFBF7]/80 font-mono text-[10px]">
+                    HerRoute &middot; IN
+                  </span>
                 </div>
 
-                <div className="flex items-center justify-between pt-1">
-                  <div>
-                    <h3 className="text-xl font-black tracking-tight">{profile.fullName}</h3>
-                    <div className="text-[11px] text-rose-100 mt-0.5">
-                      {profile.organDonor ? "✓ Organ Donor" : "Emergency Patient"}
+                <div className="flex items-center justify-between gap-3 pt-0.5">
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-medium tracking-tight truncate">
+                      {profile.fullName}
+                    </h3>
+                    <div className="text-xs text-[#FDFBF7]/85 mt-0.5">
+                      {profile.organDonor ? "Registered organ donor" : "Emergency traveler"}
                     </div>
                   </div>
 
-                  {/* Prominent Blood Group Badge */}
-                  <div className="bg-white text-red-700 px-3 py-1.5 rounded-xl text-center shadow-md">
-                    <div className="text-[9px] uppercase font-bold text-gray-500">BLOOD</div>
-                    <div className="text-xl font-black leading-none">{profile.bloodGroup}</div>
+                  <div className="bg-[#FDFBF7] text-[#99261E] px-3 py-1.5 rounded-[10px] text-center shrink-0">
+                    <div className="text-[10px] font-medium text-[#6E655A]">Blood</div>
+                    <div className="text-xl font-mono tabular-nums font-semibold leading-none mt-0.5">
+                      {profile.bloodGroup}
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* Critical Allergies & Conditions Body */}
-              <div className="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 mt-3 space-y-3 text-xs">
-                {/* Allergies Alert */}
+              {/* Vitals Body */}
+              <div className="bg-[#FDFBF7] text-[#1F1B16] rounded-[14px] p-4 mt-3 space-y-3 text-xs border border-[rgba(31,27,22,0.08)]">
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-rose-400 flex items-center gap-1 mb-1">
-                    <AlertTriangle className="w-3 h-3 text-rose-400" /> Critical Allergies
+                  <div className="text-[11px] font-medium text-[#99261E] flex items-center gap-1 mb-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    <span>Critical allergies</span>
                   </div>
                   {profile.allergies.length > 0 ? (
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap gap-1.5">
                       {profile.allergies.map((a) => (
                         <span
                           key={a}
-                          className="px-2 py-0.5 bg-rose-950/80 border border-rose-800 text-rose-200 rounded text-[10px] font-semibold"
+                          className="px-2 py-0.5 bg-[#B8332A]/[0.08] border border-[#B8332A]/20 text-[#99261E] rounded-[5px] text-[11px] font-medium"
                         >
                           {a}
                         </span>
                       ))}
                     </div>
                   ) : (
-                    <div className="text-gray-400 text-[11px]">No known drug allergies</div>
+                    <div className="text-[#6E655A] text-[11px]">No known drug allergies</div>
                   )}
                 </div>
 
-                {/* Conditions */}
-                <div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber-400 mb-1">
-                    Pre-Existing Medical Conditions
+                <div className="pt-2 border-t border-[rgba(31,27,22,0.08)]">
+                  <div className="text-[11px] font-medium text-[#5E554A] mb-0.5">
+                    Pre-existing conditions
                   </div>
-                  <div className="text-gray-200 text-[11px] font-medium leading-relaxed">
+                  <div className="text-[#1F1B16] text-xs leading-relaxed">
                     {profile.conditions.join(", ") || "None declared"}
                   </div>
                 </div>
 
-                {/* Rescue Directives */}
                 {profile.rescueInstructions && (
-                  <div className="p-2.5 rounded-xl bg-black/60 border border-red-900/40 text-[11px] text-red-200 leading-snug">
-                    <strong className="text-white">Immediate Rescue Step: </strong>
+                  <div className="p-2.5 rounded-[8px] bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.08)] text-[11px] text-[#1F1B16] leading-snug">
+                    <span className="font-medium text-[#99261E]">Rescue note: </span>
                     {profile.rescueInstructions}
                   </div>
                 )}
 
-                {/* ICE Contacts */}
-                <div className="pt-2 border-t border-gray-800">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">
-                    In Case of Emergency (ICE)
+                <div className="pt-2 border-t border-[rgba(31,27,22,0.08)]">
+                  <div className="text-[11px] font-medium text-[#5E554A] mb-1.5">
+                    In case of emergency (ICE)
                   </div>
                   <div className="space-y-1">
                     {profile.contacts.map((c, i) => (
-                      <div key={i} className="flex items-center justify-between font-mono text-[11px]">
-                        <span className="text-gray-300 font-sans">{c.name} ({c.relation}):</span>
-                        <a href={`tel:${c.phone}`} className="font-bold text-red-400 underline">
+                      <div key={i} className="flex items-center justify-between text-[11px]">
+                        <span className="text-[#5E554A]">
+                          {c.name} ({c.relation})
+                        </span>
+                        <a
+                          href={`tel:${c.phone}`}
+                          className="font-mono tabular-nums font-medium text-[#99261E] underline"
+                        >
                           {c.phone}
                         </a>
                       </div>
@@ -233,147 +242,157 @@ export function MedicalEmergencyHub() {
                 </div>
               </div>
 
-              {/* Dynamic QR Code & Scanner Instructions */}
-              <div className="mt-3 p-3.5 rounded-2xl bg-white text-black flex items-center gap-3 shadow-lg">
-                <div className="w-16 h-16 bg-black rounded-lg p-1 shrink-0 flex items-center justify-center">
-                  {/* High contrast QR representation */}
-                  <div className="grid grid-cols-4 gap-0.5 w-full h-full p-1 bg-white">
-                    <div className="bg-black col-span-2 row-span-2" />
-                    <div className="bg-black" />
-                    <div className="bg-black" />
-                    <div className="bg-black" />
-                    <div className="bg-black" />
-                    <div className="bg-black col-span-2 row-span-2" />
-                    <div className="bg-black" />
-                    <div className="bg-black" />
+              {/* QR Footer */}
+              <div className="mt-3 p-3.5 rounded-[14px] bg-[#EFE9DF] text-[#1F1B16] flex items-center gap-3">
+                <div className="w-14 h-14 bg-[#1F1B16] rounded-[8px] p-1.5 shrink-0 flex items-center justify-center">
+                  <div className="grid grid-cols-4 gap-0.5 w-full h-full p-0.5 bg-[#FDFBF7]">
+                    <div className="bg-[#1F1B16] col-span-2 row-span-2" />
+                    <div className="bg-[#1F1B16]" />
+                    <div className="bg-[#1F1B16]" />
+                    <div className="bg-[#1F1B16]" />
+                    <div className="bg-[#1F1B16]" />
+                    <div className="bg-[#1F1B16] col-span-2 row-span-2" />
+                    <div className="bg-[#1F1B16]" />
+                    <div className="bg-[#1F1B16]" />
                   </div>
                 </div>
 
                 <div className="min-w-0 text-left">
-                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-red-700 flex items-center gap-1">
-                    <QrCode className="w-3 h-3" /> Scan for Complete Medical Pass
+                  <div className="text-[11px] font-medium text-[#99261E] flex items-center gap-1">
+                    <QrCode className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    <span>Scan for full medical pass</span>
                   </div>
-                  <div className="text-[10px] text-gray-700 leading-tight mt-0.5">
-                    First Responders: Point camera to access hospital insurance, medical history & Section 396 BNSS mandate.
-                  </div>
+                  <p className="text-[11px] text-[#5E554A] leading-tight mt-0.5">
+                    First responders: scan to view insurance, history &amp; Sec 396 BNSS mandate.
+                  </p>
                 </div>
               </div>
 
-              {/* Simulated Home Indicator */}
-              <div className="w-28 h-1 bg-gray-700 rounded-full mx-auto mt-4 print:hidden" />
+              <div className="w-24 h-1 bg-[#4A4136] rounded-full mx-auto mt-3.5 print:hidden" />
             </div>
 
-            <div className="print:hidden mt-4 flex items-center gap-3">
+            <div className="print:hidden mt-4 flex flex-wrap items-center justify-center gap-2.5">
               <button
                 type="button"
                 onClick={handleCopyShareLink}
-                className="flex items-center gap-1.5 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 rounded-xl text-xs font-bold transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#EFE9DF] hover:bg-[#E7E0D3] text-[#1F1B16] border border-[rgba(31,27,22,0.1)] rounded-[8px] text-xs font-medium transition-colors cursor-pointer"
               >
-                {copiedLink ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-                <span>{copiedLink ? "Link Copied!" : "Copy Public QR Link"}</span>
+                {copiedLink ? (
+                  <CheckCircle2 className="w-4 h-4 text-[#15803D]" strokeWidth={1.5} />
+                ) : (
+                  <Copy className="w-4 h-4 text-[#5E554A]" strokeWidth={1.5} />
+                )}
+                <span>{copiedLink ? "Link copied" : "Copy public QR link"}</span>
               </button>
 
               <Link
                 href={publicUrl}
                 target="_blank"
-                className="flex items-center gap-1.5 px-4 py-2 bg-red-700 hover:bg-red-600 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-md"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#B8332A] hover:bg-[#9B271F] text-[#FDFBF7] rounded-[8px] text-xs font-medium transition-colors"
               >
-                <span>Preview Public Page</span>
-                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Preview public page</span>
+                <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
               </Link>
             </div>
           </div>
 
-          {/* Right Column: Tactical Medical Guidelines for Women in India */}
+          {/* Right Column */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="bg-[#111827] border border-gray-800 rounded-2xl p-5 shadow-xl space-y-3">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Ambulance className="w-4 h-4 text-red-400" />
-                Indian Medical Emergency Helplines
+            <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.1)] border-t-[3px] border-t-[#B8332A] rounded-[14px] p-5 space-y-3.5 shadow-[0_2px_6px_rgba(14,77,82,0.05)]">
+              <h3 className="text-sm font-medium text-[#1F1B16] flex items-center gap-2">
+                <span className="w-7 h-7 rounded-[7px] bg-[#FDECEC] text-[#B8332A] flex items-center justify-center">
+                  <Ambulance className="w-4 h-4" strokeWidth={1.6} />
+                </span>
+                <span>Indian medical helplines</span>
               </h3>
-              <p className="text-xs text-gray-400">
-                Direct dialers for immediate accident resuscitation, government ambulances, and trauma assistance.
+              <p className="text-xs text-[#6E655A] leading-relaxed">
+                Direct dialers for government trauma dispatch, roadside resuscitation, and maternity transport.
               </p>
 
               <div className="space-y-2 pt-1">
                 <a
                   href="tel:108"
-                  className="w-full p-2.5 rounded-xl bg-red-950/60 hover:bg-red-900/60 border border-red-800 text-white text-xs font-bold transition flex items-center justify-between"
+                  className="w-full p-3 rounded-[10px] bg-[#FDECEC] hover:bg-[#FADADA] border border-[#B8332A]/25 text-[#1F1B16] text-xs font-medium transition-colors flex items-center justify-between"
                 >
                   <span className="flex items-center gap-2">
-                    <Ambulance className="w-4 h-4 text-red-400" />
+                    <Ambulance className="w-4 h-4 text-[#B8332A]" strokeWidth={1.6} />
                     <span>National Emergency Ambulance</span>
                   </span>
-                  <span className="font-mono text-sm bg-red-900 px-2 py-0.5 rounded">108</span>
+                  <span className="font-mono tabular-nums text-sm font-semibold text-[#FFFFFF] bg-[#B8332A] px-2.5 py-0.5 rounded-[6px]">
+                    108
+                  </span>
                 </a>
 
                 <a
                   href="tel:112"
-                  className="w-full p-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-700 text-white text-xs font-bold transition flex items-center justify-between"
+                  className="w-full p-3 rounded-[10px] bg-[#EAEFFA] hover:bg-[#DCE5F7] border border-[#2B4C8C]/25 text-[#1F1B16] text-xs font-medium transition-colors flex items-center justify-between"
                 >
                   <span className="flex items-center gap-2">
-                    <PhoneCall className="w-4 h-4 text-rose-400" />
+                    <PhoneCall className="w-4 h-4 text-[#2B4C8C]" strokeWidth={1.6} />
                     <span>All-in-One National SOS</span>
                   </span>
-                  <span className="font-mono text-sm bg-gray-800 px-2 py-0.5 rounded text-rose-300">112</span>
+                  <span className="font-mono tabular-nums text-sm font-semibold text-[#FFFFFF] bg-[#2B4C8C] px-2.5 py-0.5 rounded-[6px]">
+                    112
+                  </span>
                 </a>
 
                 <a
                   href="tel:102"
-                  className="w-full p-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-700 text-gray-300 text-xs font-semibold transition flex items-center justify-between"
+                  className="w-full p-3 rounded-[10px] bg-[#E7F7EE] hover:bg-[#D5F0E1] border border-[#15803D]/25 text-[#14532D] text-xs font-medium transition-colors flex items-center justify-between"
                 >
-                  <span>Women & Maternity Ambulance</span>
-                  <span className="font-mono text-xs bg-gray-800 px-2 py-0.5 rounded text-gray-200">102</span>
+                  <span>Women &amp; Maternity Ambulance</span>
+                  <span className="font-mono tabular-nums text-xs font-semibold text-[#FFFFFF] bg-[#15803D] px-2.5 py-0.5 rounded-[6px]">
+                    102
+                  </span>
                 </a>
               </div>
             </div>
 
-            {/* Why Set a Lockscreen Medical Pass? */}
-            <div className="bg-[#111827] border border-gray-800 rounded-2xl p-5 shadow-xl space-y-3">
-              <h4 className="text-xs font-bold text-gray-200 uppercase tracking-wider flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                Why Set a Lockscreen Medical Pass?
+            <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.1)] border-t-[3px] border-t-[#15803D] rounded-[14px] p-5 space-y-2.5 shadow-[0_2px_6px_rgba(14,77,82,0.05)]">
+              <h4 className="text-sm font-medium text-[#1F1B16] flex items-center gap-2">
+                <span className="w-7 h-7 rounded-[7px] bg-[#E7F7EE] text-[#15803D] flex items-center justify-center">
+                  <ShieldCheck className="w-4 h-4" strokeWidth={1.6} />
+                </span>
+                <span>Why keep a lockscreen pass?</span>
               </h4>
-              <p className="text-xs text-gray-400 leading-relaxed">
-                Modern phones stay locked with FaceID or passcodes during severe trauma, car crashes, or fainting. A screenshot of this card set as your phone lockscreen wallpaper gives paramedic crews your blood group, life-threatening drug allergies, and family phone numbers in under 5 seconds.
+              <p className="text-xs text-[#5E554A] leading-relaxed">
+                Smartphones lock immediately during severe collisions or fainting. Saving a screenshot of this pass as your lockscreen wallpaper puts your blood group, drug allergies, and ICE contacts on-screen in under five seconds without unlocking the phone.
               </p>
             </div>
           </div>
         </div>
       )}
 
-      {/* 3. TAB 2: EDIT MEDICAL VITALS FORM */}
+      {/* Tab 2: Edit Vitals Form */}
       {activeTab === "form" && (
-        <div className="bg-[#111827] border border-gray-800 rounded-2xl p-6 shadow-xl space-y-6">
-          <div className="pb-3 border-b border-gray-800">
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <User className="w-5 h-5 text-red-500" />
-              Update Traveler Medical & Emergency Profile
+        <div className="bg-[#FDFBF7] border border-[rgba(31,27,22,0.08)] rounded-[14px] p-6 space-y-6">
+          <div className="pb-4 border-b border-[rgba(31,27,22,0.08)]">
+            <h3 className="text-base font-medium text-[#1F1B16] flex items-center gap-2">
+              <User className="w-4 h-4 text-[#99261E]" strokeWidth={1.5} />
+              <span>Update medical &amp; emergency profile</span>
             </h3>
-            <p className="text-xs text-gray-400 mt-0.5">
-              Accurate details prevent adverse drug reactions (e.g. penicillin anaphylaxis) and mismatched transfusions.
+            <p className="text-xs text-[#6E655A] mt-0.5">
+              Accurate vitals prevent adverse reactions such as penicillin anaphylaxis or mismatched blood transfusions.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 text-xs">
-            {/* Full Name */}
-            <div className="space-y-1">
-              <label className="font-bold text-gray-300">Full Legal Name</label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+            <div className="space-y-1.5">
+              <label className="block font-medium text-[#1F1B16]">Full legal name</label>
               <input
                 type="text"
                 value={profile.fullName}
                 onChange={(e) => setProfile({ ...profile, fullName: e.target.value })}
-                className="w-full px-3 py-2 bg-gray-900 border border-gray-800 rounded-xl text-white focus:outline-none focus:border-red-500"
+                className="w-full px-3 py-2.5 bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.14)] rounded-[8px] text-[#1F1B16] focus:outline-none focus:border-[#B8332A] focus:bg-[#FDFBF7] transition-colors"
               />
             </div>
 
-            {/* Blood Group */}
-            <div className="space-y-1">
-              <label className="font-bold text-gray-300">Blood Group (Rh Factor)</label>
+            <div className="space-y-1.5">
+              <label className="block font-medium text-[#1F1B16]">Blood group (Rh factor)</label>
               <select
                 value={profile.bloodGroup}
                 onChange={(e) => setProfile({ ...profile, bloodGroup: e.target.value as BloodGroup })}
-                className="w-full px-3 py-2 bg-gray-900 border border-gray-800 rounded-xl text-white focus:outline-none focus:border-red-500"
+                className="w-full px-3 py-2.5 bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.14)] rounded-[8px] text-[#1F1B16] focus:outline-none focus:border-[#B8332A] focus:bg-[#FDFBF7] transition-colors"
               >
                 <option value="A+">A+ (A Positive)</option>
                 <option value="A-">A- (A Negative)</option>
@@ -381,66 +400,61 @@ export function MedicalEmergencyHub() {
                 <option value="B-">B- (B Negative)</option>
                 <option value="AB+">AB+ (AB Positive)</option>
                 <option value="AB-">AB- (AB Negative)</option>
-                <option value="O+">O+ (O Positive - Universal Red Cell Donor)</option>
+                <option value="O+">O+ (O Positive)</option>
                 <option value="O-">O- (O Negative)</option>
-                <option value="Unknown">Unknown / Need Test</option>
+                <option value="Unknown">Unknown / Need test</option>
               </select>
             </div>
 
-            {/* Organ Donor */}
-            <div className="space-y-1">
-              <label className="font-bold text-gray-300">Organ Donor Willingness</label>
+            <div className="space-y-1.5">
+              <label className="block font-medium text-[#1F1B16]">Organ donor status</label>
               <select
                 value={profile.organDonor ? "yes" : "no"}
                 onChange={(e) => setProfile({ ...profile, organDonor: e.target.value === "yes" })}
-                className="w-full px-3 py-2 bg-gray-900 border border-gray-800 rounded-xl text-white focus:outline-none focus:border-red-500"
+                className="w-full px-3 py-2.5 bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.14)] rounded-[8px] text-[#1F1B16] focus:outline-none focus:border-[#B8332A] focus:bg-[#FDFBF7] transition-colors"
               >
-                <option value="yes">Yes · Registered Organ Donor</option>
+                <option value="yes">Yes, registered organ donor</option>
                 <option value="no">No / Undecided</option>
               </select>
             </div>
 
-            {/* Insurance Policy */}
-            <div className="space-y-1">
-              <label className="font-bold text-gray-300">Health Insurance / Mediclaim Policy</label>
+            <div className="space-y-1.5">
+              <label className="block font-medium text-[#1F1B16]">Health insurance / Mediclaim policy</label>
               <input
                 type="text"
                 value={profile.insurancePolicyNumber || ""}
                 onChange={(e) => setProfile({ ...profile, insurancePolicyNumber: e.target.value })}
-                placeholder="Policy # / PM-JAY Ayushman Card"
-                className="w-full px-3 py-2 bg-gray-900 border border-gray-800 rounded-xl text-white focus:outline-none focus:border-red-500"
+                placeholder="Policy number or PM-JAY Ayushman card"
+                className="w-full px-3 py-2.5 bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.14)] rounded-[8px] text-[#1F1B16] font-mono placeholder:font-sans placeholder:text-[#6E655A] focus:outline-none focus:border-[#B8332A] focus:bg-[#FDFBF7] transition-colors"
               />
             </div>
 
-            {/* TPA Cashless Helpline */}
-            <div className="space-y-1">
-              <label className="font-bold text-gray-300">Insurance TPA Emergency Phone</label>
+            <div className="space-y-1.5">
+              <label className="block font-medium text-[#1F1B16]">Insurance TPA emergency phone</label>
               <input
                 type="text"
                 value={profile.insuranceTpaPhone || ""}
                 onChange={(e) => setProfile({ ...profile, insuranceTpaPhone: e.target.value })}
-                placeholder="TPA 24/7 Toll-Free number"
-                className="w-full px-3 py-2 bg-gray-900 border border-gray-800 rounded-xl text-white focus:outline-none focus:border-red-500"
+                placeholder="24/7 toll-free TPA desk"
+                className="w-full px-3 py-2.5 bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.14)] rounded-[8px] text-[#1F1B16] font-mono placeholder:font-sans placeholder:text-[#6E655A] focus:outline-none focus:border-[#B8332A] focus:bg-[#FDFBF7] transition-colors"
               />
             </div>
 
-            {/* Current Medications */}
-            <div className="space-y-1">
-              <label className="font-bold text-gray-300">Daily Medications</label>
+            <div className="space-y-1.5">
+              <label className="block font-medium text-[#1F1B16]">Daily medications</label>
               <input
                 type="text"
                 value={profile.medications}
                 onChange={(e) => setProfile({ ...profile, medications: e.target.value })}
                 placeholder="e.g. Thyroid, Insulin, Inhaler"
-                className="w-full px-3 py-2 bg-gray-900 border border-gray-800 rounded-xl text-white focus:outline-none focus:border-red-500"
+                className="w-full px-3 py-2.5 bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.14)] rounded-[8px] text-[#1F1B16] placeholder:text-[#6E655A] focus:outline-none focus:border-[#B8332A] focus:bg-[#FDFBF7] transition-colors"
               />
             </div>
           </div>
 
-          {/* Critical Allergies Multi-Selector */}
           <div className="space-y-2">
-            <label className="font-bold text-gray-300 text-xs uppercase tracking-wider">
-              Select Documented Drug & Environmental Allergies
+            <label className="block font-medium text-[#1F1B16] text-xs">
+              Documented drug &amp; environmental allergies
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {COMMON_ALLERGIES.map((allergy) => {
@@ -450,24 +464,25 @@ export function MedicalEmergencyHub() {
                     key={allergy}
                     type="button"
                     onClick={() => toggleAllergy(allergy)}
-                    className={`p-2.5 rounded-xl border text-left text-xs transition cursor-pointer flex items-center justify-between ${
+                    className={`p-2.5 rounded-[8px] border text-left text-xs transition-colors cursor-pointer flex items-center justify-between gap-2 ${
                       isChecked
-                        ? "bg-red-950/60 border-red-700 text-red-200 font-bold"
-                        : "bg-gray-900/60 border-gray-800 text-gray-400 hover:text-white"
+                        ? "bg-[#B8332A]/[0.08] border-[#B8332A]/35 text-[#99261E] font-medium"
+                        : "bg-[#EFE9DF]/55 border-[rgba(31,27,22,0.08)] text-[#5E554A] hover:text-[#1F1B16]"
                     }`}
                   >
-                    <span>{allergy}</span>
-                    {isChecked && <CheckCircle2 className="w-3.5 h-3.5 text-red-400 shrink-0" />}
+                    <span className="truncate">{allergy}</span>
+                    {isChecked && (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#99261E] shrink-0" strokeWidth={1.5} />
+                    )}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Pre-Existing Medical Conditions Multi-Selector */}
           <div className="space-y-2">
-            <label className="font-bold text-gray-300 text-xs uppercase tracking-wider">
-              Select Pre-Existing Chronic Conditions
+            <label className="block font-medium text-[#1F1B16] text-xs">
+              Pre-existing chronic conditions
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {COMMON_CONDITIONS.map((cond) => {
@@ -477,72 +492,80 @@ export function MedicalEmergencyHub() {
                     key={cond}
                     type="button"
                     onClick={() => toggleCondition(cond)}
-                    className={`p-2.5 rounded-xl border text-left text-xs transition cursor-pointer flex items-center justify-between ${
+                    className={`p-2.5 rounded-[8px] border text-left text-xs transition-colors cursor-pointer flex items-center justify-between gap-2 ${
                       isChecked
-                        ? "bg-amber-950/60 border-amber-700 text-amber-200 font-bold"
-                        : "bg-gray-900/60 border-gray-800 text-gray-400 hover:text-white"
+                        ? "bg-[#B45309]/[0.09] border-[#B45309]/35 text-[#92400E] font-medium"
+                        : "bg-[#EFE9DF]/55 border-[rgba(31,27,22,0.08)] text-[#5E554A] hover:text-[#1F1B16]"
                     }`}
                   >
-                    <span>{cond}</span>
-                    {isChecked && <CheckCircle2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                    <span className="truncate">{cond}</span>
+                    {isChecked && (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#B45309] shrink-0" strokeWidth={1.5} />
+                    )}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Immediate Rescue Directive */}
-          <div className="space-y-1">
-            <label className="font-bold text-gray-300 text-xs">
-              Immediate Rescue Directive for Paramedics (Where medicine is kept)
+          <div className="space-y-1.5">
+            <label className="block font-medium text-[#1F1B16] text-xs">
+              Immediate rescue directive for paramedics
             </label>
             <textarea
               rows={2}
               value={profile.rescueInstructions}
               onChange={(e) => setProfile({ ...profile, rescueInstructions: e.target.value })}
-              placeholder="e.g. Asthma inhaler in left handbag pouch. In case of seizure, protect head and do not put objects in mouth."
-              className="w-full px-3 py-2 bg-gray-900 border border-gray-800 rounded-xl text-xs text-white focus:outline-none focus:border-red-500"
+              placeholder="e.g. Asthma inhaler in left handbag pouch. In case of seizure, protect head and keep airway clear."
+              className="w-full px-3.5 py-2.5 bg-[#EFE9DF]/70 border border-[rgba(31,27,22,0.14)] rounded-[8px] text-xs text-[#1F1B16] placeholder:text-[#6E655A] focus:outline-none focus:border-[#B8332A] focus:bg-[#FDFBF7] transition-colors"
             />
           </div>
         </div>
       )}
 
-      {/* 4. TAB 3: GOOD SAMARITAN LAW & HOSPITAL ADMISSION MANDATE */}
+      {/* Tab 3: Good Samaritan Law */}
       {activeTab === "legal" && (
-        <div className="bg-[#111827] border border-gray-800 rounded-2xl p-6 shadow-xl space-y-6">
-          <div className="flex items-center gap-2 pb-3 border-b border-gray-800">
-            <ShieldCheck className="w-6 h-6 text-emerald-400" />
+        <div className="bg-[#FDFBF7] border border-[rgba(31,27,22,0.08)] rounded-[14px] p-6 space-y-5">
+          <div className="flex items-start gap-3 pb-4 border-b border-[rgba(31,27,22,0.08)]">
+            <span className="w-9 h-9 rounded-[8px] bg-[#15803D]/[0.08] border border-[#15803D]/20 flex items-center justify-center text-[#15803D] shrink-0">
+              <ShieldCheck className="w-5 h-5" strokeWidth={1.5} />
+            </span>
             <div>
-              <h3 className="text-base font-bold text-white">
+              <h3 className="text-base font-medium text-[#1F1B16]">
                 {GOOD_SAMARITAN_LAW.title}
               </h3>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-[#6E655A] mt-0.5 font-mono">
                 {GOOD_SAMARITAN_LAW.statute}
               </p>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-gray-900/80 border border-gray-800 space-y-2 text-xs text-gray-300 leading-relaxed">
-            <h4 className="font-bold text-white text-sm">100% Legal Immunity for Bystanders:</h4>
-            <p>{GOOD_SAMARITAN_LAW.protectionSummary}</p>
-          </div>
-
-          <div className="p-4 rounded-xl bg-red-950/30 border border-red-900/40 space-y-2 text-xs text-red-200 leading-relaxed">
-            <h4 className="font-bold text-white text-sm">Mandatory Emergency Hospital Stabilization:</h4>
-            <p>{GOOD_SAMARITAN_LAW.hospitalMandate}</p>
-          </div>
-
-          {/* Bilingual Samaritan Notice */}
-          <div className="p-4 rounded-xl bg-black/60 border border-gray-800 text-xs space-y-3">
-            <div className="font-bold text-amber-400 uppercase tracking-wider text-[11px]">
-              Bystander Notice (Hindi & English):
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-[12px] bg-[#EFE9DF]/65 border border-[rgba(31,27,22,0.08)] space-y-1.5 text-xs text-[#5E554A] leading-relaxed">
+              <h4 className="font-medium text-[#1F1B16] text-sm">
+                Bystander legal immunity
+              </h4>
+              <p>{GOOD_SAMARITAN_LAW.protectionSummary}</p>
             </div>
-            <div className="text-gray-300 italic">
+
+            <div className="p-4 rounded-[12px] bg-[#B8332A]/[0.06] border border-[#B8332A]/20 space-y-1.5 text-xs text-[#5E554A] leading-relaxed">
+              <h4 className="font-medium text-[#99261E] text-sm">
+                Mandatory hospital stabilization
+              </h4>
+              <p>{GOOD_SAMARITAN_LAW.hospitalMandate}</p>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-[12px] bg-[#F2ECE1]/80 border border-[rgba(31,27,22,0.08)] text-xs space-y-2.5">
+            <div className="font-medium text-[#1F1B16]">
+              Bystander notice (Hindi &amp; English)
+            </div>
+            <p className="text-[#5E554A] leading-relaxed">
               &ldquo;सड़क दुर्घटना या आपातकाल में किसी महिला यात्री की मदद करने वाले नागरिक को पुलिस द्वारा किसी भी पूछताछ या कानूनी परेशानी का सामना नहीं करना पड़ेगा (धारा 134A मोटर वाहन अधिनियम)।&rdquo;
-            </div>
-            <div className="text-gray-400 italic">
-              &ldquo;Any citizen assisting an injured female traveler is protected by law. Private and government hospitals cannot refuse admission or demand immediate fee deposits.&rdquo;
-            </div>
+            </p>
+            <p className="text-[#6E655A] leading-relaxed">
+              &ldquo;Any citizen assisting an injured traveler is shielded from civil liability and police detention. Hospitals cannot refuse stabilization care or demand upfront fee deposits.&rdquo;
+            </p>
           </div>
         </div>
       )}

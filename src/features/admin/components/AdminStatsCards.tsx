@@ -1,6 +1,5 @@
 "use client";
 
-import { Shield, AlertTriangle, FileCheck, CheckCircle2, Navigation, History } from "lucide-react";
 import type { AdminOverviewStats } from "../types";
 
 interface AdminStatsCardsProps {
@@ -10,82 +9,65 @@ interface AdminStatsCardsProps {
 export function AdminStatsCards({ stats }: AdminStatsCardsProps) {
   const cards = [
     {
-      title: "Pending Moderation",
+      title: "Pending review",
       value: stats.pendingModerationCount,
-      subtitle: "Reports awaiting review",
-      icon: AlertTriangle,
-      color: stats.pendingModerationCount > 0 ? "text-amber-400" : "text-gray-400",
-      bg: "bg-amber-950/30 border-amber-800/40",
+      subtitle: "Awaiting action",
+      topBorder: "border-t-[#D97706]",
+      accent: stats.pendingModerationCount > 0 ? "text-[#B45309]" : "text-[#1F1B16]",
     },
     {
-      title: "Quarantined Reports",
+      title: "Quarantined",
       value: stats.quarantinedReportsCount,
-      subtitle: "Auto-hidden from flags",
-      icon: Shield,
-      color: "text-red-400",
-      bg: "bg-red-950/30 border-red-800/40",
+      subtitle: "Hidden from feed",
+      topBorder: "border-t-[#B8332A]",
+      accent: stats.quarantinedReportsCount > 0 ? "text-[#B8332A]" : "text-[#1F1B16]",
     },
     {
-      title: "Approved Reports",
+      title: "Approved",
       value: stats.approvedReportsCount,
-      subtitle: "Active in public map/feed",
-      icon: CheckCircle2,
-      color: "text-emerald-400",
-      bg: "bg-emerald-950/30 border-emerald-800/40",
+      subtitle: "Active on map",
+      topBorder: "border-t-[#15803D]",
+      accent: "text-[#15803D]",
     },
     {
-      title: "Verified Stations",
+      title: "Stations",
       value: stats.verifiedResourcesCount,
-      subtitle: "Police & 24/7 hospitals",
-      icon: FileCheck,
-      color: "text-rose-400",
-      bg: "bg-rose-950/30 border-rose-800/40",
+      subtitle: "Police & medical",
+      topBorder: "border-t-[#0E4D52]",
+      accent: "text-[#0E4D52]",
     },
     {
-      title: "Active Journeys",
+      title: "Active journeys",
       value: stats.activeTripsCount,
-      subtitle: "Monitored solo trips",
-      icon: Navigation,
-      color: "text-sky-400",
-      bg: "bg-sky-950/30 border-sky-800/40",
+      subtitle: "Monitored trips",
+      topBorder: "border-t-[#2B4C8C]",
+      accent: "text-[#2B4C8C]",
     },
     {
-      title: "Audit Trail Records",
+      title: "Audit events",
       value: stats.auditEventsCount,
-      subtitle: "Immutable DPDP logs",
-      icon: History,
-      color: "text-purple-400",
-      bg: "bg-purple-950/30 border-purple-800/40",
+      subtitle: "DPDP log count",
+      topBorder: "border-t-[#7C2D56]",
+      accent: "text-[#7C2D56]",
     },
   ];
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-      {cards.map((c) => {
-        const Icon = c.icon;
-        return (
-          <div
-            key={c.title}
-            className={`rounded-2xl border p-4 flex flex-col justify-between transition hover:border-gray-700 ${c.bg} bg-opacity-40 backdrop-blur-sm`}
-          >
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="text-[11px] font-semibold text-gray-400 truncate">
-                {c.title}
-              </span>
-              <Icon className={`w-4 h-4 shrink-0 ${c.color}`} />
+      {cards.map((c) => (
+        <div
+          key={c.title}
+          className={`rounded-[12px] border border-[rgba(31,27,22,0.09)] border-t-[3px] ${c.topBorder} bg-[#FFFFFF] p-4 shadow-[0_2px_6px_rgba(31,27,22,0.04)] flex flex-col justify-between`}
+        >
+          <span className="text-[12px] font-medium text-[#5E554A] truncate">{c.title}</span>
+          <div className="mt-2">
+            <div className={`font-mono text-[24px] font-semibold tabular-nums leading-none ${c.accent}`}>
+              {c.value}
             </div>
-
-            <div>
-              <div className={`text-2xl font-black tracking-tight ${c.color}`}>
-                {c.value}
-              </div>
-              <p className="text-[10px] text-gray-400 mt-0.5 truncate">
-                {c.subtitle}
-              </p>
-            </div>
+            <p className="text-[11.5px] text-[#6E655A] mt-1.5 truncate">{c.subtitle}</p>
           </div>
-        );
-      })}
+        </div>
+      ))}
     </div>
   );
 }

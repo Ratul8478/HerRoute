@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Navigation, PhoneCall, ShieldCheck, AlertTriangle, ShieldAlert, Sparkles, MapPin } from "lucide-react";
+import { Navigation, PhoneCall, ShieldCheck, AlertTriangle, ShieldAlert, Radio } from "lucide-react";
 import { getAuthenticatedUser } from "@/lib/auth/session";
 import { ActiveJourneyDashboard } from "@/features/guardian/components/ActiveJourneyDashboard";
 
 export const metadata: Metadata = {
-  title: "Live Solo Journey Guardian & Route Deviance Alarm | HerRoute",
+  title: "Live Journey Guardian — HerRoute",
   description:
-    "Real-time GPS journey tracking, cab route deviance detection, prolonged stop sentinel, and automated 120s emergency escalation for women travelers in India.",
+    "Real-time GPS journey tracking, cab route deviance detection, and 120s escalation sentinel for women travelers in India.",
 };
 
 export default async function ActiveJourneyPage() {
@@ -16,77 +16,77 @@ export default async function ActiveJourneyPage() {
   if (!user) {
     redirect("/login?next=/active-journey");
   }
+
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
-      {/* Page Title & Hero */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-emerald-950/70 via-[#0d1f1c] to-gray-900 border border-emerald-800/40 p-6 rounded-2xl shadow-xl">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950 px-2.5 py-0.5 rounded-full border border-emerald-800 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-              Live Route Guardian
-            </span>
-            <span className="text-xs text-gray-400">• Real-Time GPS Sentinel</span>
+    <div className="space-y-6">
+      <header className="rounded-[16px] bg-[#0E4D52] text-[#FFFFFF] p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[0_8px_22px_rgba(14,77,82,0.18)]">
+        <div>
+          <div className="inline-flex items-center gap-1.5 font-mono text-[12px] text-[#0E4D52] bg-[#D7F2EE] px-2.5 py-1 rounded-[6px] mb-2 font-medium">
+            <Navigation className="w-3.5 h-3.5" strokeWidth={1.6} />
+            <span>GPS transit telemetry</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
-            <Navigation className="w-6 h-6 text-emerald-400" />
-            Live Solo Journey Guardian
+          <h1 className="font-display text-[32px] font-normal leading-[1.12] tracking-[-0.02em] text-[#FFFFFF]">
+            Live journey guardian
           </h1>
-          <p className="text-xs sm:text-sm text-gray-300 max-w-2xl leading-relaxed">
-            Active satellite tracking designed for solo cab, auto-rickshaw, and night bus commutes. Continuously monitors your distance to destination, computes real-time ground speed, and sounds a high-priority 120-second alarm if the driver detours or makes an unannounced prolonged stop.
+          <p className="text-[14px] text-[#D7F2EE] mt-1.5 max-w-2xl leading-[1.55]">
+            Tracks distance to destination and flags unannounced prolonged stops or route detours with a 120-second safety prompt.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           <Link
             href="/transit-safety"
-            className="flex items-center gap-2 px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 font-bold text-xs rounded-xl shadow-md transition cursor-pointer"
+            className="h-9.5 px-3.5 rounded-[8px] bg-[#FFFFFF] hover:bg-[#E7F7EE] text-[#14532D] text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors"
           >
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>Pre-Paid Booths</span>
+            <ShieldCheck className="w-4 h-4 text-[#15803D]" strokeWidth={1.6} />
+            <span>Pre-paid booths</span>
           </Link>
           <Link
             href="/emergency"
-            className="flex items-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-red-950 transition cursor-pointer"
+            className="h-9.5 px-3.5 rounded-[8px] bg-[#D9382E] hover:bg-[#B8332A] text-[#FFFFFF] text-[13px] font-medium font-mono tabular-nums inline-flex items-center gap-1.5 transition-colors"
           >
-            <PhoneCall className="w-4 h-4" />
-            <span>Emergency 112</span>
+            <PhoneCall className="w-3.5 h-3.5" strokeWidth={1.6} />
+            <span>112</span>
           </Link>
         </div>
-      </div>
+      </header>
 
-      {/* Main Active Journey Dashboard */}
       <ActiveJourneyDashboard />
 
-      {/* Tactical Transit Safety Instructions for Solo Women in India */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
-        <div className="bg-[#111827] border border-gray-800 rounded-xl p-4 space-y-2">
-          <div className="flex items-center gap-2 text-rose-400 font-bold text-sm">
-            <AlertTriangle className="w-4 h-4" />
-            <span>Child-Lock Pre-Ride Check</span>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.1)] border-t-[3px] border-t-[#D97706] rounded-[12px] p-4 space-y-2 shadow-[0_2px_6px_rgba(14,77,82,0.04)]">
+          <div className="flex items-center gap-2 text-[#1F1B16] font-medium text-[14px]">
+            <span className="w-7 h-7 rounded-[7px] bg-[#FEF3DC] text-[#D97706] flex items-center justify-center">
+              <AlertTriangle className="w-4 h-4" strokeWidth={1.6} />
+            </span>
+            <span>Child-lock check</span>
           </div>
-          <p className="text-xs text-gray-400 leading-relaxed">
-            Before boarding any app-based cab or auto-rickshaw, test both rear doors from the inside to ensure child-locks are not engaged. If engaged, ask the driver to unlock immediately or reject the ride.
+          <p className="text-[13px] text-[#5E554A] leading-[1.5]">
+            Test rear door handles from the inside before boarding cabs or autos so child-locks are never engaged.
           </p>
         </div>
 
-        <div className="bg-[#111827] border border-gray-800 rounded-xl p-4 space-y-2">
-          <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
-            <ShieldAlert className="w-4 h-4" />
-            <span>120-Second Escalation Window</span>
+        <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.1)] border-t-[3px] border-t-[#B8332A] rounded-[12px] p-4 space-y-2 shadow-[0_2px_6px_rgba(14,77,82,0.04)]">
+          <div className="flex items-center gap-2 text-[#1F1B16] font-medium text-[14px]">
+            <span className="w-7 h-7 rounded-[7px] bg-[#FDECEC] text-[#B8332A] flex items-center justify-center">
+              <ShieldAlert className="w-4 h-4" strokeWidth={1.6} />
+            </span>
+            <span>120-second window</span>
           </div>
-          <p className="text-xs text-gray-400 leading-relaxed">
-            If your cab stops for &gt; 3 minutes or deviates significantly, HerRoute triggers a prominent warning beep. If unacknowledged within 120s, a 1-tap SOS SMS with live coordinates is pre-formatted for trusted contacts.
+          <p className="text-[13px] text-[#5E554A] leading-[1.5]">
+            Stationary stops exceeding 3 minutes or major detours start a prompt before staging an SMS SOS draft.
           </p>
         </div>
 
-        <div className="bg-[#111827] border border-gray-800 rounded-xl p-4 space-y-2">
-          <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm">
-            <Sparkles className="w-4 h-4" />
-            <span>Decoy & Fake Call Integration</span>
+        <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.1)] border-t-[3px] border-t-[#15803D] rounded-[12px] p-4 space-y-2 shadow-[0_2px_6px_rgba(14,77,82,0.04)]">
+          <div className="flex items-center gap-2 text-[#1F1B16] font-medium text-[14px]">
+            <span className="w-7 h-7 rounded-[7px] bg-[#E7F7EE] text-[#15803D] flex items-center justify-center">
+              <Radio className="w-4 h-4" strokeWidth={1.6} />
+            </span>
+            <span>Fake call companion</span>
           </div>
-          <p className="text-xs text-gray-400 leading-relaxed">
-            If you feel uncomfortable with the driver’s demeanor, trigger our Hindi/English Fake Call Companion from the Defensive Toolkit to establish a strong perceived deterrence of family monitoring.
+          <p className="text-[13px] text-[#5E554A] leading-[1.5]">
+            Launch the simulated family/inspector call from the Emergency Hub if you want visible deterrence during transit.
           </p>
         </div>
       </div>

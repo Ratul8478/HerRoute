@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { PREPAID_BOOTHS_DIRECTORY } from "../data";
-import { Shield, MapPin, PhoneCall, Clock, CheckCircle2, AlertTriangle } from "lucide-react";
+import { Shield, MapPin, PhoneCall, Clock } from "lucide-react";
 
 export function PrepaidBoothDirectory() {
   const [selectedCity, setSelectedCity] = useState<string>("All");
@@ -15,32 +15,32 @@ export function PrepaidBoothDirectory() {
       : PREPAID_BOOTHS_DIRECTORY.filter((b) => b.city === selectedCity);
 
   return (
-    <div className="bg-[#111827] border border-gray-800 rounded-2xl p-5 shadow-xl space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-800">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-emerald-950 text-emerald-400 border border-emerald-800">
-              <Shield className="w-4 h-4" />
-            </span>
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-              Verified Traffic Police Pre-Paid Booths Directory
+    <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.1)] border-t-[3px] border-t-[#15803D] rounded-[14px] p-6 space-y-5 shadow-[0_2px_6px_rgba(14,77,82,0.05)]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[rgba(31,27,22,0.08)]">
+        <div className="flex items-start gap-2.5">
+          <span className="w-8 h-8 rounded-[8px] bg-[#E7F7EE] border border-[#15803D]/25 text-[#15803D] flex items-center justify-center shrink-0 mt-0.5">
+            <Shield className="w-4 h-4" strokeWidth={1.6} />
+          </span>
+          <div>
+            <h3 className="text-base font-medium text-[#1F1B16]">
+              Traffic police pre-paid taxi booths
             </h3>
+            <p className="text-xs text-[#6E655A] mt-0.5">
+              Official receipt counters at major railway junctions and airport terminals to bypass street touts.
+            </p>
           </div>
-          <p className="text-xs text-gray-400 mt-0.5">
-            Physical counter locations at major Indian railway stations & airports to avoid cab scams & touts
-          </p>
         </div>
 
-        {/* City Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           {cities.map((city) => (
             <button
               key={city}
+              type="button"
               onClick={() => setSelectedCity(city)}
-              className={`text-xs font-semibold px-3 py-1.5 rounded-xl transition cursor-pointer whitespace-nowrap ${
+              className={`text-xs font-medium px-3 py-1.5 rounded-[8px] border transition-colors cursor-pointer whitespace-nowrap ${
                 selectedCity === city
-                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-950"
-                  : "bg-gray-800 text-gray-400 hover:text-white"
+                  ? "bg-[#15803D] text-[#FFFFFF] border-[#15803D]"
+                  : "bg-[#E7F7EE] text-[#14532D] border-[#15803D]/20 hover:bg-[#D5F0E1]"
               }`}
             >
               {city}
@@ -49,48 +49,53 @@ export function PrepaidBoothDirectory() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filteredBooths.map((booth) => (
           <div
             key={booth.id}
-            className="bg-[#0a0e17] border border-gray-800 rounded-xl p-4 flex flex-col justify-between space-y-3"
+            className="bg-[#FAF7F2] border border-[rgba(31,27,22,0.1)] rounded-[12px] p-4 flex flex-col justify-between space-y-3"
           >
             <div>
-              <div className="flex items-center justify-between gap-2 mb-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-800">
-                  {booth.city} • Police Pre-Paid
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span className="text-[11px] font-medium text-[#14532D] bg-[#E7F7EE] border border-[#15803D]/25 px-2 py-0.5 rounded-[5px]">
+                  {booth.city} &middot; Police pre-paid
                 </span>
-                <span className="text-xs text-gray-400 flex items-center gap-1">
-                  <Clock className="w-3 h-3 text-amber-400" />
+                <span className="text-xs text-[#92400E] bg-[#FEF3DC] px-2 py-0.5 rounded-[5px] font-mono tabular-nums inline-flex items-center gap-1">
+                  <Clock className="w-3 h-3 text-[#D97706]" strokeWidth={1.6} />
                   <span>{booth.operatingHours}</span>
                 </span>
               </div>
 
-              <h4 className="text-sm font-bold text-white">{booth.transitHubName}</h4>
+              <h4 className="text-sm font-medium text-[#1F1B16]">{booth.transitHubName}</h4>
 
-              <div className="flex items-start gap-2 mt-2 text-xs text-gray-300">
-                <MapPin className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 mt-2 text-xs text-[#5E554A]">
+                <MapPin className="w-4 h-4 text-[#B8332A] shrink-0 mt-0.5" strokeWidth={1.6} />
                 <p>
-                  <strong>Counter Location:</strong> {booth.counterLocation}
+                  <strong className="font-medium text-[#1F1B16]">Counter: </strong>
+                  {booth.counterLocation}
                 </p>
               </div>
 
-              <div className="bg-amber-950/30 border border-amber-900/50 p-2.5 rounded-lg mt-3 text-xs text-amber-200/90 leading-relaxed">
-                <strong>Safety Verification Tip:</strong> {booth.verificationTip}
+              <div className="bg-[#FEF3DC]/80 border border-[#D97706]/30 p-2.5 rounded-[8px] mt-3 text-xs text-[#5E554A] leading-relaxed">
+                <strong className="font-medium text-[#92400E]">Verification tip: </strong>
+                {booth.verificationTip}
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-gray-800/80">
-              <span className="text-xs text-gray-400">
-                Grievance Line: <strong className="text-gray-200">{booth.policeHelpline}</strong>
+            <div className="flex items-center justify-between pt-3 border-t border-[rgba(31,27,22,0.08)] gap-3">
+              <span className="text-xs text-[#6E655A]">
+                Desk line:{" "}
+                <strong className="font-mono tabular-nums font-medium text-[#1F1B16]">
+                  {booth.policeHelpline}
+                </strong>
               </span>
 
               <a
                 href={`tel:${booth.policeHelpline.split(" ")[0].replace(/[^0-9]/g, "")}`}
-                className="flex items-center gap-1 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-white font-bold text-xs rounded-lg border border-gray-700 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0E4D52] hover:bg-[#09363A] text-[#FFFFFF] font-medium text-xs rounded-[8px] transition-colors shrink-0"
               >
-                <PhoneCall className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Call Police Booth</span>
+                <PhoneCall className="w-3.5 h-3.5 text-[#5EEAD4]" strokeWidth={1.6} />
+                <span>Call booth</span>
               </a>
             </div>
           </div>
