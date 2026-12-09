@@ -1270,6 +1270,7 @@ function GlassyDashboard({
 
   return <div className="gd-app" data-theme={theme} ref={root} style={{ "--gd-panel-frost": Math.max(0, Math.min(36, panelFrost)) + "px" } as CSSProperties}>
     <style>{dashboardStyles}</style>
+    {/* eslint-disable-next-line @next/next/no-img-element -- decorative full-bleed background; URL is a consumer-supplied prop and may be any host/data URL, so next/image cannot optimize it */}
     <img className="gd-background" src={backgroundImage} alt="" aria-hidden="true" fetchPriority="high" />
     <div className="gd-surround">
       <header className="gd-top">

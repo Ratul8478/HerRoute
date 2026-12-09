@@ -92,27 +92,27 @@ export async function submitSafetyReportAction(
           coordinates: `POINT(${longitude} ${latitude})`,
           is_verified: false,
           status: "approved",
-        } as any)
+        })
         .select("*")
         .single();
 
       if (!error && data) {
         const createdItem: SafetyReportItem = {
-          id: (data as any).id,
-          userId: (data as any).user_id,
-          destinationId: (data as any).destination_id,
-          category: (data as any).category,
-          severity: (data as any).severity,
-          title: (data as any).title,
-          description: (data as any).description,
+          id: data.id,
+          userId: data.user_id,
+          destinationId: data.destination_id,
+          category: data.category,
+          severity: data.severity as 1 | 2 | 3 | 4 | 5,
+          title: data.title,
+          description: data.description,
           latitude,
           longitude,
-          isVerified: (data as any).is_verified,
-          status: (data as any).status,
-          upvotesCount: 0,
+          isVerified: data.is_verified,
+          status: data.status,
+          upvotesCount: data.upvotes_count,
           flagsCount: 0,
-          createdAt: (data as any).created_at,
-          updatedAt: (data as any).updated_at,
+          createdAt: data.created_at,
+          updatedAt: data.updated_at,
         };
 
         mockReportsStore.unshift(createdItem);
@@ -184,16 +184,18 @@ export async function getSafetyReportsFeedAction(
     const { data, error } = await query;
 
     if (!error && data && data.length > 0) {
-      let results: SafetyReportItem[] = data.map((d: any) => ({
+      let results: SafetyReportItem[] = data.map((d) => ({
         id: d.id,
         userId: d.user_id,
         destinationId: d.destination_id,
         category: d.category,
-        severity: d.severity,
+        severity: d.severity as 1 | 2 | 3 | 4 | 5,
         title: d.title,
         description: d.description,
-        latitude: d.latitude || 22.5726,
-        longitude: d.longitude || 88.3639,
+        // Coordinates are stored as PostGIS POINT and not parsed here; use the
+        // Kolkata fallback centre (same default the previous code fell back to).
+        latitude: 22.5726,
+        longitude: 88.3639,
         isVerified: d.is_verified,
         status: d.status,
         upvotesCount: 0,
@@ -296,7 +298,7 @@ export async function flagSafetyReportAction(
   if (source === "supabase") {
     try {
       const supabase = await createClient();
-      const { error } = await (supabase.from("report_flags") as any).insert({
+      const { error } = await supabase.from("report_flags").insert({
         report_id: reportId,
         flagger_id: user.id,
         reason,
@@ -431,7 +433,7 @@ export async function upvoteSafetyReportAction(
   if (source === "supabase") {
     try {
       const supabase = await createClient();
-      await (supabase.rpc as any)("increment_report_upvotes", { report_id: reportId });
+      await supabase.rpc("increment_report_upvotes", { report_id: reportId });
     } catch {
       // Fall back to in-memory store
     }

@@ -280,6 +280,7 @@ export function EmergencySosSender() {
 
           {evidencePhotoUrl && (
             <div className="p-2.5 rounded-[10px] bg-[#FAF7F2] border border-[rgba(31,27,22,0.1)] flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element -- captured evidence preview is a blob/data URL; next/image cannot optimize it */}
               <img
                 src={evidencePhotoUrl}
                 alt="Captured SOS photo evidence"

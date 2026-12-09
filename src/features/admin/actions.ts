@@ -21,6 +21,7 @@ import {
 } from "@/features/reports/store";
 import { VERIFIED_SAFETY_RESOURCES } from "@/features/map/seedData";
 import type { ActionResult } from "@/types/actions";
+import type { Database } from "@/types/database.types";
 import type {
   AdminOverviewStats,
   ModerationQueueItem,
@@ -146,7 +147,7 @@ export async function checkUserRoleAction(
         .single();
 
       if (!error && data) {
-        const role = (data as any).role as PlatformRole;
+        const role = data.role as PlatformRole;
         return {
           success: true,
           data: {
@@ -219,22 +220,26 @@ export async function recordAuditLogAction(
           action,
           entity_type: entityType,
           entity_id: entityId,
-          metadata,
-        } as any)
+          // Record<string, unknown> -> Json via a JSON round-trip (drops non-JSON values)
+          metadata: JSON.parse(JSON.stringify(metadata)) as Database["public"]["Tables"]["audit_logs"]["Insert"]["metadata"],
+        })
         .select("*")
         .single();
 
       if (!error && data) {
         const created: AuditLogEntry = {
-          id: (data as any).id,
-          actorId: (data as any).actor_id,
+          id: data.id,
+          actorId: data.actor_id,
           actorEmail,
-          action: (data as any).action,
-          entityType: (data as any).entity_type,
-          entityId: (data as any).entity_id,
-          ipAddress: (data as any).ip_address,
-          metadata: (data as any).metadata || {},
-          createdAt: (data as any).created_at,
+          action: data.action,
+          entityType: data.entity_type,
+          entityId: data.entity_id,
+          ipAddress: data.ip_address,
+          metadata:
+            data.metadata && typeof data.metadata === "object" && !Array.isArray(data.metadata)
+              ? (data.metadata as Record<string, unknown>)
+              : {},
+          createdAt: data.created_at,
         };
         mockAuditLogsStore.unshift(created);
         return { success: true, data: created };
@@ -386,7 +391,7 @@ export async function performModerationActionAction(
   if (ctx?.source === "supabase") {
     try {
       const supabase = await createClient();
-      await (supabase.from("moderation_actions") as any).insert({
+      await supabase.from("moderation_actions").insert({
         moderator_id: moderatorId,
         report_id: reportId,
         action,
@@ -457,14 +462,17 @@ export async function getAuditLogsAction(
 
       const { data, error } = await query;
       if (!error && data && data.length > 0) {
-        const mapped: AuditLogEntry[] = data.map((d: any) => ({
+        const mapped: AuditLogEntry[] = data.map((d) => ({
           id: d.id,
           actorId: d.actor_id,
           action: d.action,
           entityType: d.entity_type,
           entityId: d.entity_id,
           ipAddress: d.ip_address,
-          metadata: d.metadata || {},
+          metadata:
+            d.metadata && typeof d.metadata === "object" && !Array.isArray(d.metadata)
+              ? (d.metadata as Record<string, unknown>)
+              : {},
           createdAt: d.created_at,
         }));
         return { success: true, data: mapped };

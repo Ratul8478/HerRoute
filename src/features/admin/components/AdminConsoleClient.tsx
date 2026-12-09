@@ -93,7 +93,7 @@ export function AdminConsoleClient({
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id as any)}
+                onClick={() => setActiveTab(tab.id as typeof activeTab)}
                 className={`h-8.5 px-3.5 rounded-[8px] text-[13px] font-medium flex items-center gap-2 transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
                   active
                     ? "bg-[#5E1D3F] text-[#FFFFFF]"

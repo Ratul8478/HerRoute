@@ -175,7 +175,7 @@ export function MapCanvas({
       }
       mapInstanceRef.current = null;
     };
-  }, [apiKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [apiKey]); // eslint-disable-line react-hooks/exhaustive-deps -- init-once per apiKey; center/zoom are read only at init, later changes are handled by the effects below via refs
 
   const handleSwitchTheme = (mode: MapThemeMode) => {
     const map = mapInstanceRef.current;

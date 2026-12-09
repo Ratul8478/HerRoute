@@ -87,15 +87,15 @@ export function NearestStationsList() {
         </div>
 
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-          {[
+          {([
             { id: "all", label: `All (${resources.length})` },
             { id: "police_station", label: "Police desks" },
             { id: "hospital_24x7", label: "24/7 hospitals" },
-          ].map((tab) => (
+          ] as const).map((tab) => (
             <button
               key={tab.id}
               type="button"
-              onClick={() => setFilterType(tab.id as any)}
+              onClick={() => setFilterType(tab.id)}
               className={`h-8 px-3 rounded-[8px] text-[12.5px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
                 filterType === tab.id
                   ? "bg-[#0E4D52] text-[#FFFFFF]"

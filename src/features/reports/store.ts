@@ -50,19 +50,21 @@ export async function fetchAllReportsInternal(
         .order("created_at", { ascending: false });
 
       if (!error && data && data.length > 0) {
-        return data.map((d: any) => ({
+        return data.map((d) => ({
           id: d.id,
           userId: d.user_id,
           destinationId: d.destination_id,
           category: d.category,
-          severity: d.severity,
+          severity: d.severity as 1 | 2 | 3 | 4 | 5,
           title: d.title,
           description: d.description,
-          latitude: d.latitude || 22.5726,
-          longitude: d.longitude || 88.3639,
+          // Coordinates are stored as PostGIS POINT and not parsed here; use the
+          // Kolkata fallback centre (same default the previous code fell back to).
+          latitude: 22.5726,
+          longitude: 88.3639,
           isVerified: d.is_verified,
           status: d.status,
-          upvotesCount: 0,
+          upvotesCount: d.upvotes_count,
           flagsCount: 0,
           createdAt: d.created_at,
           updatedAt: d.updated_at,
@@ -90,7 +92,7 @@ export async function updateReportStatusInternal(
           status,
           is_verified: isVerified,
           updated_at: new Date().toISOString(),
-        } as any)
+        })
         .eq("id", reportId);
     } catch {
       // Fallback

@@ -32,7 +32,7 @@ export function SafetyReportsFeed() {
     { id: "safe_haven", label: "Safe havens", activeClass: "bg-[#15803D] text-[#FFFFFF]", dotClass: "bg-[#15803D]" },
     { id: "transport_tip", label: "Transit tips", activeClass: "bg-[#2B4C8C] text-[#FFFFFF]", dotClass: "bg-[#2B4C8C]" },
     { id: "police_assistance", label: "Police desks", activeClass: "bg-[#7C2D56] text-[#FFFFFF]", dotClass: "bg-[#7C2D56]" },
-  ];
+  ] as const;
 
   return (
     <div className="rounded-[16px] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#0E4D52] bg-[#FFFFFF] p-5 shadow-[0_2px_8px_rgba(31,27,22,0.04)]">
@@ -68,7 +68,7 @@ export function SafetyReportsFeed() {
             <button
               key={c.id}
               type="button"
-              onClick={() => setCategoryFilter(c.id as any)}
+              onClick={() => setCategoryFilter(c.id)}
               className={`h-8 px-3 rounded-[8px] text-[12.5px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 flex items-center gap-1.5 ${
                 isActive
                   ? c.activeClass

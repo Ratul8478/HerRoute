@@ -181,6 +181,7 @@ export type Database = {
           coordinates: unknown;
           is_verified: boolean;
           status: ReportStatus;
+          upvotes_count: number;
           created_at: string;
           updated_at: string;
         };
@@ -195,6 +196,7 @@ export type Database = {
           coordinates: unknown;
           is_verified?: boolean;
           status?: ReportStatus;
+          upvotes_count?: number;
           created_at?: string;
           updated_at?: string;
         };
@@ -209,6 +211,7 @@ export type Database = {
           coordinates?: unknown;
           is_verified?: boolean;
           status?: ReportStatus;
+          upvotes_count?: number;
           created_at?: string;
           updated_at?: string;
         };
@@ -663,7 +666,56 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      get_nearby_resources: {
+        Args: { user_lat: number; user_lng: number; radius_meters?: number };
+        Returns: Array<{
+          id: string;
+          destination_id: string;
+          name: string;
+          resource_type: ResourceType;
+          phone_primary: string;
+          phone_secondary: string | null;
+          address: string;
+          latitude: number;
+          longitude: number;
+          distance_meters: number;
+          is_open_24x7: boolean;
+          verified_by_team: boolean;
+        }>;
+      };
+      get_nearby_safety_reports: {
+        Args: { user_lat: number; user_lng: number; radius_meters?: number };
+        Returns: Array<{
+          id: string;
+          category: SafetyCategory;
+          severity: number;
+          title: string;
+          description: string;
+          latitude: number;
+          longitude: number;
+          distance_meters: number;
+          is_verified: boolean;
+          created_at: string;
+        }>;
+      };
+      get_shared_trip_by_token: {
+        Args: { p_share_token: string };
+        Returns: Array<{
+          id: string;
+          title: string;
+          start_date: string;
+          end_date: string;
+          status: TripStatus;
+          notes: string | null;
+          destination_id: string;
+          traveler_display_name: string;
+          stops: Json;
+        }>;
+      };
+      increment_report_upvotes: {
+        Args: { report_id: string };
+        Returns: number;
+      };
     };
     Enums: {
       user_role: UserRole;

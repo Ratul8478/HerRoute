@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, MapPin, Clock, PhoneCall, ShieldCheck, Compass } from "lucide-react";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { LandingAtlasPreview } from "@/components/landing/LandingAtlasPreview";
@@ -114,9 +115,12 @@ export default function LandingPage() {
 
               <div className="lg:col-span-6">
                 <div className="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-[0_12px_32px_rgba(15,23,42,0.08)]">
-                  <img
+                  <Image
                     src="/images/hero-twilight-india.webp"
                     alt="Illustration of a solo woman traveler walking along a quiet sunlit sandstone station veranda in India"
+                    width={1200}
+                    height={800}
+                    priority
                     className="w-full h-64 sm:h-80 lg:h-[340px] object-cover object-right"
                   />
                 </div>

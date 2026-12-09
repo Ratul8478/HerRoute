@@ -548,13 +548,13 @@ export async function getSharedTripByToken(
 
   try {
     const supabase = await createClient();
-    const { data: tripData, error: tripError } = await (supabase.rpc as any)(
+    const { data: tripData, error: tripError } = await supabase.rpc(
       "get_shared_trip_by_token",
       { p_share_token: normalizedToken }
     );
 
     if (!tripError && tripData && Array.isArray(tripData) && tripData.length > 0) {
-      const row = tripData[0] as any;
+      const row = tripData[0];
       const dest = CURATED_DESTINATIONS.find((d) => d.id === row.destination_id);
       const hotlines = dest
         ? dest.emergencyContacts.map((c) => ({ name: c.name, number: c.number }))
@@ -573,7 +573,9 @@ export async function getSharedTripByToken(
           startDate: row.start_date,
           endDate: row.end_date,
           status: row.status,
-          stops: Array.isArray(row.stops) ? row.stops : [],
+          // stops come from the SECURITY DEFINER RPC's jsonb_agg, whose object
+          // shape matches TripStop (see migration 0004); validated at the boundary.
+          stops: Array.isArray(row.stops) ? (row.stops as unknown as TripStop[]) : [],
           notes: row.notes,
           emergencyHotlines: hotlines,
           verifiedAt: new Date().toISOString(),

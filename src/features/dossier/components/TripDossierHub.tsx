@@ -363,7 +363,7 @@ export function TripDossierHub() {
               <div className="flex items-center gap-3">
                 <div className="w-12 h-14 rounded-[8px] border border-[rgba(31,27,22,0.16)] bg-white flex items-center justify-center shrink-0">
                   {dossier.photoDataUrl ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
+                    /* eslint-disable-next-line @next/next/no-img-element -- traveler photo is a user-provided data URL; next/image cannot optimize it */
                     <img
                       src={dossier.photoDataUrl}
                       alt="Traveler photo preview"
@@ -1019,7 +1019,7 @@ export function TripDossierHub() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 bg-[#F7F4EE]/60 p-4 rounded-[10px] border border-[rgba(31,27,22,0.12)] print:bg-white print:border-black">
                 <div className="flex items-start gap-3 min-w-0 break-words">
                   {dossier.photoDataUrl && (
-                    /* eslint-disable-next-line @next/next/no-img-element */
+                    /* eslint-disable-next-line @next/next/no-img-element -- traveler photo is a user-provided data URL; next/image cannot optimize it */
                     <img
                       src={dossier.photoDataUrl}
                       alt={`${dossier.travelerName.trim() || "Traveler"} portrait`}

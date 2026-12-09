@@ -3,6 +3,57 @@
 import React, { useState } from "react";
 import { EyeOff, Calculator } from "lucide-react";
 
+/**
+ * Safe arithmetic evaluator for the disguise calculator (+ - * / and decimals,
+ * with unary +/-). Replaces the previous Function() eval; anything outside this
+ * grammar throws and the caller shows "Error".
+ */
+export function evaluateCalculatorExpression(input: string): number {
+  let pos = 0;
+  const current = () => input[pos];
+
+  function parseFactor(): number {
+    if (current() === "-") {
+      pos++;
+      return -parseFactor();
+    }
+    if (current() === "+") {
+      pos++;
+      return parseFactor();
+    }
+    const match = /^(?:\d+(?:\.\d*)?|\.\d+)/.exec(input.slice(pos));
+    if (!match) throw new Error("Invalid expression");
+    pos += match[0].length;
+    return Number(match[0]);
+  }
+
+  function parseTerm(): number {
+    let value = parseFactor();
+    while (current() === "*" || current() === "/") {
+      const op = current();
+      pos++;
+      const rhs = parseFactor();
+      value = op === "*" ? value * rhs : value / rhs;
+    }
+    return value;
+  }
+
+  function parseExpression(): number {
+    let value = parseTerm();
+    while (current() === "+" || current() === "-") {
+      const op = current();
+      pos++;
+      const rhs = parseTerm();
+      value = op === "+" ? value + rhs : value - rhs;
+    }
+    return value;
+  }
+
+  const result = parseExpression();
+  if (pos !== input.length) throw new Error("Invalid expression");
+  return result;
+}
+
 export function StealthDisguiseModal() {
   const [isOpen, setIsOpen] = useState(false);
   const [calcDisplay, setCalcDisplay] = useState("0");
@@ -27,12 +78,7 @@ export function StealthDisguiseModal() {
 
   const handleCalculate = () => {
     try {
-      if (/[^0-9+\-*/.]/.test(calcDisplay)) {
-        setCalcDisplay("Error");
-        return;
-      }
-      // eslint-disable-next-line no-new-func
-      const result = Function(`'use strict'; return (${calcDisplay})`)();
+      const result = evaluateCalculatorExpression(calcDisplay);
       setCalcDisplay(String(result));
     } catch {
       setCalcDisplay("Error");

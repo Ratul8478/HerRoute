@@ -147,7 +147,12 @@ export async function signUpAction(
       }
     }
   } catch (err) {
-    console.warn("Supabase auth signUp fallback:", err);
+    // Expected in offline/demo mode (no request scope, Supabase unconfigured):
+    // fall back silently instead of dumping a full stack trace into logs.
+    const msg = err instanceof Error ? err.message : "";
+    if (!msg.includes("outside a request scope") && !msg.includes("Missing NEXT_PUBLIC_SUPABASE")) {
+      console.warn("Supabase auth signUp fallback:", msg || err);
+    }
   }
 
   const sessionUser: AuthSessionUser = {
@@ -247,7 +252,12 @@ export async function signInAction(
       };
     }
   } catch (err) {
-    console.warn("Supabase signIn error fallback:", err);
+    // Expected in offline/demo mode (no request scope, Supabase unconfigured):
+    // fall back silently instead of dumping a full stack trace into logs.
+    const msg = err instanceof Error ? err.message : "";
+    if (!msg.includes("outside a request scope") && !msg.includes("Missing NEXT_PUBLIC_SUPABASE")) {
+      console.warn("Supabase signIn error fallback:", msg || err);
+    }
   }
 
   // 2. Check local user registry (salted scrypt verification in constant time)

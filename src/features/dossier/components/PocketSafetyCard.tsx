@@ -66,7 +66,7 @@ export function PocketSafetyCard({ dossier }: PocketSafetyCardProps) {
           <div className="flex sm:flex-col items-center sm:items-start gap-2.5 sm:gap-1.5 shrink-0">
             <div className="w-14 h-16 sm:w-16 sm:h-20 rounded-[8px] border border-[rgba(31,27,22,0.2)] bg-[#F5EFE6] flex items-center justify-center shrink-0 print:bg-white print:border-black">
               {dossier.photoDataUrl ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
+                /* eslint-disable-next-line @next/next/no-img-element -- traveler photo is a user-provided data URL; next/image cannot optimize it */
                 <img
                   src={dossier.photoDataUrl}
                   alt={`${dossier.travelerName.trim() || "Traveler"} portrait`}

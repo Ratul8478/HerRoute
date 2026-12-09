@@ -51,14 +51,14 @@ export async function getNearbySafetyResources(
     const supabase = await createClient();
 
     // Attempt PostGIS RPC query
-    const { data, error } = await (supabase.rpc as any)("get_nearby_resources", {
+    const { data, error } = await supabase.rpc("get_nearby_resources", {
       user_lat: lat,
       user_lng: lng,
       radius_meters: boundedRadius,
     });
 
     if (!error && Array.isArray(data) && data.length > 0) {
-      const mapped: NearbyResource[] = data.map((item: any) => ({
+      const mapped: NearbyResource[] = data.map((item) => ({
         id: item.id,
         destinationId: item.destination_id,
         name: item.name,
@@ -120,14 +120,14 @@ export async function getNearbySafetyReports(
   try {
     const supabase = await createClient();
 
-    const { data, error } = await (supabase.rpc as any)("get_nearby_safety_reports", {
+    const { data, error } = await supabase.rpc("get_nearby_safety_reports", {
       user_lat: lat,
       user_lng: lng,
       radius_meters: boundedRadius,
     });
 
     if (!error && Array.isArray(data) && data.length > 0) {
-      const mapped: NearbySafetyReport[] = data.map((item: any) => ({
+      const mapped: NearbySafetyReport[] = data.map((item) => ({
         id: item.id,
         category: item.category,
         severity: item.severity,
