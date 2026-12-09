@@ -22,7 +22,7 @@ export default async function ProfilePage() {
   let profileData: { display_name?: string; emergency_bio?: string | null; city?: string | null } = {
     display_name: user.displayName,
     emergency_bio: "Solo traveler. Emergency contacts notified via HerRoute.",
-    city: "Jaipur, Rajasthan",
+    city: "Kolkata, West Bengal",
   };
 
   try {

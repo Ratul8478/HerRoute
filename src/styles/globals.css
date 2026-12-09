@@ -37,34 +37,34 @@
 
 @layer base {
   :root {
-    --background: #F5EFE6;
-    --sidebar: #0E4D52;
-    --sidebar-deep: #09363A;
+    --background: #F8FAFC;
+    --sidebar: #FFFFFF;
+    --sidebar-deep: #F1F5F9;
     --surface: #FFFFFF;
-    --surface-raised: #EFE9DF;
-    --surface-well: #E7E0D3;
-    --surface-border: rgba(31, 27, 22, 0.1);
-    --surface-border-strong: rgba(31, 27, 22, 0.18);
+    --surface-raised: #F1F5F9;
+    --surface-well: #E2E8F0;
+    --surface-border: #E2E8F0;
+    --surface-border-strong: #CBD5E1;
 
-    --text-primary: #1F1B16;
-    --text-secondary: #5E554A;
-    --text-muted: #6E655A;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
 
-    --brand-primary: #B8332A;
-    --brand-primary-hover: #9B271F;
-    --brand-ink: #99261E;
-    --brand-tint: #FDECEC;
+    --brand-primary: #DC2626;
+    --brand-primary-hover: #B91C1C;
+    --brand-ink: #B91C1C;
+    --brand-tint: #FEF2F2;
 
-    --peacock-primary: #0F6D72;
-    --peacock-deep: #0E4D52;
-    --peacock-tint: #E6F4F4;
+    --peacock-primary: #0F766E;
+    --peacock-deep: #0F172A;
+    --peacock-tint: #F0FDFA;
 
     --safety-safe: #15803D;
-    --safety-safe-tint: #E7F7EE;
+    --safety-safe-tint: #F0FDF4;
     --safety-warning: #D97706;
-    --safety-warning-tint: #FEF3DC;
+    --safety-warning-tint: #FFFBEB;
     --safety-alert: #DC2626;
-    --safety-alert-tint: #FDECEC;
+    --safety-alert-tint: #FEF2F2;
 
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -76,11 +76,11 @@
   }
 
   body {
-    background-color: var(--background);
+    background-color: #EDF6FA;
     background-image:
-      radial-gradient(ellipse 80% 55% at 12% 0%, rgba(15, 109, 114, 0.09), transparent 65%),
-      radial-gradient(ellipse 65% 50% at 92% 8%, rgba(217, 119, 6, 0.08), transparent 60%),
-      radial-gradient(ellipse 70% 50% at 50% 100%, rgba(184, 51, 42, 0.05), transparent 65%);
+      radial-gradient(circle at 12% 10%, rgba(186, 230, 253, 0.72), transparent 48%),
+      radial-gradient(circle at 88% 18%, rgba(167, 243, 208, 0.52), transparent 46%),
+      linear-gradient(145deg, #E8F4FA 0%, #F4F8FB 55%, #ECF6F4 100%);
     background-attachment: fixed;
     color: var(--text-primary);
     font-family: var(--font-sans);
@@ -99,19 +99,92 @@
 }
 
 .card-paper {
-  background-color: rgba(255, 255, 255, 0.76);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
-  backdrop-filter: blur(20px) saturate(165%);
-  border: 1px solid rgba(31, 27, 22, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 6px 20px rgba(31, 27, 22, 0.045);
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.02);
 }
 
 .card-raised {
-  background-color: rgba(239, 233, 223, 0.78);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
-  border: 1px solid var(--surface-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  background-color: #F8FAFC;
+  border: 1px solid #E2E8F0;
+}
+
+.pro-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 16px rgba(15, 23, 42, 0.03);
+}
+
+.pro-card-interactive {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out), background-color 200ms var(--ease-out);
+}
+
+.pro-card-interactive:hover {
+  border-color: #CBD5E1;
+  background-color: #FFFFFF;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+}
+
+/* 1. Alpine Mist Liquid Glass System */
+.alpine-glass {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.58) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04),
+    0 14px 36px rgba(14, 116, 144, 0.08),
+    0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.alpine-glass-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.62) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  backdrop-filter: blur(22px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    0 8px 24px rgba(14, 116, 144, 0.06);
+  transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+.alpine-glass-card:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.78) 100%);
+  border-color: #ffffff;
+  box-shadow:
+    inset 0 1.5px 0 #ffffff,
+    0 14px 32px rgba(2, 132, 199, 0.11);
+  transform: translateY(-1px);
+}
+
+.alpine-ocean-card {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.28), transparent 45%),
+    linear-gradient(145deg, rgba(14, 116, 144, 0.92) 0%, rgba(12, 74, 110, 0.96) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
+    0 16px 38px rgba(12, 74, 110, 0.22);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .alpine-glass,
+  .alpine-glass-card {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .alpine-ocean-card {
+    background: #0c4a6e;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .apple-glass {
@@ -360,13 +433,68 @@
   .animate-stagger-1,
   .animate-stagger-2,
   .animate-stagger-3,
-  .animate-panel-switch {
+  .animate-panel-switch,
+  .animate-3d-enter {
     animation: none !important;
+  }
+  .card-3d {
+    transform: none !important;
+    transition: none !important;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-hero-enter {
-    animation: none;
+/* ── 3D Depth & Perspective Transitions ──────────────────────────────────── */
+.scene-3d {
+  perspective: 1200px;
+}
+
+.card-3d {
+  transform-style: preserve-3d;
+  transition: transform 280ms var(--ease-out), box-shadow 280ms var(--ease-out);
+  will-change: transform;
+}
+
+.card-3d:hover {
+  transform: perspective(1000px) rotateX(2deg) rotateY(-2deg) translateY(-4px) translateZ(8px);
+}
+
+.card-3d:active {
+  transform: perspective(1000px) scale(0.985) translateZ(0);
+}
+
+@keyframes enter3D {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) rotateX(6deg) translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1200px) rotateX(0deg) translateY(0) scale(1);
+  }
+}
+
+.animate-3d-enter {
+  animation: enter3D 520ms var(--ease-out) both;
+}
+
+@media print {
+  @page {
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    min-height: 0 !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

@@ -28,14 +28,14 @@ const MapCanvas = dynamic(
 
 export default function ExploreSafetyMapPage() {
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
-  const [center, setCenter] = useState<[number, number]>([75.7873, 26.9124]);
+  const [center, setCenter] = useState<[number, number]>([88.3639, 22.5726]);
   const [resources, setResources] = useState<NearbyResource[]>([]);
   const [reports, setReports] = useState<NearbySafetyReport[]>([]);
   const [selectedResource, setSelectedResource] = useState<NearbyResource | null>(null);
   const [radiusMeters, setRadiusMeters] = useState<number>(10000);
   const [isLocating, setIsLocating] = useState<boolean>(false);
   const [isFollowing, setIsFollowing] = useState<boolean>(false);
-  const [locationLabel, setLocationLabel] = useState<string>("Jaipur");
+  const [locationLabel, setLocationLabel] = useState<string>("Kolkata");
   const [isReportModalOpen, setIsReportModalOpen] = useState<boolean>(false);
   const [geoError, setGeoError] = useState<string | null>(null);
   const { isOnline } = useNetworkStatus();
@@ -61,6 +61,23 @@ export default function ExploreSafetyMapPage() {
   useEffect(() => {
     loadDataForCoords(center[1], center[0], radiusMeters);
   }, [center, radiusMeters, loadDataForCoords]);
+
+  // Auto-select user's exact current GPS location when opening the map
+  useEffect(() => {
+    if (typeof window === "undefined" || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        setUserLocation({ latitude, longitude });
+        setCenter([longitude, latitude]);
+        setLocationLabel("Your GPS");
+      },
+      () => {
+        // Keep Kolkata default quietly if permission is denied or unavailable on initial load
+      },
+      getOptimizedGeoOptions()
+    );
+  }, [getOptimizedGeoOptions]);
 
   useEffect(() => {
     if (!isFollowing) return;
@@ -128,8 +145,8 @@ export default function ExploreSafetyMapPage() {
         setIsLocating(false);
         setGeoError(
           err.code === err.PERMISSION_DENIED
-            ? "Location permission denied. Showing Jaipur corridor defaults."
-            : "Unable to acquire GPS signal. Showing Jaipur corridor defaults."
+            ? "Location permission denied. Showing Kolkata corridor defaults."
+            : "Unable to acquire GPS signal. Showing Kolkata corridor defaults."
         );
       },
       getOptimizedGeoOptions()

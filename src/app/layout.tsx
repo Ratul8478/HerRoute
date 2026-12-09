@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Newsreader, JetBrains_Mono } from "next/font/google";
 import "@/styles/globals.css";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
+import { CapacitorBridge } from "@/components/pwa/CapacitorBridge";
+import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 
 const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
@@ -39,7 +41,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F7F4EE",
+  themeColor: "#E8F4FA",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -55,9 +57,10 @@ export default function RootLayout({
       lang="en"
       className={`${instrumentSans.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="bg-[#F7F4EE] text-[#1F1B16] antialiased selection:bg-[#B8332A] selection:text-[#FDFBF7]">
+      <body className="bg-[#EDF6FA] text-[#0F172A] antialiased selection:bg-[#DC2626] selection:text-[#FFFFFF]">
         <ServiceWorkerRegister />
-        {children}
+        <CapacitorBridge />
+        <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
   );

@@ -85,7 +85,7 @@ export default function NewTripPage() {
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Solo heritage loop in Jaipur and Pushkar"
+              placeholder="Solo heritage & transit loop in Kolkata and Darjeeling"
               className="w-full h-10 px-3.5 rounded-[8px] bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] text-[14px] text-[#1F1B16] placeholder-[#6E655A] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#2B4C8C]"
             />
           </div>

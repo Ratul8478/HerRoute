@@ -6,22 +6,22 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 const CORRIDORS = [
   {
-    city: "Jaipur",
-    state: "Rajasthan",
-    slug: "jaipur",
-    coords: "26.91° N · 75.78° E",
-    route: "Jaipur Junction to C-Scheme Corridor",
+    city: "Kolkata",
+    state: "West Bengal",
+    slug: "kolkata",
+    coords: "22.57° N · 88.36° E",
+    route: "Howrah Junction to Park Street Corridor",
     checkInTime: "21:30 IST",
-    helpline: "1090",
-    score: "8.7",
-    pct: 87,
-    solo: 90,
-    lighting: 81,
-    transit: 86,
-    tagBg: "bg-[#FEF3DC] text-[#92400E] border-[#D97706]/30",
-    barFill: "bg-[#D97706]",
-    badge: "bg-[#FEF3DC] text-[#92400E] border-[#D97706]/30",
-    note: "Tourist police desks active along MI Road and C-Scheme corridors",
+    helpline: "1091",
+    score: "8.9",
+    pct: 89,
+    solo: 91,
+    lighting: 87,
+    transit: 92,
+    tagBg: "bg-[#E6F4F4] text-[#0E4D52] border-[#0F6D72]/30",
+    barFill: "bg-[#0F6D72]",
+    badge: "bg-[#E6F4F4] text-[#0E4D52] border-[#0F6D72]/30",
+    note: "Kolkata Police 'Winners' all-women patrol and metro RPF desks active",
   },
   {
     city: "Mumbai",
@@ -97,20 +97,20 @@ export function LandingAtlasPreview() {
     <div
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="mt-12 sm:mt-14 rounded-t-[16px] border border-b-0 border-[#0E4D52]/20 bg-[#FFFFFF] shadow-[0_14px_36px_-12px_rgba(14,77,82,0.18)] overflow-hidden animate-stagger-2"
+      className="mt-12 sm:mt-14 rounded-[24px] alpine-glass overflow-hidden animate-stagger-2"
     >
-      <div className="px-5 py-3 bg-[#0E4D52] text-[#FDFBF7] flex items-center justify-between gap-4">
+      <div className="px-5 py-3 bg-white/60 border-b border-white/70 text-slate-700 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#F87171]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FBBF24]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#34D399]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-slate-300" />
+            <span className="w-2.5 h-2.5 rounded-full bg-slate-300" />
+            <span className="w-2.5 h-2.5 rounded-full bg-slate-300" />
           </div>
-          <span className="text-[12.5px] font-medium text-[#E2F3F2]">
+          <span className="text-[12.5px] font-medium text-slate-700">
             HerRoute Atlas · Pan-India Field Dossier
           </span>
         </div>
-        <span className="font-mono text-[11.5px] text-[#8ECACA] tabular-nums hidden sm:inline">
+        <span className="font-mono text-[11.5px] text-slate-500 tabular-nums hidden sm:inline">
           {active.coords}
         </span>
       </div>

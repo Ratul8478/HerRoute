@@ -31,8 +31,8 @@ export function SubmitReportModal({
   const [severity, setSeverity] = useState<number>(3);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [latitude, setLatitude] = useState<number>(26.9124);
-  const [longitude, setLongitude] = useState<number>(75.7873);
+  const [latitude, setLatitude] = useState<number>(22.5726);
+  const [longitude, setLongitude] = useState<number>(88.3639);
   const [gpsDetected, setGpsDetected] = useState(false);
   const [detectingGps, setDetectingGps] = useState(false);
   const [consentToPublish, setConsentToPublish] = useState(false);

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
 import {
   WifiOff,
   PhoneCall,
@@ -153,36 +152,36 @@ export default function OfflineEmergencyPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5EFE6] text-[#1F1B16] p-4 sm:p-8 flex flex-col items-center">
+    <div className="min-h-screen text-[#0F172A] p-4 sm:p-8 flex flex-col items-center">
       <div className="max-w-3xl w-full space-y-6">
         {/* Offline Survival Header */}
-        <div className="rounded-[18px] apple-glass-peacock border border-[#09363A] p-5 sm:p-6 text-[#FFFFFF] space-y-4">
+        <div className="alpine-glass rounded-[22px] border-l-4 border-l-amber-500 p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <BrandMark href="/" size="sm" variant="onDark" />
+            <BrandMark href="/" size="sm" variant="light" />
             <div className="flex items-center gap-2">
               {pendingQueue.length > 0 && (
-                <span className="font-mono text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/15 text-[#FDE68A]">
+                <span className="font-mono text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                   {pendingQueue.length} queued for sync
                 </span>
               )}
-              <span className="font-mono text-[11.5px] font-medium px-2.5 py-1 rounded-full bg-[#FEF3DC] text-[#92400E] flex items-center gap-1.5">
-                <WifiOff className="w-3.5 h-3.5" strokeWidth={1.6} />
+              <span className="font-mono text-[11.5px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 flex items-center gap-1.5">
+                <WifiOff className="w-3.5 h-3.5" strokeWidth={1.7} />
                 Offline Survival Mode
               </span>
             </div>
           </div>
           <div>
-            <h1 className="text-[20px] font-semibold text-[#FFFFFF]">
+            <h1 className="text-[20px] font-semibold text-slate-900">
               Offline safety hub active
             </h1>
-            <p className="text-[13px] text-[#E6F4F4]/90 mt-1 leading-[1.55]">
+            <p className="text-[13.5px] text-slate-600 mt-1 leading-[1.55]">
               Mobile data is disconnected. Emergency dialing, satellite GPS SMS to your cached trusted contacts, audio siren, fake call, and safety guides work 100% without internet.
             </p>
           </div>
         </div>
 
         {/* 1-Tap Official Helplines */}
-        <div className="rounded-[18px] apple-glass-card border-t-[3px] border-t-[#B8332A] p-5 sm:p-6">
+        <div className="alpine-glass rounded-[22px] border-t-[3px] border-t-[#DC2626] p-5 sm:p-6">
           <h2 className="text-[16px] font-semibold text-[#1F1B16] mb-4">
             1-Tap Indian emergency helplines (no data needed)
           </h2>
@@ -224,7 +223,7 @@ export default function OfflineEmergencyPage() {
         </div>
 
         {/* Offline GPS SMS Dispatch */}
-        <div className="rounded-[18px] apple-glass-card border-t-[3px] border-t-[#D97706] p-5 sm:p-6 space-y-3.5">
+        <div className="alpine-glass rounded-[22px] border-t-[3px] border-t-amber-500 p-5 sm:p-6 space-y-3.5">
           <div>
             <h2 className="text-[16px] font-semibold text-[#1F1B16]">
               Offline satellite GPS SMS dispatch
@@ -403,7 +402,7 @@ export default function OfflineEmergencyPage() {
         )}
 
         {/* Offline Check-In Outbox */}
-        <div className="rounded-[18px] apple-glass-card border-t-[3px] border-t-[#15803D] p-5 space-y-3">
+        <div className="alpine-glass rounded-[22px] border-t-[3px] border-t-emerald-600 p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-[#15803D]" strokeWidth={1.6} />
@@ -423,7 +422,7 @@ export default function OfflineEmergencyPage() {
               type="text"
               value={checkInNote}
               onChange={(e) => setCheckInNote(e.target.value)}
-              placeholder="e.g. Boarded Jaipur Express, Coach B2, safe"
+              placeholder="e.g. Boarded Howrah–Sealdah Metro / Darjeeling Mail, safe"
               className="flex-1 h-10 bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3.5 text-[13.5px]"
             />
             <button
@@ -440,18 +439,12 @@ export default function OfflineEmergencyPage() {
         </div>
 
         {/* Offline Legal & Transit Quick Reference */}
-        <div className="rounded-[18px] apple-glass-card border-t-[3px] border-t-[#2B4C8C] p-5">
+        <div className="alpine-glass rounded-[22px] border-t-[3px] border-t-blue-600 p-5">
           <div className="flex items-center justify-between gap-2 mb-3">
             <h3 className="text-[14.5px] font-semibold text-[#1F1B16] flex items-center gap-2">
               <Scale className="w-4 h-4 text-[#2B4C8C]" />
               <span>When network service drops</span>
             </h3>
-            <Link
-              href="/legal-rights"
-              className="text-[12.5px] font-medium text-[#0E4D52] hover:underline"
-            >
-              Open Legal Rights &rarr;
-            </Link>
           </div>
           <ul className="space-y-2.5 text-[13px] text-[#5E554A] leading-[1.5]">
             <li className="flex items-start gap-2.5 p-2.5 rounded-[8px] bg-[#E7F7EE]/70">

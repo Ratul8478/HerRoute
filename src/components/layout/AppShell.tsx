@@ -14,8 +14,6 @@ import {
   HeartPulse,
   Train,
   Building2,
-  CloudRain,
-  Scale,
   FileText,
   AlertTriangle,
   Shield,
@@ -29,6 +27,7 @@ import { BrandMark } from "./BrandMark";
 import { BottomNav } from "./BottomNav";
 import { OfflineStatusBanner } from "@/components/pwa/OfflineStatusBanner";
 import { signOutAction } from "@/features/auth/actions";
+import { useAppLanguage } from "@/lib/i18n/LanguageContext";
 
 interface NavItem {
   label: string;
@@ -125,20 +124,6 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
         activeIconColor: "text-[#15803D]",
       },
       {
-        label: "Weather Sentinel",
-        href: "/weather-safety",
-        icon: CloudRain,
-        accentDot: "text-[#FCD34D]",
-        activeIconColor: "text-[#D97706]",
-      },
-      {
-        label: "Legal Rights & FIR",
-        href: "/legal-rights",
-        icon: Scale,
-        accentDot: "text-[#F9A8D4]",
-        activeIconColor: "text-[#7C2D56]",
-      },
-      {
         label: "Pocket Dossier",
         href: "/trip-dossier",
         icon: FileText,
@@ -174,9 +159,53 @@ interface AppShellProps {
   fullBleed?: boolean;
 }
 
+const SHELL_I18N = {
+  bn: {
+    sections: { "Plan & Atlas": "পরিকল্পনা ও ম্যাপ", "Safety & Circle": "সুরক্ষা ও পরিবার", "Field Guides": "সুরক্ষা গাইড", Community: "কমিউনিটি" },
+    labels: {
+      Overview: "ওভারভিউ",
+      "State Dossiers": "রাজ্য গাইড",
+      "Live Safety Map": "লাইভ সেফটি ম্যাপ",
+      "My Trips": "আমার যাত্রা",
+      "Check-Ins": "চেক-ইন",
+      "Live Guardian": "লাইভ গার্ডিয়ান",
+      "Trusted Contacts": "বিশ্বস্ত পরিচিতি",
+      "Medical Pass": "মেডিকেল পাস",
+      "Transit Safety": "যানবাহন সুরক্ষা",
+      "Stay Safety": "থাকার জায়গা",
+      "Pocket Dossier": "পকেট কার্ড",
+      "Report Hazard": "বিপদ জানান",
+      Moderation: "মডারেশন",
+      emergencyHub: "জরুরি সাহায্য হাব",
+    },
+  },
+  hi: {
+    sections: { "Plan & Atlas": "योजना व मैप", "Safety & Circle": "सुरक्षा व परिवार", "Field Guides": "सुरक्षा गाइड", Community: "समुदाय" },
+    labels: {
+      Overview: "ओवरव्यू",
+      "State Dossiers": "राज्य गाइड",
+      "Live Safety Map": "लाइव सेफ्टी मैप",
+      "My Trips": "मेरी यात्रा",
+      "Check-Ins": "चेक-इन",
+      "Live Guardian": "लाइव गार्जियन",
+      "Trusted Contacts": "भरोसेमंद संपर्क",
+      "Medical Pass": "मेडिकल पास",
+      "Transit Safety": "यात्रा सुरक्षा",
+      "Stay Safety": "ठहरने की सुरक्षा",
+      "Pocket Dossier": "पॉकेट कार्ड",
+      "Report Hazard": "खतरा रिपोर्ट करें",
+      Moderation: "मॉडरेशन",
+      emergencyHub: "आपातकालीन हब",
+    },
+  },
+  en: null,
+} as const;
+
 export function AppShell({ children, userEmail, fullBleed = false }: AppShellProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { lang } = useAppLanguage();
+  const i18n = SHELL_I18N[lang];
 
   const handleSignOut = async () => {
     await signOutAction();
@@ -184,14 +213,14 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
   };
 
   const renderNavContent = (onNavigate?: () => void) => (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full text-slate-900">
       {/* Brand header */}
-      <div className="px-4 h-14 flex items-center justify-between border-b border-white/12 bg-[#09363A]/60 shrink-0">
-        <BrandMark href={userEmail ? "/dashboard" : "/"} size="sm" variant="onDark" />
+      <div className="px-4 h-15 flex items-center justify-between border-b border-white/60 shrink-0">
+        <BrandMark href={userEmail ? "/dashboard" : "/"} size="sm" variant="light" />
         <Link
           href="/emergency"
           onClick={onNavigate}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-[#D9382E] hover:bg-[#B8332A] text-[#FFFFFF] text-[12px] font-medium font-mono tabular-nums transition-[background-color] duration-150"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] text-white text-[12px] font-semibold font-mono tabular-nums shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] transition-[background-color] duration-150"
           title="Emergency Hub 112"
         >
           112
@@ -202,8 +231,8 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
       <nav aria-label="Primary navigation" className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
         {NAV_SECTIONS.map((section) => (
           <div key={section.title}>
-            <div className="px-2.5 pb-1.5 text-[11.5px] font-medium text-[#8ECACA]">
-              {section.title}
+            <div className="px-2.5 pb-1.5 text-[11.5px] font-semibold text-slate-500">
+              {i18n ? (i18n.sections[section.title as keyof typeof i18n.sections] ?? section.title) : section.title}
             </div>
             <ul className="space-y-0.5">
               {section.items.map((item) => {
@@ -216,27 +245,27 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
                     <Link
                       href={item.href}
                       onClick={onNavigate}
-                      className={`h-8.5 px-2.5 rounded-[8px] flex items-center justify-between text-[13.5px] transition-[background-color,color] duration-150 ${
+                      className={`h-9 px-2.5 rounded-xl flex items-center justify-between text-[13.5px] transition-[background-color,color,box-shadow] duration-150 ${
                         isActive
-                          ? "bg-[#FFFFFF] text-[#0E4D52] font-medium shadow-[0_2px_6px_rgba(0,0,0,0.16)]"
-                          : "text-[#E2F3F2] hover:text-[#FFFFFF] hover:bg-white/10"
+                          ? "bg-white/95 text-[#0284C7] font-semibold shadow-[inset_0_1px_0_#ffffff,0_3px_10px_rgba(14,116,144,0.1)]"
+                          : "text-slate-700 hover:text-slate-900 hover:bg-white/55"
                       }`}
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
                         <span className="w-4 flex items-center justify-center shrink-0">
                           <Icon
-                            className={`w-4 h-4 ${isActive ? item.activeIconColor : item.accentDot}`}
-                            strokeWidth={1.6}
+                            className={`w-4 h-4 ${isActive ? "text-[#0284C7]" : "text-slate-500"}`}
+                            strokeWidth={1.7}
                           />
                         </span>
                         <span className="truncate">{item.label}</span>
                       </span>
                       {item.meta && (
                         <span
-                          className={`font-mono text-[11px] tabular-nums px-1.5 py-0.5 rounded-[5px] ${
+                          className={`font-mono text-[11px] tabular-nums px-1.5 py-0.5 rounded-full ${
                             isActive
-                              ? "bg-[#E6F4F4] text-[#0E4D52]"
-                              : "bg-white/10 text-[#D7F2EE]"
+                              ? "bg-sky-50 text-[#0284C7] border border-sky-200/70"
+                              : "bg-white/70 text-slate-600"
                           }`}
                         >
                           {item.meta}
@@ -252,18 +281,18 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
       </nav>
 
       {/* Bottom Emergency & Account Footer */}
-      <div className="p-3 border-t border-white/12 space-y-2 shrink-0 bg-[#09363A]">
+      <div className="p-3 border-t border-white/60 space-y-2 shrink-0 bg-white/30">
         <Link
           href="/emergency"
           onClick={onNavigate}
-          className={`w-full h-9 px-3 rounded-[8px] flex items-center justify-between text-[13px] font-medium transition-[background-color,color] duration-150 ${
+          className={`w-full h-9.5 px-3 rounded-xl flex items-center justify-between text-[13px] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_12px_rgba(220,38,38,0.22)] transition-[background-color,color] duration-150 ${
             pathname === "/emergency"
-              ? "bg-[#FFFFFF] text-[#B8332A]"
-              : "bg-[#D9382E] hover:bg-[#B8332A] text-[#FFFFFF]"
+              ? "bg-[#B91C1C] text-white"
+              : "bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] text-white"
           }`}
         >
           <span className="flex items-center gap-2">
-            <PhoneCall className="w-4 h-4" strokeWidth={1.6} />
+            <PhoneCall className="w-4 h-4" strokeWidth={1.7} />
             <span>Emergency Hub</span>
           </span>
           <span className="font-mono text-[12px] tabular-nums">112</span>
@@ -274,24 +303,24 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
             <Link
               href="/profile"
               onClick={onNavigate}
-              className={`flex-1 min-w-0 h-8.5 px-2.5 rounded-[8px] border flex items-center gap-2 text-[12.5px] transition-[background-color,color] duration-150 ${
+              className={`flex-1 min-w-0 h-9 px-2.5 rounded-xl border flex items-center gap-2 text-[12.5px] transition-[background-color,color] duration-150 ${
                 pathname === "/profile"
-                  ? "bg-[#FFFFFF] border-transparent text-[#0E4D52] font-medium"
-                  : "bg-white/10 border-white/15 text-[#E2F3F2] hover:text-[#FFFFFF] hover:bg-white/15"
+                  ? "bg-white border-white text-[#0284C7] font-semibold shadow-sm"
+                  : "bg-white/60 border-white/80 text-slate-700 hover:text-slate-900 hover:bg-white/90"
               }`}
               title={userEmail}
             >
-              <User className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+              <User className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
               <span className="truncate">{userEmail}</span>
             </Link>
             <button
               type="button"
               onClick={handleSignOut}
-              className="h-8.5 w-8.5 rounded-[8px] border border-white/15 bg-white/10 hover:bg-[#D9382E] text-[#E2F3F2] hover:text-[#FFFFFF] flex items-center justify-center transition-[background-color,color] duration-150 cursor-pointer shrink-0"
+              className="h-9 w-9 rounded-xl border border-white/80 bg-white/60 hover:bg-red-50 hover:border-red-200 text-slate-600 hover:text-[#DC2626] flex items-center justify-center transition-[background-color,color,border-color] duration-150 cursor-pointer shrink-0"
               title="Sign Out"
               aria-label="Sign Out"
             >
-              <LogOut className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <LogOut className="w-3.5 h-3.5" strokeWidth={1.6} />
             </button>
           </div>
         ) : (
@@ -299,14 +328,14 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
             <Link
               href="/login"
               onClick={onNavigate}
-              className="flex-1 h-8.5 rounded-[8px] border border-white/20 bg-white/10 hover:bg-white/18 text-[#FFFFFF] text-[12.5px] font-medium flex items-center justify-center transition-[background-color] duration-150"
+              className="flex-1 h-9 rounded-xl border border-white/80 bg-white/65 hover:bg-white text-slate-800 text-[12.5px] font-medium flex items-center justify-center transition-[background-color] duration-150"
             >
               Sign in
             </Link>
             <Link
               href="/register"
               onClick={onNavigate}
-              className="flex-1 h-8.5 rounded-[8px] bg-[#D97706] hover:bg-[#B45309] text-[#FFFFFF] text-[12.5px] font-medium flex items-center justify-center transition-[background-color] duration-150"
+              className="flex-1 h-9 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-[12.5px] font-medium flex items-center justify-center transition-[background-color] duration-150"
             >
               Register
             </Link>
@@ -317,37 +346,37 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
   );
 
   return (
-    <div className="min-h-screen flex text-[#1F1B16]">
-      {/* Desktop Floating Liquid Glass Sidebar */}
-      <aside className="hidden lg:block w-[256px] shrink-0 p-3 sticky top-0 h-screen">
-        <div className="h-full rounded-[26px] liquid-glass-dark overflow-hidden">
+    <div className="min-h-screen flex text-[#0F172A] print:block print:min-h-0">
+      {/* Desktop Floating Alpine Mist Glass Sidebar */}
+      <aside className="hidden lg:block print:hidden w-[256px] shrink-0 p-3 sticky top-0 h-screen">
+        <div className="h-full rounded-[26px] alpine-glass overflow-hidden">
           {renderNavContent()}
         </div>
       </aside>
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Mobile/Tablet Floating Liquid Glass Top Bar */}
-        <header className="lg:hidden sticky top-2 z-40 mx-3 mt-2 h-14 px-4 rounded-[20px] liquid-glass-dark flex items-center justify-between text-[#FDFBF7]">
-          <BrandMark href={userEmail ? "/dashboard" : "/"} size="sm" variant="onDark" />
+        {/* Mobile/Tablet Floating Alpine Mist Top Bar */}
+        <header className="lg:hidden print:hidden sticky top-2 z-40 mx-3 mt-2 h-14 px-4 rounded-[20px] alpine-glass flex items-center justify-between text-slate-900">
+          <BrandMark href={userEmail ? "/dashboard" : "/"} size="sm" variant="light" />
           <div className="flex items-center gap-2">
             <Link
               href="/emergency"
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] bg-[#D9382E] hover:bg-[#B8332A] text-[#FFFFFF] text-[12px] font-medium font-mono tabular-nums"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] text-white text-[12px] font-semibold font-mono tabular-nums shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]"
             >
-              <PhoneCall className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <PhoneCall className="w-3.5 h-3.5" strokeWidth={1.6} />
               <span>112</span>
             </Link>
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="h-8 w-8 rounded-[8px] border border-white/15 bg-white/10 text-[#FDFBF7] flex items-center justify-center cursor-pointer"
+              className="h-8 w-8 rounded-full border border-white/80 bg-white/65 text-slate-700 flex items-center justify-center cursor-pointer"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             >
               {mobileMenuOpen ? (
-                <X className="w-4 h-4" strokeWidth={1.5} />
+                <X className="w-4 h-4" strokeWidth={1.6} />
               ) : (
-                <Menu className="w-4 h-4" strokeWidth={1.5} />
+                <Menu className="w-4 h-4" strokeWidth={1.6} />
               )}
             </button>
           </div>
@@ -355,7 +384,7 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
 
         {/* Mobile Slide-Down Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden fixed inset-0 top-14 z-50 bg-[#0E4D52] overflow-y-auto pb-24">
+          <div className="lg:hidden print:hidden fixed inset-0 top-16 z-50 mx-3 mb-20 rounded-[24px] alpine-glass overflow-y-auto">
             {renderNavContent(() => setMobileMenuOpen(false))}
           </div>
         )}
@@ -363,11 +392,13 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
         <main
           className={
             fullBleed
-              ? "flex-1 pb-20 lg:pb-6 px-4 sm:px-6 pt-4"
-              : "flex-1 pb-24 lg:pb-12 max-w-[1200px] w-full mx-auto px-4 sm:px-8 pt-6 sm:pt-8"
+              ? "flex-1 pb-20 lg:pb-6 px-4 sm:px-6 pt-4 print:p-0 print:max-w-none"
+              : "flex-1 pb-24 lg:pb-12 max-w-[1200px] w-full mx-auto px-4 sm:px-8 pt-6 sm:pt-8 print:p-0 print:max-w-none"
           }
         >
-          <OfflineStatusBanner userEmail={userEmail} />
+          <div className="print:hidden">
+            <OfflineStatusBanner userEmail={userEmail} />
+          </div>
           {children}
         </main>
       </div>

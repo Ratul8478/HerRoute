@@ -19,13 +19,13 @@ import { submitSafetyReportAction } from "../actions";
 import type { SafetyCategory } from "@/types/database.types";
 
 const INDIAN_CITIES = [
-  { name: "Jaipur (MI Road / Walled City)", lat: 26.9124, lng: 75.7873 },
+  { name: "Kolkata (Park Street / Howrah)", lat: 22.5726, lng: 88.3639 },
+  { name: "Siliguri / Darjeeling (North Bengal)", lat: 26.7271, lng: 88.3953 },
   { name: "Delhi (Connaught Place / Paharganj)", lat: 28.6315, lng: 77.2167 },
   { name: "Mumbai (CSMT / Colaba)", lat: 18.9401, lng: 72.8347 },
   { name: "Bengaluru (Majestic / Church St)", lat: 12.9716, lng: 77.5946 },
+  { name: "Jaipur (MI Road / Walled City)", lat: 26.9124, lng: 75.7873 },
   { name: "Goa (Anjuna / Panaji)", lat: 15.4989, lng: 73.8278 },
-  { name: "Agra (Tajganj / Cantt)", lat: 27.1767, lng: 78.0081 },
-  { name: "Kolkata (Park Street / Howrah)", lat: 22.5535, lng: 88.3512 },
   { name: "Varanasi (Dashashwamedh Ghat)", lat: 25.3076, lng: 83.0107 },
 ];
 
@@ -48,9 +48,9 @@ export function IncidentSubmissionForm({ onSubmitted }: { onSubmitted?: () => vo
   const [severity, setSeverity] = useState<number>(3);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [latitude, setLatitude] = useState<number>(26.9124);
-  const [longitude, setLongitude] = useState<number>(75.7873);
-  const [selectedCity, setSelectedCity] = useState("Jaipur (MI Road / Walled City)");
+  const [latitude, setLatitude] = useState<number>(22.5726);
+  const [longitude, setLongitude] = useState<number>(88.3639);
+  const [selectedCity, setSelectedCity] = useState("Kolkata (Park Street / Howrah)");
   const [gpsDetected, setGpsDetected] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
   const [consentToPublish, setConsentToPublish] = useState(false);

@@ -54,12 +54,14 @@ export async function signUpAction(
   const normalizedPhone = phone ? normalizeIndianPhoneNumber(phone) ?? undefined : undefined;
 
   const rateLimit = checkRateLimit(`auth:signup:${normalizedEmail}`, 10, 15 * 60 * 1000);
-  if (!rateLimit.allowed) {
+  const burstLimit = checkRateLimit("auth:signup:burst", 30, 15 * 60 * 1000);
+  if (!rateLimit.allowed || !burstLimit.allowed) {
+    const waitSeconds = Math.max(rateLimit.retryAfterSeconds, burstLimit.retryAfterSeconds);
     return {
       success: false,
       error: {
         code: "RATE_LIMITED",
-        message: `Too many registration attempts. Please try again in ${rateLimit.retryAfterSeconds} seconds.`,
+        message: `Too many registration attempts. Please try again in ${waitSeconds} seconds.`,
       },
     };
   }

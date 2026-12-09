@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { FileText, PhoneCall, Shield } from "lucide-react";
+import { FileText, PhoneCall } from "lucide-react";
 import { getAuthenticatedUser } from "@/lib/auth/session";
 import { TripDossierHub } from "@/features/dossier/components/TripDossierHub";
 
 export const metadata: Metadata = {
-  title: "Offline Trip Safety Dossier & Pocket Emergency Card | HerRoute",
+  title: "Digital Pocket Safety Card & Trip Dossier | HerRoute",
   description:
-    "Generate printable wallet-sized emergency safety cards and full A4 dossiers for solo women travelers in India: emergency contacts, local police stations, medical bio, and BNSS Zero FIR notices.",
+    "Create a compact PAN-card-styled SafeHer Digital Travel Safety Card with scannable QR code and optional traveler photo, or print a full A4 safety dossier for solo travel in India.",
 };
 
 export default async function TripDossierPage() {
@@ -23,24 +22,17 @@ export default async function TripDossierPage() {
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 text-xs font-medium text-[#0E4D52] bg-[#D7F2EE] px-2.5 py-1 rounded-[6px]">
             <FileText className="w-3.5 h-3.5" strokeWidth={1.6} />
-            <span>Offline physical resilience &middot; Print-ready sheet</span>
+            <span>Session-only digital safety card &middot; Print-ready A4 dossier</span>
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-normal text-[#FFFFFF] tracking-[-0.02em]">
-            Offline Trip Dossier &amp; Pocket Emergency Card
+            Digital Pocket Safety Card &amp; Trip Dossier
           </h1>
           <p className="text-sm text-[#D7F2EE] max-w-2xl leading-relaxed">
-            When phone batteries drain or highway cellular coverage drops, a folded card in your wallet or backpack carries local police landlines, medical vitals, and statutory BNSS Zero FIR rights.
+            Enter your trip, medical, stay, and emergency contact details to generate a PAN-card-proportioned SafeHer safety card with a scannable QR code, or switch to the full A4 dossier for offline printing.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <Link
-            href="/legal-rights"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FFFFFF] hover:bg-[#F8EAF1] text-[#5E1D3F] font-semibold text-xs rounded-[8px] transition-colors"
-          >
-            <Shield className="w-4 h-4" strokeWidth={1.6} />
-            <span>BNSS rights</span>
-          </Link>
           <a
             href="tel:112"
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#D9382E] hover:bg-[#B8332A] text-[#FFFFFF] font-medium text-xs rounded-[8px] transition-colors"

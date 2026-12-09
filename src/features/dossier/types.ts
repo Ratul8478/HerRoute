@@ -32,9 +32,31 @@ export interface TripDossierData {
   travelerName: string;
   tripDestination: string;
   tripDates: string;
+  photoDataUrl?: string;
   medical: TravelerMedicalSummary;
   contacts: TrustedContactSummary[];
   stay: StaySummary;
   police: CityPoliceContact;
   legalRightsNotice: string;
 }
+
+export type DossierStep = "form" | "ready";
+export type DossierReadyView = "pocket_card" | "full_dossier";
+
+export type DossierFormErrors = Partial<
+  Record<
+    | "travelerName"
+    | "tripDestination"
+    | "tripDates"
+    | "bloodGroup"
+    | "stayPropertyName"
+    | "stayAddress"
+    | "stayLandline"
+    | "primaryContactName"
+    | "primaryContactPhone"
+    | "policeStationName"
+    | "policeHelpline"
+    | "photo",
+    string
+  >
+>;

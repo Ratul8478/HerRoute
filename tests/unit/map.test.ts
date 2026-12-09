@@ -81,6 +81,15 @@ describe("Proximity Resource Actions", () => {
     expect(Array.isArray(result.data)).toBe(true);
   });
 
+  it("returns verified Kolkata, West Bengal safety resources by default", async () => {
+    const result = await getNearbySafetyResources(22.5726, 88.3639, 10000);
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+
+    expect(result.data.length).toBeGreaterThanOrEqual(4);
+    expect(result.data.some((r) => r.address.includes("Kolkata") || r.address.includes("Howrah"))).toBe(true);
+  });
+
   it("computes composite Area Safety Score from nearby resources and hazard reports", async () => {
     const [resResult, repResult] = await Promise.all([
       getNearbySafetyResources(26.9124, 75.7873, 25000),

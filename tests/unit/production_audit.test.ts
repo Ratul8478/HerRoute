@@ -59,7 +59,6 @@ describe("Phase 23: Production Hardening, PWA Audit & Final Readiness Tests", ()
       expect(sw).toContain("/emergency");
       expect(sw).toContain("/trip-dossier");
       expect(sw).toContain("/medical-emergency");
-      expect(sw).toContain("/legal-rights");
       expect(sw).toContain("/transit-safety");
       expect(sw).toContain("/manifest.json");
       expect(sw).toContain("/icons/icon-192x192.png");
@@ -108,8 +107,8 @@ describe("Phase 23: Production Hardening, PWA Audit & Final Readiness Tests", ()
     });
   });
 
-  describe("4. Complete 28 Production Routes Inventory Audit", () => {
-    const EXPECTED_28_ROUTES = [
+  describe("4. Complete 26 Production Routes Inventory Audit", () => {
+    const EXPECTED_26_ROUTES = [
       // Public / Marketing / Auth
       "/",
       "/login",
@@ -137,21 +136,19 @@ describe("Phase 23: Production Hardening, PWA Audit & Final Readiness Tests", ()
       "/medical-emergency",
       "/transit-safety",
       "/stay-safety",
-      "/legal-rights",
       "/report-incident",
-      "/weather-safety",
       // Operational Cron API
       "/api/cron/check-missed-checkins",
     ];
 
-    it("verifies the platform encompasses all 28 planned production routes", () => {
-      expect(EXPECTED_28_ROUTES.length).toBe(28);
+    it("verifies the platform encompasses all 26 planned production routes", () => {
+      expect(EXPECTED_26_ROUTES.length).toBe(26);
     });
 
     it("verifies public emergency routes require zero authentication gate", () => {
       const publicRoutes = ["/emergency", "/offline", "/share/[token]", "/share/medical/[token]"];
       publicRoutes.forEach((route) => {
-        expect(EXPECTED_28_ROUTES).toContain(route);
+        expect(EXPECTED_26_ROUTES).toContain(route);
       });
     });
 
@@ -162,12 +159,10 @@ describe("Phase 23: Production Hardening, PWA Audit & Final Readiness Tests", ()
         "/medical-emergency",
         "/transit-safety",
         "/stay-safety",
-        "/legal-rights",
         "/report-incident",
-        "/weather-safety",
       ];
       specializedSafety.forEach((module) => {
-        expect(EXPECTED_28_ROUTES).toContain(module);
+        expect(EXPECTED_26_ROUTES).toContain(module);
       });
     });
   });

@@ -114,6 +114,20 @@ export function EmergencySosSender() {
     );
   };
 
+  const pingBackendTelemetry = () => {
+    if (!coordinates) return;
+    fetch("/api/telemetry/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        latitude: coordinates.lat,
+        longitude: coordinates.lng,
+        accuracyMeters: coordinates.accuracy,
+        source: "sos_dispatch",
+      }),
+    }).catch(() => {});
+  };
+
   const handleCopyAlert = () => {
     if (!sosData) return;
     navigator.clipboard.writeText(sosData.formattedSmsText);
@@ -199,6 +213,7 @@ export function EmergencySosSender() {
               href={sosData.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={pingBackendTelemetry}
               className="h-9 px-4 rounded-[8px] bg-[#15803D] hover:bg-[#166534] text-[#FDFBF7] font-medium text-[13px] inline-flex items-center gap-2 transition-[background-color] duration-150"
             >
               <Send className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -207,6 +222,7 @@ export function EmergencySosSender() {
 
             <a
               href={sosData.smsUri}
+              onClick={pingBackendTelemetry}
               className="h-9 px-4 rounded-[8px] bg-[#1F1B16] hover:bg-[#332D25] text-[#FDFBF7] font-medium text-[13px] inline-flex items-center gap-2 transition-[background-color] duration-150"
             >
               <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.5} />

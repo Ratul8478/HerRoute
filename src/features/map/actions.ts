@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { getCachedValue, setCachedValue } from "@/lib/cache/memory-cache";
 import { calculateHaversineDistance } from "@/lib/geo/haversine";
 import { VERIFIED_SAFETY_RESOURCES, VERIFIED_SAFETY_REPORTS } from "./seedData";
 import type { ActionResult } from "@/types/actions";
@@ -40,6 +41,11 @@ export async function getNearbySafetyResources(
   }
 
   const boundedRadius = Math.min(Math.max(radiusMeters, 1000), 50000); // 1km - 50km
+  const cacheKey = `map:res:${lat.toFixed(3)}:${lng.toFixed(3)}:${boundedRadius}`;
+  const cached = getCachedValue<NearbyResource[]>(cacheKey);
+  if (cached) {
+    return { success: true, data: cached };
+  }
 
   try {
     const supabase = await createClient();
@@ -67,6 +73,7 @@ export async function getNearbySafetyResources(
         verifiedByTeam: item.verified_by_team,
       }));
 
+      setCachedValue(cacheKey, mapped, 60_000);
       return { success: true, data: mapped };
     }
   } catch {

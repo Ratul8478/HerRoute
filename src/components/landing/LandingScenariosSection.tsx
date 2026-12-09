@@ -6,14 +6,11 @@ import {
   MapPin,
   Train,
   Building2,
-  Scale,
   ArrowRight,
   CheckCircle2,
-  Shield,
-  PhoneCall,
 } from "lucide-react";
 
-type ScenarioId = "map" | "transit" | "stay" | "legal";
+type ScenarioId = "map" | "transit" | "stay";
 
 interface ScenarioSpec {
   id: ScenarioId;
@@ -75,21 +72,6 @@ const SCENARIOS: ScenarioSpec[] = [
     topBorder: "border-t-[#15803D]",
     pillActive: "bg-[#15803D] text-[#FFFFFF] border-[#15803D]",
     icon: Building2,
-  },
-  {
-    id: "legal",
-    label: "Legal & 112",
-    eyebrow: "BNSS & BNS 2023 protections",
-    title: "Invoke Zero FIR rights and dial verified state helplines",
-    summary:
-      "Copy exact statutory phrasing under Section 173(1) BNSS, draft complaints, and reach 112, 1090, 181, or 139 Rail Madad in one tap.",
-    href: "/legal-rights",
-    cta: "Open Legal & FIR Hub",
-    accentBg: "bg-[#F8EAF1]",
-    accentText: "text-[#5E1D3F]",
-    topBorder: "border-t-[#7C2D56]",
-    pillActive: "bg-[#7C2D56] text-[#FFFFFF] border-[#7C2D56]",
-    icon: Scale,
   },
 ];
 
@@ -252,27 +234,6 @@ export function LandingScenariosSection() {
                       <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0" strokeWidth={1.6} />
                       <span>Dark-room IR lens sweep</span>
                     </div>
-                  </div>
-                </div>
-              )}
-
-              {active.id === "legal" && (
-                <div className="rounded-[12px] bg-[#FAF7F2] border border-[#7C2D56]/25 p-5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[12px] font-mono font-semibold text-[#7C2D56]">
-                      Section 173(1) BNSS 2023
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[11.5px] font-mono font-semibold text-[#B8332A]">
-                      <PhoneCall className="w-3.5 h-3.5" strokeWidth={1.6} />
-                      112 · 1090
-                    </span>
-                  </div>
-                  <p className="text-[13px] text-[#1F1B16] bg-[#FFFFFF] p-3.5 rounded-[8px] border border-[rgba(31,27,22,0.1)] leading-[1.55]">
-                    &ldquo;Right to file a Zero FIR at any police station across India regardless of territorial jurisdiction.&rdquo;
-                  </p>
-                  <div className="flex items-center gap-2 text-[12px] text-[#5E1D3F]">
-                    <Shield className="w-4 h-4 text-[#7C2D56] shrink-0" strokeWidth={1.6} />
-                    <span>Instant wording copy + NALSA 15100 Legal Aid reference</span>
                   </div>
                 </div>
               )}

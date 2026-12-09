@@ -23,35 +23,35 @@ export default async function EmergencyHubPage() {
   return (
     <AppShell userEmail={user?.email}>
       <div className="space-y-6">
-        {/* Authoritative Crimson Liquid Glass Emergency Banner */}
-        <section className="rounded-[28px] bg-gradient-to-br from-[#B8332A]/92 to-[#8C1F18]/95 backdrop-blur-2xl border border-white/25 text-[#FFFFFF] p-6 sm:p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_18px_44px_rgba(155,39,31,0.26)]">
+        {/* Alpine Mist Emergency Dispatch Header */}
+        <section className="alpine-glass rounded-[26px] border-l-4 border-l-[#DC2626] p-6 sm:p-7">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2.5 text-[12px] font-mono bg-white/15 border border-white/20 px-3 py-1 rounded-full">
-                <span className="w-2 h-2 rounded-full bg-[#FDE68A]" aria-hidden="true" />
-                <span className="text-[#FFFFFF] font-medium">All-India 24/7 ERSS</span>
-                <span className="text-white/40">&middot;</span>
-                <span className="text-[#FDECEC]">Toll-free national dispatch</span>
+              <div className="inline-flex items-center gap-2 text-[12px] font-mono bg-red-50 border border-red-200 text-red-700 px-3 py-1 rounded-full">
+                <span className="w-2 h-2 rounded-full bg-[#DC2626]" aria-hidden="true" />
+                <span className="font-semibold">All-India 24/7 ERSS</span>
+                <span className="text-red-300">&middot;</span>
+                <span>Toll-free national dispatch</span>
               </div>
-              <h1 className="font-display text-[32px] sm:text-[40px] font-normal leading-[1.08] tracking-[-0.025em] text-[#FFFFFF]">
+              <h1 className="font-display text-[30px] sm:text-[38px] font-normal leading-[1.08] tracking-[-0.025em] text-slate-900">
                 In danger? Dial 112 immediately
               </h1>
-              <p className="text-[14px] text-[#FDECEC] max-w-2xl leading-[1.55]">
+              <p className="text-[14px] text-slate-600 max-w-2xl leading-[1.55]">
                 National Emergency Response Support System coordinates Police, Fire, Ambulance, and State Women Safety units across India.
               </p>
             </div>
 
             <a
               href="tel:112"
-              className="h-11 px-6 rounded-full bg-white/95 hover:bg-[#FEF3DC] text-[#9B271F] font-semibold text-[14.5px] inline-flex items-center justify-center gap-2 shrink-0 shadow-[inset_0_1px_0_#ffffff,0_8px_20px_rgba(0,0,0,0.18)] transition-[background-color,transform] duration-200 active:scale-[0.98]"
+              className="h-11 px-6 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-semibold text-[14.5px] inline-flex items-center justify-center gap-2 shrink-0 shadow-[0_4px_12px_rgba(220,38,38,0.22)] transition-[background-color] duration-150"
             >
               <PhoneCall className="w-4 h-4" strokeWidth={1.8} />
               <span className="font-mono tabular-nums">Call 112 now</span>
             </a>
           </div>
 
-          <div className="mt-5 pt-3.5 border-t border-white/15 flex items-start gap-2 text-[12px] text-[#FDECEC]/90 leading-[1.5]">
-            <Info className="w-3.5 h-3.5 text-[#FDE68A] shrink-0 mt-0.5" strokeWidth={1.6} />
+          <div className="mt-5 pt-3.5 border-t border-slate-200 flex items-start gap-2 text-[12px] text-slate-500 leading-[1.5]">
+            <Info className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" strokeWidth={1.6} />
             <p>{EMERGENCY_LEGAL_DISCLAIMER}</p>
           </div>
         </section>

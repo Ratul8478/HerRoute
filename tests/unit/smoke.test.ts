@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { withRetry } from "@/lib/utils/retry";
 
 describe("HerRoute Environment & Tooling Smoke Test", () => {
   it("verifies vitest test runner executes properly", () => {
@@ -18,5 +19,19 @@ describe("HerRoute Environment & Tooling Smoke Test", () => {
     expect(nationalEmergency).toBe("112");
     expect(womenPowerLine).toBe("1090");
     expect(womenDistressHelpline).toBe("181");
+  });
+
+  it("retries transient failures via withRetry and succeeds on recovery", async () => {
+    let attempts = 0;
+    const result = await withRetry(
+      async () => {
+        attempts += 1;
+        if (attempts < 2) throw new Error("Transient blip");
+        return "recovered";
+      },
+      { maxTries: 3, waitBetweenTriesMs: 100 }
+    );
+    expect(result).toBe("recovered");
+    expect(attempts).toBe(2);
   });
 });

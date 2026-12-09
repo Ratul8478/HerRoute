@@ -21,36 +21,36 @@ import {
 
 const PRESET_JOURNEYS: JourneyDestination[] = [
   {
+    id: "kolkata-airport-parkstreet",
+    name: "Kolkata Netaji Subhas Airport (CCU) to Park Street",
+    latitude: 22.5529,
+    longitude: 88.3529,
+  },
+  {
+    id: "howrah-station-saltlake",
+    name: "Howrah Junction to Salt Lake Sector V",
+    latitude: 22.5797,
+    longitude: 88.4317,
+  },
+  {
+    id: "sealdah-esplanade",
+    name: "Sealdah Station to Esplanade / BBD Bagh",
+    latitude: 22.5653,
+    longitude: 88.3516,
+  },
+  {
     id: "delhi-airport-cp",
     name: "Delhi IGI Airport (T3) to Connaught Place",
     latitude: 28.6315,
     longitude: 77.2167,
-  },
-  {
-    id: "jaipur-station-hotel",
-    name: "Jaipur Junction to MI Road / C-Scheme",
-    latitude: 26.9124,
-    longitude: 75.7873,
-  },
-  {
-    id: "mumbai-csmt-bandra",
-    name: "Mumbai CSMT to Bandra West",
-    latitude: 19.0596,
-    longitude: 72.8295,
-  },
-  {
-    id: "blr-station-indiranagar",
-    name: "Bengaluru KSR Majestic to Indiranagar",
-    latitude: 12.9784,
-    longitude: 77.6408,
   },
 ];
 
 export function ActiveJourneyDashboard() {
   const { state, startJourney, confirmSafe, endJourney, triggerDevianceAlert } = useJourneyGuardian();
   const [customName, setCustomName] = useState("");
-  const [customLat, setCustomLat] = useState("26.9124");
-  const [customLng, setCustomLng] = useState("75.7873");
+  const [customLat, setCustomLat] = useState("22.5726");
+  const [customLng, setCustomLng] = useState("88.3639");
   const [copiedLiveLink, setCopiedLiveLink] = useState(false);
 
   const handleStartCustom = () => {
@@ -74,8 +74,8 @@ export function ActiveJourneyDashboard() {
 
   const getLiveShareUrl = () => {
     const origin = typeof window !== "undefined" ? window.location.origin : "https://herroute.in";
-    const lat = state.currentCoords?.latitude ?? state.destination?.latitude ?? 26.9124;
-    const lng = state.currentCoords?.longitude ?? state.destination?.longitude ?? 75.7873;
+    const lat = state.currentCoords?.latitude ?? state.destination?.latitude ?? 22.5726;
+    const lng = state.currentCoords?.longitude ?? state.destination?.longitude ?? 88.3639;
     const params = new URLSearchParams({
       lat: lat.toFixed(5),
       lng: lng.toFixed(5),
@@ -164,14 +164,14 @@ export function ActiveJourneyDashboard() {
               />
               <input
                 type="text"
-                placeholder="Latitude (e.g. 26.9124)"
+                placeholder="Latitude (e.g. 22.5726)"
                 value={customLat}
                 onChange={(e) => setCustomLat(e.target.value)}
                 className="h-9.5 bg-[#FFFFFF] border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3 font-mono text-[13px] text-[#1F1B16] placeholder-[#6E655A] focus:outline-none focus:border-[#0E4D52]"
               />
               <input
                 type="text"
-                placeholder="Longitude (e.g. 75.7873)"
+                placeholder="Longitude (e.g. 88.3639)"
                 value={customLng}
                 onChange={(e) => setCustomLng(e.target.value)}
                 className="h-9.5 bg-[#FFFFFF] border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3 font-mono text-[13px] text-[#1F1B16] placeholder-[#6E655A] focus:outline-none focus:border-[#0E4D52]"

@@ -121,7 +121,7 @@ export function AddStopModal({
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Jaipur Junction Railway Station"
+              placeholder="e.g. Howrah Junction Railway Station, Kolkata"
               className="w-full px-3.5 py-2.5 rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#FAF7F2] text-[#1F1B16] text-sm placeholder:text-[#6E655A] focus:outline-none focus:border-[#2B4C8C] focus:bg-[#FFFFFF] transition-colors"
               required
             />

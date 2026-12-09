@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { AlertOctagon, RotateCcw } from "lucide-react";
+import Link from "next/link";
+import { AlertOctagon, PhoneCall, RotateCcw, WifiOff } from "lucide-react";
 
 export default function ErrorBoundary({
   error,
@@ -11,28 +12,62 @@ export default function ErrorBoundary({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error("HerRoute Application Error:", error);
+    console.error("HerRoute Application Error:", {
+      message: error.message,
+      digest: error.digest,
+    });
   }, [error]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#F5EFE6] text-[#1F1B16]">
-      <div className="w-full max-w-md rounded-[16px] bg-[#FFFFFF] border border-[rgba(31,27,22,0.09)] border-t-[3px] border-t-[#B8332A] p-8 text-center shadow-[0_8px_24px_rgba(31,27,22,0.06)]">
-        <div className="w-12 h-12 rounded-[12px] bg-[#FDECEC] border border-[#D9382E]/25 flex items-center justify-center mx-auto mb-5 text-[#B8332A]">
-          <AlertOctagon className="w-5 h-5" strokeWidth={1.6} />
+    <div className="min-h-screen flex flex-col items-center justify-center p-6 text-slate-900">
+      <div className="alpine-glass w-full max-w-md rounded-[24px] p-7 sm:p-8 text-center border-t-4 border-t-[#DC2626] space-y-5">
+        <div className="w-12 h-12 rounded-2xl bg-[#FEF2F2] border border-[#DC2626]/25 flex items-center justify-center mx-auto text-[#DC2626]">
+          <AlertOctagon className="w-6 h-6" strokeWidth={1.7} />
         </div>
-        <h1 className="font-display text-[28px] font-normal tracking-[-0.02em] mb-2">
-          Unable to load this view
-        </h1>
-        <p className="text-[14px] text-[#5E554A] mb-6 leading-[1.6]">
-          An unexpected error interrupted rendering. Your saved emergency contacts and check-ins remain intact.
-        </p>
-        <button
-          onClick={() => reset()}
-          className="inline-flex items-center gap-2 h-10 px-5 rounded-[8px] bg-[#0E4D52] hover:bg-[#09363A] text-[#FFFFFF] text-[14px] font-medium transition-[background-color] duration-150 cursor-pointer"
+
+        <div>
+          <h1 className="font-display text-[26px] font-normal tracking-[-0.02em] text-slate-900">
+            Unable to load this view
+          </h1>
+          <p className="text-[13px] font-semibold text-[#0369A1] mt-1">
+            পেজটি লোড হতে সমস্যা হয়েছে — আবার চেষ্টা করুন
+          </p>
+          <p className="text-[13.5px] text-slate-600 mt-2 leading-relaxed">
+            Your saved emergency contacts and check-ins remain safe. Retry below or use offline 112 SOS anytime.
+          </p>
+          {error.digest && (
+            <p className="font-mono text-[11px] text-slate-500 mt-2">
+              Ref: {error.digest}
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => reset()}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-[13.5px] font-semibold transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-4 h-4" strokeWidth={1.6} />
+            <span>Retry / আবার চেষ্টা</span>
+          </button>
+
+          <a
+            href="tel:112"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[13.5px] font-semibold transition-colors"
+          >
+            <PhoneCall className="w-4 h-4" strokeWidth={1.6} />
+            <span>112 SOS</span>
+          </a>
+        </div>
+
+        <Link
+          href="/offline"
+          className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#0E4D52] hover:underline"
         >
-          <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
-          <span>Try again</span>
-        </button>
+          <WifiOff className="w-3.5 h-3.5" />
+          <span>Open Offline Emergency Mode</span>
+        </Link>
       </div>
     </div>
   );

@@ -21,7 +21,7 @@ import {
   Search,
 } from "lucide-react";
 
-const DEFAULT_CENTER: [number, number] = [75.7873, 26.9124];
+const DEFAULT_CENTER: [number, number] = [88.3639, 22.5726];
 
 interface MapCanvasProps {
   resources: NearbyResource[];

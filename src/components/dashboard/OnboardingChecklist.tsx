@@ -75,14 +75,14 @@ export function OnboardingChecklist() {
   return (
     <section
       aria-label="First-time safety setup"
-      className="liquid-glass rounded-[24px] border-t-[3px] border-t-[#D97706] p-5 sm:p-6"
+      className="alpine-glass rounded-[24px] border-t-[3px] border-t-[#0284C7] p-5 sm:p-6"
     >
       <div className="flex items-start justify-between gap-3 mb-4">
         <div>
-          <span className="inline-block font-mono text-[11px] font-semibold text-[#92400E] bg-[#FEF3DC]/90 border border-[#D97706]/25 px-2.5 py-0.5 rounded-full mb-1.5">
+          <span className="inline-block font-mono text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full mb-1.5">
             Quick setup · {completedIds.length}/{STEPS.length} ready
           </span>
-          <h2 className="text-[16.5px] font-semibold text-[#1F1B16]">
+          <h2 className="text-[16.5px] font-semibold text-slate-900">
             Prepare your travel safety net in 2 minutes
           </h2>
         </div>
