@@ -37,7 +37,7 @@ export function PrepaidBoothDirectory() {
               key={city}
               type="button"
               onClick={() => setSelectedCity(city)}
-              className={`text-xs font-medium px-3 py-1.5 rounded-[8px] border transition-colors cursor-pointer whitespace-nowrap ${
+              className={`text-xs font-medium px-3.5 min-h-[36px] rounded-[8px] border transition-colors cursor-pointer whitespace-nowrap inline-flex items-center ${
                 selectedCity === city
                   ? "bg-[#15803D] text-[#FFFFFF] border-[#15803D]"
                   : "bg-[#E7F7EE] text-[#14532D] border-[#15803D]/20 hover:bg-[#D5F0E1]"
@@ -92,7 +92,7 @@ export function PrepaidBoothDirectory() {
 
               <a
                 href={`tel:${booth.policeHelpline.split(" ")[0].replace(/[^0-9]/g, "")}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0E4D52] hover:bg-[#09363A] text-[#FFFFFF] font-medium text-xs rounded-[8px] transition-colors shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 min-h-[36px] bg-[#0E4D52] hover:bg-[#09363A] text-[#FFFFFF] font-medium text-xs rounded-[8px] transition-colors shrink-0"
               >
                 <PhoneCall className="w-3.5 h-3.5 text-[#5EEAD4]" strokeWidth={1.6} />
                 <span>Call booth</span>

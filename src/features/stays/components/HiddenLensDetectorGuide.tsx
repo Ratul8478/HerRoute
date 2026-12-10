@@ -33,7 +33,7 @@ export function HiddenLensDetectorGuide() {
               key={tech.id}
               type="button"
               onClick={() => setSelectedTechId(tech.id)}
-              className={`text-xs font-medium px-3 py-1.5 rounded-[8px] border transition-colors cursor-pointer whitespace-nowrap ${
+              className={`text-xs font-medium px-3.5 min-h-[36px] rounded-[8px] border transition-colors cursor-pointer whitespace-nowrap inline-flex items-center ${
                 selectedTechId === tech.id
                   ? "bg-[#7C2D56] text-[#FFFFFF] border-[#7C2D56]"
                   : "bg-[#F8EAF1] text-[#5E1D3F] border-[#7C2D56]/20 hover:bg-[#F2DCE7]"

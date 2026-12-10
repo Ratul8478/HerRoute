@@ -135,7 +135,7 @@ export function OfflineStatusBanner({ userEmail }: OfflineStatusBannerProps) {
       </div>
       <Link
         href="/offline"
-        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[7px] bg-[#92400E] hover:bg-[#78350F] text-[#FFFFFF] text-[12px] font-medium shrink-0 transition-[background-color] duration-150"
+        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[7px] bg-[#92400E] hover:bg-[#78350F] text-[#FFFFFF] text-[12px] font-medium shrink-0 transition-[background-color] duration-150"
       >
         <span>Offline Safety Hub</span>
         <ArrowRight className="w-3.5 h-3.5" />

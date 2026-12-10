@@ -94,7 +94,7 @@ export function StealthDisguiseModal() {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="text-[#6E655A] hover:text-[#1F1B16] text-[12px] px-2 py-0.5 cursor-pointer"
+              className="text-[#6E655A] hover:text-[#1F1B16] text-[12px] px-2 py-2 min-h-[36px] cursor-pointer"
               title="Exit disguise"
             >
               Exit decoy

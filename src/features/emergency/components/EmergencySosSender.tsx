@@ -166,14 +166,14 @@ export function EmergencySosSender() {
               onChange={(e) => setCustomNote(e.target.value)}
               placeholder="Optional situation note (e.g. cab vehicle number or route)"
               maxLength={140}
-              className="flex-1 h-10 bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3.5 text-[13.5px] text-[#1F1B16] placeholder-[#6E655A] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#B8332A]"
+              className="flex-1 h-11 sm:h-10 bg-[#FAF7F2] border border-[rgba(31,27,22,0.14)] rounded-[8px] px-3.5 text-[13.5px] text-[#1F1B16] placeholder-[#6E655A] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#B8332A]"
             />
 
             <button
               type="button"
               onClick={detectLocationAndGenerate}
               disabled={loadingLocation}
-              className="h-10 px-4 rounded-[8px] bg-[#B8332A] hover:bg-[#9B271F] text-[#FFFFFF] font-medium text-[13.5px] inline-flex items-center justify-center gap-2 transition-[background-color] duration-150 cursor-pointer disabled:opacity-50 shrink-0"
+              className="h-11 sm:h-10 px-4 rounded-[8px] bg-[#B8332A] hover:bg-[#9B271F] text-[#FFFFFF] font-medium text-[13.5px] inline-flex items-center justify-center gap-2 transition-[background-color] duration-150 cursor-pointer disabled:opacity-50 shrink-0"
             >
               {loadingLocation ? (
                 <>
@@ -214,7 +214,7 @@ export function EmergencySosSender() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={pingBackendTelemetry}
-              className="h-9 px-4 rounded-[8px] bg-[#15803D] hover:bg-[#166534] text-[#FDFBF7] font-medium text-[13px] inline-flex items-center gap-2 transition-[background-color] duration-150"
+              className="h-11 sm:h-9 px-4 rounded-[8px] bg-[#15803D] hover:bg-[#166534] text-[#FDFBF7] font-medium text-[13px] inline-flex items-center gap-2 transition-[background-color] duration-150"
             >
               <Send className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>Send WhatsApp</span>
@@ -223,7 +223,7 @@ export function EmergencySosSender() {
             <a
               href={sosData.smsUri}
               onClick={pingBackendTelemetry}
-              className="h-9 px-4 rounded-[8px] bg-[#1F1B16] hover:bg-[#332D25] text-[#FDFBF7] font-medium text-[13px] inline-flex items-center gap-2 transition-[background-color] duration-150"
+              className="h-11 sm:h-9 px-4 rounded-[8px] bg-[#1F1B16] hover:bg-[#332D25] text-[#FDFBF7] font-medium text-[13px] inline-flex items-center gap-2 transition-[background-color] duration-150"
             >
               <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>Send SMS</span>
@@ -232,7 +232,7 @@ export function EmergencySosSender() {
             <button
               type="button"
               onClick={handleCopyAlert}
-              className="h-9 px-3.5 rounded-[8px] bg-[#EFE9DF] hover:bg-[#E7E0D3] text-[#1F1B16] font-medium text-[13px] border border-[rgba(31,27,22,0.08)] inline-flex items-center gap-1.5 transition-[background-color] duration-150 cursor-pointer"
+              className="h-11 sm:h-9 px-3.5 rounded-[8px] bg-[#EFE9DF] hover:bg-[#E7E0D3] text-[#1F1B16] font-medium text-[13px] border border-[rgba(31,27,22,0.08)] inline-flex items-center gap-1.5 transition-[background-color] duration-150 cursor-pointer"
             >
               {copied ? (
                 <>
@@ -251,7 +251,7 @@ export function EmergencySosSender() {
               type="button"
               onClick={captureEvidenceSnapshot}
               disabled={capturingEvidence}
-              className="h-9 px-3.5 rounded-[8px] bg-[#FEF3DC] hover:bg-[#FDE68A] text-[#92400E] font-medium text-[13px] border border-[#D97706]/30 inline-flex items-center gap-1.5 transition-[background-color] duration-150 cursor-pointer disabled:opacity-50"
+              className="h-11 sm:h-9 px-3.5 rounded-[8px] bg-[#FEF3DC] hover:bg-[#FDE68A] text-[#92400E] font-medium text-[13px] border border-[#D97706]/30 inline-flex items-center gap-1.5 transition-[background-color] duration-150 cursor-pointer disabled:opacity-50"
             >
               <Camera className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>{capturingEvidence ? "Capturing..." : "Capture photo evidence"}</span>
@@ -261,7 +261,7 @@ export function EmergencySosSender() {
               <a
                 href={evidencePhotoUrl}
                 download={`herroute-sos-evidence-${Date.now()}.jpg`}
-                className="h-9 px-3.5 rounded-[8px] bg-[#E6F4F4] hover:bg-[#D5ECEC] text-[#0E4D52] font-medium text-[13px] border border-[#0F6D72]/25 inline-flex items-center gap-1.5"
+                className="h-11 sm:h-9 px-3.5 rounded-[8px] bg-[#E6F4F4] hover:bg-[#D5ECEC] text-[#0E4D52] font-medium text-[13px] border border-[#0F6D72]/25 inline-flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span>Save evidence (.jpg)</span>
@@ -271,7 +271,7 @@ export function EmergencySosSender() {
             <button
               type="button"
               onClick={detectLocationAndGenerate}
-              className="ml-auto text-[12.5px] text-[#99261E] hover:text-[#1F1B16] font-medium inline-flex items-center gap-1 cursor-pointer"
+              className="ml-auto min-h-[44px] px-2 text-[12.5px] text-[#99261E] hover:text-[#1F1B16] font-medium inline-flex items-center gap-1 cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>Refresh GPS</span>

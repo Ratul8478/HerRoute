@@ -72,7 +72,7 @@ export function AddStopModal({
       aria-modal="true"
       aria-labelledby="add-stop-modal-title"
     >
-      <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#2B4C8C] rounded-[16px] w-full max-w-md shadow-[0_20px_50px_-16px_rgba(31,27,22,0.24)] overflow-hidden">
+      <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#2B4C8C] rounded-[16px] w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-[0_20px_50px_-16px_rgba(31,27,22,0.24)] overflow-x-hidden">
         <div className="px-6 py-4 border-b border-[#2B4C8C]/15 flex items-center justify-between bg-[#EAEFFA]/70">
           <div className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-[8px] bg-[#EAEFFA] border border-[#2B4C8C]/25 flex items-center justify-center text-[#2B4C8C]">

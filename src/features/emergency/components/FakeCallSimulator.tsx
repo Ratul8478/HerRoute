@@ -257,7 +257,7 @@ export function FakeCallSimulator() {
                   setCallerName(preset.name);
                   setCallerLabel(preset.label);
                 }}
-                className={`text-[12px] font-medium h-7 px-2.5 rounded-[6px] border transition-[background-color,color,border-color] duration-150 cursor-pointer ${
+                className={`text-[12px] font-medium h-9 px-3 rounded-[6px] border transition-[background-color,color,border-color] duration-150 cursor-pointer ${
                   callerName === preset.name
                     ? "bg-[#2B4C8C] text-[#FFFFFF] border-[#2B4C8C]"
                     : "bg-[#EAEFFA]/60 text-[#1E3A6E] border-[#2B4C8C]/20 hover:bg-[#EAEFFA]"
@@ -275,21 +275,21 @@ export function FakeCallSimulator() {
               <button
                 type="button"
                 onClick={() => triggerCallCountdown(0)}
-                className="flex-1 h-9 px-3 bg-[#2B4C8C] hover:bg-[#1E3A6E] text-[#FFFFFF] font-medium text-[13px] rounded-[8px] transition-[background-color] duration-150 cursor-pointer"
+                className="flex-1 h-11 sm:h-9 px-3 bg-[#2B4C8C] hover:bg-[#1E3A6E] text-[#FFFFFF] font-medium text-[13px] rounded-[8px] transition-[background-color] duration-150 cursor-pointer"
               >
                 Call now
               </button>
               <button
                 type="button"
                 onClick={() => triggerCallCountdown(10)}
-                className="h-9 px-2.5 bg-[#F5EFE6] hover:bg-[#EAEFFA] text-[#1E3A6E] font-mono text-[12px] rounded-[8px] border border-[#2B4C8C]/20 cursor-pointer tabular-nums"
+                className="h-11 sm:h-9 px-2.5 bg-[#F5EFE6] hover:bg-[#EAEFFA] text-[#1E3A6E] font-mono text-[12px] rounded-[8px] border border-[#2B4C8C]/20 cursor-pointer tabular-nums"
               >
                 10s
               </button>
               <button
                 type="button"
                 onClick={() => triggerCallCountdown(30)}
-                className="h-9 px-2.5 bg-[#F5EFE6] hover:bg-[#EAEFFA] text-[#1E3A6E] font-mono text-[12px] rounded-[8px] border border-[#2B4C8C]/20 cursor-pointer tabular-nums"
+                className="h-11 sm:h-9 px-2.5 bg-[#F5EFE6] hover:bg-[#EAEFFA] text-[#1E3A6E] font-mono text-[12px] rounded-[8px] border border-[#2B4C8C]/20 cursor-pointer tabular-nums"
               >
                 30s
               </button>
@@ -298,7 +298,7 @@ export function FakeCallSimulator() {
             <button
               type="button"
               onClick={endCall}
-              className="w-full h-9 px-3 bg-[#FDECEC] hover:bg-[#FADADA] text-[#99261E] border border-[#B8332A]/25 font-medium text-[13px] rounded-[8px] cursor-pointer tabular-nums"
+              className="w-full h-11 sm:h-9 px-3 bg-[#FDECEC] hover:bg-[#FADADA] text-[#99261E] border border-[#B8332A]/25 font-medium text-[13px] rounded-[8px] cursor-pointer tabular-nums"
             >
               Cancel incoming call ({remainingSeconds}s)
             </button>

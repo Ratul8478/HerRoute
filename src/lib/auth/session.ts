@@ -34,10 +34,12 @@ export interface AuthContext {
 }
 
 export function isDemoAuthEnabled(): boolean {
-  return (
-    process.env.NODE_ENV !== "production" ||
-    process.env.ENABLE_DEMO_AUTH === "true"
-  );
+  // Fail-closed: demo auth is disabled by default in production.
+  // Only enable if ENABLE_DEMO_AUTH is explicitly set to "true".
+  if (process.env.NODE_ENV === "production") {
+    return process.env.ENABLE_DEMO_AUTH === "true";
+  }
+  return true;
 }
 
 export const DEMO_USERS: Record<string, AuthSessionUser> = {
@@ -67,6 +69,9 @@ export const DEMO_USERS: Record<string, AuthSessionUser> = {
   },
 };
 
+export const DEMO_USER_PASSWORD = process.env.DEMO_USER_PASSWORD || "SafePassword123!";
+export const DEMO_ADMIN_PASSWORD = process.env.DEMO_ADMIN_PASSWORD || "AdminSafe123!";
+
 type LocalUserRecord = { user: AuthSessionUser; passwordHash?: string };
 
 const LOCAL_USERS_STORE_PATH = path.join(
@@ -88,7 +93,7 @@ function buildInitialDemoRegistry(): Record<string, LocalUserRecord> {
       {
         user,
         passwordHash: hashPassword(
-          user.role === "admin" ? "AdminSafe123!" : "SafePassword123!"
+          user.role === "admin" ? DEMO_ADMIN_PASSWORD : DEMO_USER_PASSWORD
         ),
       },
     ])

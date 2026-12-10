@@ -398,7 +398,7 @@ export function MapCanvas({
         <button
           type="button"
           onClick={() => handleSwitchTheme("clear")}
-          className={`flex items-center gap-1.5 h-7.5 px-2.5 rounded-[6px] text-[12px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
+          className={`flex items-center gap-1.5 h-9 px-3 rounded-[6px] text-[12px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
             activeTheme === "clear"
               ? "bg-[#0E4D52] text-[#FFFFFF]"
               : "text-[#5E554A] hover:text-[#0E4D52]"
@@ -412,7 +412,7 @@ export function MapCanvas({
         <button
           type="button"
           onClick={() => handleSwitchTheme("standard")}
-          className={`flex items-center gap-1.5 h-7.5 px-2.5 rounded-[6px] text-[12px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
+          className={`flex items-center gap-1.5 h-9 px-3 rounded-[6px] text-[12px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
             activeTheme === "standard"
               ? "bg-[#0E4D52] text-[#FFFFFF]"
               : "text-[#5E554A] hover:text-[#0E4D52]"
@@ -425,7 +425,7 @@ export function MapCanvas({
         <button
           type="button"
           onClick={() => handleSwitchTheme("dark")}
-          className={`flex items-center gap-1.5 h-7.5 px-2.5 rounded-[6px] text-[12px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
+          className={`flex items-center gap-1.5 h-9 px-3 rounded-[6px] text-[12px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
             activeTheme === "dark"
               ? "bg-[#0E4D52] text-[#FFFFFF]"
               : "text-[#5E554A] hover:text-[#0E4D52]"
@@ -438,7 +438,7 @@ export function MapCanvas({
         <button
           type="button"
           onClick={() => handleSwitchTheme("satellite")}
-          className={`flex items-center gap-1.5 h-7.5 px-2.5 rounded-[6px] text-[12px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
+          className={`flex items-center gap-1.5 h-9 px-3 rounded-[6px] text-[12px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
             activeTheme === "satellite"
               ? "bg-[#0E4D52] text-[#FFFFFF]"
               : "text-[#5E554A] hover:text-[#0E4D52]"
@@ -454,7 +454,7 @@ export function MapCanvas({
         <button
           type="button"
           onClick={handleToggleTraffic}
-          className={`flex items-center gap-1.5 h-7.5 px-2.5 rounded-[6px] text-[12px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
+          className={`flex items-center gap-1.5 h-9 px-3 rounded-[6px] text-[12px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
             showTraffic
               ? "bg-[#15803D] text-[#FFFFFF]"
               : "text-[#5E554A] hover:text-[#15803D]"

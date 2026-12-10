@@ -93,7 +93,7 @@ export function ModerationQueueTable({
               key={tab}
               type="button"
               onClick={() => setFilter(tab)}
-              className={`h-8 px-3 rounded-[8px] text-[12.5px] font-medium capitalize transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
+              className={`h-9 px-3.5 rounded-[8px] text-[12.5px] font-medium capitalize transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
                 filter === tab
                   ? "bg-[#5E1D3F] text-[#FFFFFF]"
                   : "bg-[#FAF7F2] border border-[rgba(31,27,22,0.1)] text-[#5E554A] hover:text-[#1F1B16]"
@@ -219,7 +219,7 @@ export function ModerationQueueTable({
 
       {selectedItem && actionType && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1F1B16]/45 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-[16px] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#5E1D3F] bg-[#FFFFFF] p-6 shadow-[0_12px_32px_rgba(31,27,22,0.14)] relative text-[#1F1B16]">
+          <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[16px] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#5E1D3F] bg-[#FFFFFF] p-6 shadow-[0_12px_32px_rgba(31,27,22,0.14)] relative text-[#1F1B16]">
             <button
               onClick={() => {
                 setSelectedItem(null);

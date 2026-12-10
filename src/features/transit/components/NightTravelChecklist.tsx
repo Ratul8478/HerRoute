@@ -108,7 +108,7 @@ export function NightTravelChecklist() {
         <button
           type="button"
           onClick={resetChecklist}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1E3A6E] hover:text-[#FFFFFF] px-3 py-1.5 bg-[#EAEFFA] hover:bg-[#2B4C8C] border border-[#2B4C8C]/20 rounded-[8px] transition-colors cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1E3A6E] hover:text-[#FFFFFF] px-3 min-h-[36px] bg-[#EAEFFA] hover:bg-[#2B4C8C] border border-[#2B4C8C]/20 rounded-[8px] transition-colors cursor-pointer self-start sm:self-auto"
         >
           <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.6} />
           <span>Reset</span>

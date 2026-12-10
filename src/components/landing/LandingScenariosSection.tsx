@@ -193,7 +193,7 @@ export function LandingScenariosSection() {
                     <span className="font-semibold text-[#1E3A6E]">Delhi Metro · Platform alignment</span>
                     <span className="font-mono text-[11.5px] text-[#2B4C8C]">Coach 01 Women Only</span>
                   </div>
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {["01 Women", "02 Gen", "03 Gen", "04 Gen"].map((coach, i) => (
                       <div
                         key={coach}

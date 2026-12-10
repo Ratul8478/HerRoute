@@ -101,13 +101,13 @@ export function ConsentSettings({ activeConsents }: { activeConsents: string[] }
                 aria-label={`Toggle ${item.title}`}
                 onClick={() => handleToggle(item.purposeCode, item.isGranted)}
                 disabled={isLoading}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-[background-color] duration-150 ${
+                className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-[background-color] duration-150 ${
                   item.isGranted ? "bg-[#15803D]" : "bg-[#D5CCC0]"
                 } ${isLoading ? "opacity-50" : ""}`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-[#FFFFFF] shadow-[0_1px_2px_rgba(31,27,22,0.2)] transition-transform duration-150 ${
-                    item.isGranted ? "translate-x-5" : "translate-x-0"
+                  className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-[#FFFFFF] shadow-[0_1px_2px_rgba(31,27,22,0.2)] transition-transform duration-150 ${
+                    item.isGranted ? "translate-x-6" : "translate-x-0.5"
                   }`}
                 />
               </button>

@@ -88,6 +88,26 @@
     overflow-x: hidden;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
+
+  /* ── Mobile app fit ────────────────────────────────────────────────────────
+     1. iOS Safari auto-zooms any focused input whose font-size < 16px, which
+        breaks the mobile form layout. Force 16px on phones (640px breakpoint).
+     2. Remove the grey tap flash on touch devices for an app-like feel. */
+  @media (max-width: 639px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  @media (hover: none) {
+    button,
+    a,
+    [role="button"] {
+      -webkit-tap-highlight-color: transparent;
+    }
+  }
 }
 
 .font-display {

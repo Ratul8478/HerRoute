@@ -197,7 +197,7 @@ export function EasySafetyPanel() {
             <button
               type="button"
               onClick={() => setLang("bn")}
-              className={`px-2.5 py-1 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
+              className={`px-3 min-h-[36px] rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
                 lang === "bn" ? "bg-[#0284C7] text-white" : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -206,7 +206,7 @@ export function EasySafetyPanel() {
             <button
               type="button"
               onClick={() => setLang("hi")}
-              className={`px-2.5 py-1 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
+              className={`px-3 min-h-[36px] rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
                 lang === "hi" ? "bg-[#0284C7] text-white" : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -215,7 +215,7 @@ export function EasySafetyPanel() {
             <button
               type="button"
               onClick={() => setLang("en")}
-              className={`px-2.5 py-1 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
+              className={`px-3 min-h-[36px] rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
                 lang === "en" ? "bg-[#0284C7] text-white" : "text-slate-600 hover:text-slate-900"
               }`}
             >

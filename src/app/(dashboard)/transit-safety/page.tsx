@@ -93,9 +93,9 @@ export default function TransitSafetyPage() {
                   {rule.helplineShortcode && (
                     <a
                       href={`tel:${rule.helplineShortcode}`}
-                      className="text-[11px] font-mono tabular-nums font-medium text-[#0E4D52] bg-[#FFFFFF] hover:bg-[#E6F4F4] px-2.5 py-0.5 rounded-[5px] border border-[#0F6D72]/25 transition-colors inline-flex items-center gap-1"
+                      className="text-[11px] font-mono tabular-nums font-medium text-[#0E4D52] bg-[#FFFFFF] hover:bg-[#E6F4F4] px-2.5 min-h-[32px] rounded-[5px] border border-[#0F6D72]/25 transition-colors inline-flex items-center gap-1"
                     >
-                      <PhoneCall className="w-3 h-3 text-[#B8332A]" strokeWidth={1.6} />
+                      <PhoneCall className="w-3.5 h-3.5 text-[#B8332A]" strokeWidth={1.6} />
                       <span>Dial {rule.helplineShortcode}</span>
                     </a>
                   )}

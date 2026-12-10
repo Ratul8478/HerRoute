@@ -100,7 +100,7 @@ export function CreateCheckInModal({
       aria-modal="true"
       aria-labelledby="create-checkin-modal-title"
     >
-      <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#15803D] rounded-[16px] w-full max-w-md shadow-[0_20px_50px_-16px_rgba(31,27,22,0.24)] overflow-hidden">
+      <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#15803D] rounded-[16px] w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-[0_20px_50px_-16px_rgba(31,27,22,0.24)] overflow-x-hidden">
         <div className="px-6 py-4 border-b border-[#15803D]/15 flex items-center justify-between bg-[#E7F7EE]/65">
           <div className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-[8px] bg-[#E7F7EE] border border-[#15803D]/25 flex items-center justify-center text-[#15803D]">

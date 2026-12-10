@@ -95,7 +95,7 @@ export function MedicalEmergencyHub() {
             <button
               type="button"
               onClick={() => setActiveTab("card")}
-              className={`px-3 py-1.5 rounded-[7px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3.5 py-2.5 rounded-[7px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "card"
                   ? "bg-[#B8332A] text-[#FFFFFF]"
                   : "text-[#5E554A] hover:text-[#1F1B16]"
@@ -107,7 +107,7 @@ export function MedicalEmergencyHub() {
             <button
               type="button"
               onClick={() => setActiveTab("form")}
-              className={`px-3 py-1.5 rounded-[7px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3.5 py-2.5 rounded-[7px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "form"
                   ? "bg-[#0E4D52] text-[#FFFFFF]"
                   : "text-[#5E554A] hover:text-[#1F1B16]"
@@ -119,7 +119,7 @@ export function MedicalEmergencyHub() {
             <button
               type="button"
               onClick={() => setActiveTab("legal")}
-              className={`px-3 py-1.5 rounded-[7px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3.5 py-2.5 rounded-[7px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "legal"
                   ? "bg-[#7C2D56] text-[#FFFFFF]"
                   : "text-[#5E554A] hover:text-[#1F1B16]"
@@ -133,7 +133,7 @@ export function MedicalEmergencyHub() {
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0E4D52] hover:bg-[#09363A] text-[#FFFFFF] font-medium text-xs rounded-[8px] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] bg-[#0E4D52] hover:bg-[#09363A] text-[#FFFFFF] font-medium text-xs rounded-[8px] transition-colors cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" strokeWidth={1.6} />
             <span>Print pass</span>
@@ -232,7 +232,7 @@ export function MedicalEmergencyHub() {
                         </span>
                         <a
                           href={`tel:${c.phone}`}
-                          className="font-mono tabular-nums font-medium text-[#99261E] underline"
+                          className="inline-flex items-center min-h-[36px] px-1 -mx-1 font-mono tabular-nums font-medium text-[#99261E] underline"
                         >
                           {c.phone}
                         </a>

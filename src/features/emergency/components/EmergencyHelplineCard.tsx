@@ -104,7 +104,7 @@ export function EmergencyHelplineCard({ helpline }: EmergencyHelplineCardProps) 
       <div className="flex items-center gap-2 pt-3 border-t border-[rgba(31,27,22,0.08)]">
         <a
           href={helpline.telUri}
-          className={`flex-1 h-9 px-3 rounded-[8px] font-medium text-[13px] font-mono tabular-nums flex items-center justify-center gap-1.5 text-[#FFFFFF] transition-[background-color] duration-150 ${theme.btn}`}
+          className={`flex-1 h-11 sm:h-9 px-3 rounded-[8px] font-medium text-[13px] font-mono tabular-nums flex items-center justify-center gap-1.5 text-[#FFFFFF] transition-[background-color] duration-150 ${theme.btn}`}
         >
           <Phone className="w-3.5 h-3.5" strokeWidth={1.6} />
           <span>Call {helpline.number}</span>
@@ -113,7 +113,7 @@ export function EmergencyHelplineCard({ helpline }: EmergencyHelplineCardProps) 
         <button
           onClick={handleCopy}
           type="button"
-          className="h-9 w-9 rounded-[8px] bg-[#F5EFE6] hover:bg-[#EFE9DF] text-[#5E554A] hover:text-[#1F1B16] border border-[rgba(31,27,22,0.1)] flex items-center justify-center transition-[background-color,color] duration-150 cursor-pointer shrink-0"
+          className="h-11 w-11 sm:h-9 sm:w-9 rounded-[8px] bg-[#F5EFE6] hover:bg-[#EFE9DF] text-[#5E554A] hover:text-[#1F1B16] border border-[rgba(31,27,22,0.1)] flex items-center justify-center transition-[background-color,color] duration-150 cursor-pointer shrink-0"
           title={`Copy ${helpline.number}`}
           aria-label={`Copy helpline ${helpline.number}`}
         >

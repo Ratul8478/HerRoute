@@ -37,7 +37,7 @@ export function MapControls({
         type="button"
         title="Center on my GPS location"
         aria-label="Center on my GPS location"
-        className="w-7 h-7 rounded-[6px] bg-[#0E4D52] hover:bg-[#09363A] text-[#FFFFFF] flex items-center justify-center transition-[background-color] duration-150 cursor-pointer disabled:opacity-50 shrink-0"
+        className="w-9 h-9 rounded-[6px] bg-[#0E4D52] hover:bg-[#09363A] text-[#FFFFFF] flex items-center justify-center transition-[background-color] duration-150 cursor-pointer disabled:opacity-50 shrink-0"
       >
         {isLocating ? (
           <RefreshCw className="w-3.5 h-3.5 animate-spin" strokeWidth={1.7} />
@@ -56,7 +56,7 @@ export function MapControls({
             key={opt.value}
             type="button"
             onClick={() => onChangeRadius(opt.value)}
-            className={`h-6.5 px-2 rounded-[5px] font-mono text-[11.5px] font-medium tabular-nums whitespace-nowrap shrink-0 transition-[background-color,color] duration-150 cursor-pointer ${
+            className={`h-8 px-2.5 rounded-[5px] font-mono text-[11.5px] font-medium tabular-nums whitespace-nowrap shrink-0 transition-[background-color,color] duration-150 cursor-pointer ${
               radiusMeters === opt.value
                 ? "bg-[#0E4D52] text-[#FFFFFF]"
                 : "bg-[#F5EFE6] text-[#5E554A] hover:text-[#1F1B16]"

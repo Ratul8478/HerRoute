@@ -88,7 +88,7 @@ export function AddContactModal({
       aria-modal="true"
       aria-labelledby="modal-title"
     >
-      <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#0E4D52] rounded-[16px] w-full max-w-md shadow-[0_20px_50px_-16px_rgba(31,27,22,0.24)] overflow-hidden">
+      <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#0E4D52] rounded-[16px] w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-[0_20px_50px_-16px_rgba(31,27,22,0.24)] overflow-x-hidden">
         <div className="px-6 py-4 border-b border-[#0F6D72]/15 flex items-center justify-between bg-[#E6F4F4]/75">
           <div className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-[8px] bg-[#E6F4F4] border border-[#0F6D72]/25 flex items-center justify-center text-[#0E4D52]">

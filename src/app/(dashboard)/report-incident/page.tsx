@@ -55,7 +55,7 @@ export default async function ReportIncidentPage() {
         <AlertTriangle className="w-4 h-4 text-[#B8332A] shrink-0 mt-0.5" strokeWidth={1.6} />
         <p className="text-[13px] text-[#5E554A] leading-[1.55]">
           <strong className="font-medium text-[#7F1D1D]">Immediate danger?</strong> This log is for peer situational awareness, not active emergency dispatch. Dial{" "}
-          <a href="tel:112" className="font-mono font-medium text-[#B8332A] hover:underline">
+          <a href="tel:112" className="inline-flex items-center min-h-[32px] px-1 -my-1 font-mono font-medium text-[#B8332A] hover:underline">
             112
           </a>{" "}
           or open the{" "}

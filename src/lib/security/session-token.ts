@@ -40,7 +40,11 @@ export function getSessionSecretString(): string {
   if (configured && configured.length >= 16) {
     return configured;
   }
-
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "Security Alert: SESSION_SECRET is not configured. Set SESSION_SECRET environment variable (min 32 chars) before starting production server."
+    );
+  }
   if (!globalSecretState.__herrouteEphemeralSessionSecret) {
     const bytes = new Uint8Array(32);
     globalThis.crypto.getRandomValues(bytes);

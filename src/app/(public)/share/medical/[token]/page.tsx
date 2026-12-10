@@ -191,17 +191,17 @@ export default async function PublicMedicalSharePage({ params }: MedicalSharePag
         </section>
 
         {/* Fast Dialers */}
-        <div className="grid grid-cols-2 gap-3 pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <a
             href="tel:108"
-            className="p-3 bg-[#B8332A] hover:bg-[#9B271F] text-[#FFFFFF] rounded-[10px] text-center font-semibold text-xs transition-colors flex items-center justify-center gap-2"
+            className="min-h-[48px] p-3.5 bg-[#B8332A] hover:bg-[#9B271F] text-[#FFFFFF] rounded-[10px] text-center font-semibold text-xs transition-colors flex items-center justify-center gap-2"
           >
             <Ambulance className="w-4 h-4" strokeWidth={1.6} />
             <span className="font-mono tabular-nums">Call 108 Ambulance</span>
           </a>
           <a
             href="tel:112"
-            className="p-3 bg-[#0E4D52] hover:bg-[#09363A] text-[#FFFFFF] rounded-[10px] text-center font-semibold text-xs transition-colors flex items-center justify-center gap-2"
+            className="min-h-[48px] p-3.5 bg-[#0E4D52] hover:bg-[#09363A] text-[#FFFFFF] rounded-[10px] text-center font-semibold text-xs transition-colors flex items-center justify-center gap-2"
           >
             <PhoneCall className="w-4 h-4" strokeWidth={1.6} />
             <span className="font-mono tabular-nums">Call 112 Police</span>

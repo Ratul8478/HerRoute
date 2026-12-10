@@ -40,7 +40,7 @@ export function ShareTripModal({ isOpen, trip, onClose }: ShareTripModalProps) {
       aria-modal="true"
       aria-labelledby="share-trip-modal-title"
     >
-      <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#D97706] rounded-[16px] w-full max-w-md shadow-[0_20px_50px_-16px_rgba(31,27,22,0.24)] overflow-hidden">
+      <div className="bg-[#FFFFFF] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#D97706] rounded-[16px] w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-[0_20px_50px_-16px_rgba(31,27,22,0.24)] overflow-x-hidden">
         <div className="px-6 py-4 border-b border-[#D97706]/20 flex items-center justify-between bg-[#FEF3DC]/70">
           <div className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-[8px] bg-[#FEF3DC] border border-[#D97706]/25 flex items-center justify-center text-[#B45309]">

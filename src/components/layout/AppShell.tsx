@@ -245,7 +245,7 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
                     <Link
                       href={item.href}
                       onClick={onNavigate}
-                      className={`h-9 px-2.5 rounded-xl flex items-center justify-between text-[13.5px] transition-[background-color,color,box-shadow] duration-150 ${
+                      className={`h-10 px-2.5 rounded-xl flex items-center justify-between text-[13.5px] transition-[background-color,color,box-shadow] duration-150 ${
                         isActive
                           ? "bg-white/95 text-[#0284C7] font-semibold shadow-[inset_0_1px_0_#ffffff,0_3px_10px_rgba(14,116,144,0.1)]"
                           : "text-slate-700 hover:text-slate-900 hover:bg-white/55"
@@ -285,7 +285,7 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
         <Link
           href="/emergency"
           onClick={onNavigate}
-          className={`w-full h-9.5 px-3 rounded-xl flex items-center justify-between text-[13px] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_12px_rgba(220,38,38,0.22)] transition-[background-color,color] duration-150 ${
+          className={`w-full h-11 px-3 rounded-xl flex items-center justify-between text-[13px] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_12px_rgba(220,38,38,0.22)] transition-[background-color,color] duration-150 ${
             pathname === "/emergency"
               ? "bg-[#B91C1C] text-white"
               : "bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] text-white"
@@ -303,7 +303,7 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
             <Link
               href="/profile"
               onClick={onNavigate}
-              className={`flex-1 min-w-0 h-9 px-2.5 rounded-xl border flex items-center gap-2 text-[12.5px] transition-[background-color,color] duration-150 ${
+              className={`flex-1 min-w-0 h-10 px-2.5 rounded-xl border flex items-center gap-2 text-[12.5px] transition-[background-color,color] duration-150 ${
                 pathname === "/profile"
                   ? "bg-white border-white text-[#0284C7] font-semibold shadow-sm"
                   : "bg-white/60 border-white/80 text-slate-700 hover:text-slate-900 hover:bg-white/90"
@@ -316,7 +316,7 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
             <button
               type="button"
               onClick={handleSignOut}
-              className="h-9 w-9 rounded-xl border border-white/80 bg-white/60 hover:bg-red-50 hover:border-red-200 text-slate-600 hover:text-[#DC2626] flex items-center justify-center transition-[background-color,color,border-color] duration-150 cursor-pointer shrink-0"
+              className="h-10 w-10 rounded-xl border border-white/80 bg-white/60 hover:bg-red-50 hover:border-red-200 text-slate-600 hover:text-[#DC2626] flex items-center justify-center transition-[background-color,color,border-color] duration-150 cursor-pointer shrink-0"
               title="Sign Out"
               aria-label="Sign Out"
             >
@@ -328,14 +328,14 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
             <Link
               href="/login"
               onClick={onNavigate}
-              className="flex-1 h-9 rounded-xl border border-white/80 bg-white/65 hover:bg-white text-slate-800 text-[12.5px] font-medium flex items-center justify-center transition-[background-color] duration-150"
+              className="flex-1 h-10 rounded-xl border border-white/80 bg-white/65 hover:bg-white text-slate-800 text-[12.5px] font-medium flex items-center justify-center transition-[background-color] duration-150"
             >
               Sign in
             </Link>
             <Link
               href="/register"
               onClick={onNavigate}
-              className="flex-1 h-9 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-[12.5px] font-medium flex items-center justify-center transition-[background-color] duration-150"
+              className="flex-1 h-10 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-[12.5px] font-medium flex items-center justify-center transition-[background-color] duration-150"
             >
               Register
             </Link>
@@ -357,12 +357,12 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Mobile/Tablet Floating Alpine Mist Top Bar */}
-        <header className="lg:hidden print:hidden sticky top-2 z-40 mx-3 mt-2 h-14 px-4 rounded-[20px] alpine-glass flex items-center justify-between text-slate-900">
+        <header className="lg:hidden print:hidden sticky top-2 z-40 mx-3 mt-[max(0.5rem,env(safe-area-inset-top))] h-14 px-4 rounded-[20px] alpine-glass flex items-center justify-between text-slate-900">
           <BrandMark href={userEmail ? "/dashboard" : "/"} size="sm" variant="light" />
           <div className="flex items-center gap-2">
             <Link
               href="/emergency"
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] text-white text-[12px] font-semibold font-mono tabular-nums shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] text-white text-[12.5px] font-semibold font-mono tabular-nums shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]"
             >
               <PhoneCall className="w-3.5 h-3.5" strokeWidth={1.6} />
               <span>112</span>
@@ -370,7 +370,7 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="h-8 w-8 rounded-full border border-white/80 bg-white/65 text-slate-700 flex items-center justify-center cursor-pointer"
+              className="h-10 w-10 rounded-full border border-white/80 bg-white/65 text-slate-700 flex items-center justify-center cursor-pointer"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             >
               {mobileMenuOpen ? (
@@ -384,7 +384,7 @@ export function AppShell({ children, userEmail, fullBleed = false }: AppShellPro
 
         {/* Mobile Slide-Down Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden print:hidden fixed inset-0 top-16 z-50 mx-3 mb-20 rounded-[24px] alpine-glass overflow-y-auto">
+          <div className="lg:hidden print:hidden fixed inset-0 top-[calc(env(safe-area-inset-top,0rem)+4.25rem)] z-50 mx-3 mb-24 rounded-[24px] alpine-glass overflow-y-auto">
             {renderNavContent(() => setMobileMenuOpen(false))}
           </div>
         )}

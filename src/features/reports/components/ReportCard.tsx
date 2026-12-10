@@ -178,14 +178,14 @@ export function ReportCard({ report, onReportFlagged }: ReportCardProps) {
             onClick={handleUpvote}
             disabled={hasUpvoted || isUpvoting}
             type="button"
-            className={`flex items-center gap-1 transition-[color,background-color] duration-150 cursor-pointer px-2.5 py-1 rounded-[6px] ${
+            className={`flex items-center gap-1 transition-[color,background-color] duration-150 cursor-pointer px-3 min-h-[36px] rounded-[6px] ${
               hasUpvoted
                 ? "text-[#115E31] bg-[#E7F7EE] font-semibold"
                 : "text-[#5E554A] hover:text-[#0E4D52] hover:bg-[#E6F4F4]"
             }`}
             title="Confirm report as helpful"
           >
-            <ThumbsUp className="w-3 h-3" strokeWidth={1.5} />
+            <ThumbsUp className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>{hasUpvoted ? "Confirmed" : "Helpful"}</span>
             {upvotes > 0 && <span className="font-mono tabular-nums">({upvotes})</span>}
           </button>
@@ -193,10 +193,10 @@ export function ReportCard({ report, onReportFlagged }: ReportCardProps) {
           <button
             onClick={() => setIsFlagOpen(true)}
             type="button"
-            className="flex items-center gap-1 text-[#6E655A] hover:text-[#B8332A] transition-[color] duration-150 cursor-pointer"
+            className="flex items-center gap-1 text-[#6E655A] hover:text-[#B8332A] transition-[color] duration-150 cursor-pointer px-2.5 min-h-[36px] rounded-[6px] hover:bg-[#FDECEC]"
             title="Flag observation"
           >
-            <Flag className="w-3 h-3" strokeWidth={1.5} />
+            <Flag className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>Flag</span>
           </button>
         </div>

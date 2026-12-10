@@ -55,7 +55,7 @@ export function FlagReportDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1F1B16]/45 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-[16px] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#D97706] bg-[#FFFFFF] p-6 shadow-[0_12px_32px_rgba(31,27,22,0.14)] relative text-[#1F1B16]">
+      <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[16px] border border-[rgba(31,27,22,0.12)] border-t-[3px] border-t-[#D97706] bg-[#FFFFFF] p-6 shadow-[0_12px_32px_rgba(31,27,22,0.14)] relative text-[#1F1B16]">
         <button
           onClick={onClose}
           type="button"

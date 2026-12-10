@@ -96,7 +96,7 @@ export function NearestStationsList() {
               key={tab.id}
               type="button"
               onClick={() => setFilterType(tab.id)}
-              className={`h-8 px-3 rounded-[8px] text-[12.5px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
+              className={`h-9 px-3.5 rounded-[8px] text-[12.5px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 ${
                 filterType === tab.id
                   ? "bg-[#0E4D52] text-[#FFFFFF]"
                   : "bg-[#F5EFE6] text-[#5E554A] hover:text-[#0E4D52]"
@@ -163,13 +163,13 @@ export function NearestStationsList() {
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between pt-2.5 border-t border-[rgba(31,27,22,0.08)] pl-9">
-                  <div className="flex items-center gap-2.5">
+                <div className="flex items-center justify-between pt-1 border-t border-[rgba(31,27,22,0.08)] pl-9">
+                  <div className="flex items-center gap-2">
                     <a
                       href={`tel:${item.phonePrimary}`}
-                      className="inline-flex items-center gap-1 font-mono text-[12.5px] font-medium text-[#0E4D52] hover:text-[#B8332A] tabular-nums"
+                      className="inline-flex items-center gap-1.5 min-h-[40px] px-2 -mx-2 font-mono text-[12.5px] font-medium text-[#0E4D52] hover:text-[#B8332A] tabular-nums"
                     >
-                      <Phone className="w-3 h-3" strokeWidth={1.6} />
+                      <Phone className="w-3.5 h-3.5" strokeWidth={1.6} />
                       <span>{item.phonePrimary}</span>
                     </a>
                     {item.isOpen24x7 && (
@@ -183,10 +183,10 @@ export function NearestStationsList() {
                     href={dirUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#2B4C8C] hover:text-[#1F1B16]"
+                    className="inline-flex items-center gap-1 min-h-[40px] px-2 -mr-2 text-[12px] font-medium text-[#2B4C8C] hover:text-[#1F1B16]"
                   >
                     <span>Directions</span>
-                    <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
+                    <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </a>
                 </div>
               </div>

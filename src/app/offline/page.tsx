@@ -326,7 +326,7 @@ export default function OfflineEmergencyPage() {
                       </div>
                       <a
                         href={`tel:${contact.phone}`}
-                        className="h-8 px-3 rounded-[7px] bg-[#0E4D52] text-[#FFFFFF] text-[12px] font-medium inline-flex items-center gap-1 shrink-0"
+                        className="h-9 px-3.5 rounded-[7px] bg-[#0E4D52] text-[#FFFFFF] text-[12px] font-medium inline-flex items-center gap-1 shrink-0"
                       >
                         <PhoneCall className="w-3.5 h-3.5" />
                         <span>Call</span>

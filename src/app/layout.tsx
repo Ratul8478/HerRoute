@@ -45,6 +45,9 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
+  // Let env(safe-area-inset-*) work so the UI respects notches/home bars
+  // when installed as a PWA or shipped through Capacitor on Android/iOS.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

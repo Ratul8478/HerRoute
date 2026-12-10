@@ -69,7 +69,7 @@ export function SafetyReportsFeed() {
               key={c.id}
               type="button"
               onClick={() => setCategoryFilter(c.id)}
-              className={`h-8 px-3 rounded-[8px] text-[12.5px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 flex items-center gap-1.5 ${
+              className={`h-9 px-3.5 rounded-[8px] text-[12.5px] font-medium transition-[background-color,color] duration-150 cursor-pointer shrink-0 flex items-center gap-1.5 ${
                 isActive
                   ? c.activeClass
                   : "bg-[#FAF7F2] border border-[rgba(31,27,22,0.1)] text-[#5E554A] hover:text-[#1F1B16] hover:bg-[#F5EFE6]"

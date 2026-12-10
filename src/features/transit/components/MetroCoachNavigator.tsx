@@ -34,7 +34,7 @@ export function MetroCoachNavigator() {
               key={metro.id}
               type="button"
               onClick={() => setSelectedCityId(metro.id)}
-              className={`text-xs font-medium px-3 py-1.5 rounded-[8px] border transition-colors cursor-pointer whitespace-nowrap ${
+              className={`text-xs font-medium px-3.5 min-h-[36px] rounded-[8px] border transition-colors cursor-pointer whitespace-nowrap inline-flex items-center ${
                 selectedCityId === metro.id
                   ? "bg-[#2B4C8C] text-[#FFFFFF] border-[#2B4C8C]"
                   : "bg-[#EAEFFA] text-[#1E3A6E] border-[#2B4C8C]/20 hover:bg-[#DCE5F7]"

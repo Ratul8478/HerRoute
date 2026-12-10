@@ -146,7 +146,7 @@ export function EmergencyAudioSiren() {
           <button
             type="button"
             onClick={startSiren}
-            className="w-full h-9 px-3.5 bg-[#B8332A] hover:bg-[#9B271F] text-[#FDFBF7] font-medium text-[13px] rounded-[8px] flex items-center justify-center gap-2 transition-[background-color] duration-150 cursor-pointer"
+            className="w-full h-11 sm:h-9 px-3.5 bg-[#B8332A] hover:bg-[#9B271F] text-[#FDFBF7] font-medium text-[13px] rounded-[8px] flex items-center justify-center gap-2 transition-[background-color] duration-150 cursor-pointer"
           >
             <Volume2 className="w-4 h-4" strokeWidth={1.5} />
             <span>Sound siren + strobe</span>
@@ -155,7 +155,7 @@ export function EmergencyAudioSiren() {
           <button
             type="button"
             onClick={stopSiren}
-            className="w-full h-9 px-3.5 bg-[#1F1B16] hover:bg-[#332D25] text-[#FDFBF7] font-medium text-[13px] rounded-[8px] flex items-center justify-center gap-2 transition-[background-color] duration-150 cursor-pointer"
+            className="w-full h-11 sm:h-9 px-3.5 bg-[#1F1B16] hover:bg-[#332D25] text-[#FDFBF7] font-medium text-[13px] rounded-[8px] flex items-center justify-center gap-2 transition-[background-color] duration-150 cursor-pointer"
           >
             <VolumeX className="w-4 h-4" strokeWidth={1.5} />
             <span>Silence siren</span>

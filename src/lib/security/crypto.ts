@@ -9,12 +9,12 @@ function getPhoneHashSalt(): string {
   if (configured && configured.length >= 16) {
     return configured;
   }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "Security Alert: PHONE_HASH_SALT is not configured. Set PHONE_HASH_SALT environment variable before starting production server."
+    );
+  }
   if (!globalCryptoState.__herrouteEphemeralPhoneSalt) {
-    if (process.env.NODE_ENV === "production") {
-      console.error(
-        "Security Alert: PHONE_HASH_SALT is not configured; using ephemeral runtime salt."
-      );
-    }
     globalCryptoState.__herrouteEphemeralPhoneSalt = crypto.randomBytes(32).toString("hex");
   }
   return globalCryptoState.__herrouteEphemeralPhoneSalt;

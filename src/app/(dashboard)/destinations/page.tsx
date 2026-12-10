@@ -170,7 +170,7 @@ export default function DestinationsPage() {
                   key={region}
                   type="button"
                   onClick={() => handleRegionSelect(region)}
-                  className={`h-8 px-3 rounded-[8px] border text-[13px] font-medium transition-[background-color,color,border-color] duration-150 cursor-pointer ${
+                  className={`h-9 px-3.5 rounded-[8px] border text-[13px] font-medium transition-[background-color,color,border-color] duration-150 cursor-pointer ${
                     isSelected ? style.active : style.idle
                   }`}
                 >
