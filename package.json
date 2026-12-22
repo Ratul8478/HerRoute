@@ -42,6 +42,7 @@
     "@capacitor/ios": "^9.0.0",
     "@eslint/eslintrc": "^3.3.7",
     "@googlemaps/js-api-loader": "^2.1.3",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@tailwindcss/postcss": "^4.0.12",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
