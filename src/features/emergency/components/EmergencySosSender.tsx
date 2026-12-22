@@ -1,21 +1,60 @@
 "use client";
 
 import { useState } from "react";
-import { Navigation, MapPin, Send, MessageSquare, Copy, Check, AlertOctagon, RefreshCw, Camera, Download } from "lucide-react";
-import { generateSosMessageAction } from "../actions";
+import Image from "next/image";
+import {
+  Navigation,
+  MapPin,
+  Send,
+  MessageSquare,
+  Copy,
+  Check,
+  AlertOctagon,
+  RefreshCw,
+  Camera,
+  Download,
+  X,
+  CheckCircle2,
+  AlertCircle,
+  RotateCcw,
+  PhoneCall,
+} from "lucide-react";
+import {
+  generateSosMessageAction,
+  triggerSosAction,
+  cancelSosAction,
+} from "../actions";
 import { buildClientSosMessage } from "@/lib/offline/sos";
 import { getVaultSnapshot, saveLastKnownGpsToVault } from "@/lib/offline/vault";
-import type { SosMessageData } from "../types";
+import type { SosMessageData, TriggerSosResult } from "../types";
+
+const SOS_DELIVERY_LABELS: Record<string, string> = {
+  pending: "Pending",
+  delivered: "Delivered",
+  failed: "Failed",
+  unknown: "Not confirmed",
+};
 
 export function EmergencySosSender() {
   const [loadingLocation, setLoadingLocation] = useState(false);
   const [coordinates, setCoordinates] = useState<{ lat: number; lng: number; accuracy?: number } | null>(null);
   const [sosData, setSosData] = useState<SosMessageData | null>(null);
+  const [sosResult, setSosResult] = useState<TriggerSosResult | null>(null);
+  const [sosLoading, setSosLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [customNote, setCustomNote] = useState("");
   const [evidencePhotoUrl, setEvidencePhotoUrl] = useState<string | null>(null);
   const [capturingEvidence, setCapturingEvidence] = useState(false);
+  const [cancelDialog, setCancelDialog] = useState<string | null>(null);
+
+  // Silent emergency alert: when enabled, the SOS is logged server-confirmed but
+  // no audible siren/outbound notification sound is triggered locally.
+  const [silentAlert, setSilentAlert] = useState(false);
+  // Escalation preferences
+  const [notifyTrustedContacts, setNotifyTrustedContacts] = useState(true);
+  const [callEmergencyServices, setCallEmergencyServices] = useState(false);
+  const [maxEscalationLevel, setMaxEscalationLevel] = useState(1);
 
   const captureEvidenceSnapshot = async () => {
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
@@ -50,6 +89,54 @@ export function EmergencySosSender() {
     }
   };
 
+  const handleTriggerSos = async () => {
+    if (!coordinates) return;
+
+    setSosLoading(true);
+    setErrorMsg(null);
+
+    const vault = await getVaultSnapshot();
+    const recipientPhones = vault.trustedContacts.map((c) => c.phone);
+
+    try {
+      const res = await triggerSosAction({
+        latitude: coordinates.lat,
+        longitude: coordinates.lng,
+        accuracyMeters: coordinates.accuracy ?? null,
+        silent: silentAlert,
+        escalationPreferences: {
+          notifyTrustedContacts,
+          callEmergencyServices,
+          maxEscalationLevel,
+        },
+      });
+
+      if (res.success) {
+        setSosResult(res.data);
+      } else {
+        setErrorMsg(res.error.message || "Unable to send emergency alert. Dial 112 directly.");
+      }
+    } catch {
+      setErrorMsg("Network error. Dial 112 directly for emergency assistance.");
+    } finally {
+      setSosLoading(false);
+    }
+  };
+
+  const handleCancelSos = async (sosEventId: string) => {
+    try {
+      const res = await cancelSosAction({ sosEventId });
+      if (res.success) {
+        setSosResult((prev: TriggerSosResult | null) =>
+          prev ? { ...prev, status: "cancelled", deliveryStatus: "failed" } : prev
+        );
+      }
+      setCancelDialog(null);
+    } catch {
+      // Non-blocking
+    }
+  };
+
   const detectLocationAndGenerate = () => {
     if (!navigator.geolocation) {
       setErrorMsg("Geolocation is not supported by your browser. Dial 112 directly.");
@@ -58,6 +145,7 @@ export function EmergencySosSender() {
 
     setLoadingLocation(true);
     setErrorMsg(null);
+    setSosResult(null);
 
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
@@ -68,9 +156,11 @@ export function EmergencySosSender() {
         setCoordinates({ lat, lng, accuracy });
         void saveLastKnownGpsToVault(lat, lng, accuracy);
 
-        const vault = await getVaultSnapshot();
-        const recipientPhones = vault.trustedContacts.map((c) => c.phone);
+        // Trigger server-confirmed SOS event
+        await handleTriggerSos();
 
+        // Always generate client-side SMS/WhatsApp links for the user to send
+        const recipientPhones = (await getVaultSnapshot()).trustedContacts.map((c) => c.phone);
         let resultData: SosMessageData | null = null;
         if (typeof navigator !== "undefined" && navigator.onLine) {
           try {
@@ -85,7 +175,7 @@ export function EmergencySosSender() {
               resultData = res.data;
             }
           } catch {
-            // Fall back to deterministic client-side SOS builder
+            // Fall back to client-side builder
           }
         }
 
@@ -143,12 +233,19 @@ export function EmergencySosSender() {
         </span>
         <div>
           <h2 className="font-medium text-[#1F1B16] text-[16px]">
-            SOS GPS location dispatch
+            SOS Emergency
           </h2>
           <p className="text-[13px] text-[#5E554A] mt-0.5">
-            Build an emergency SMS or WhatsApp message carrying your live GPS coordinates for trusted contacts
+            One-tap emergency alert to trusted contacts with GPS location
           </p>
         </div>
+        <a
+          href="tel:112"
+          className="h-10 px-4 rounded-[10px] bg-[#DC2626] text-white font-medium text-[13px] inline-flex items-center gap-2 shadow-[0_4px_12px_rgba(220,38,38,0.2)] hover:bg-[#B91C1C] transition-[background-color] duration-150 shrink-0"
+        >
+          <PhoneCall className="w-4 h-4" strokeWidth={1.6} />
+          <span>Dial 112</span>
+        </a>
       </div>
 
       {errorMsg && (
@@ -157,8 +254,107 @@ export function EmergencySosSender() {
         </div>
       )}
 
+      {/* Server-confirmed SOS delivery status */}
+      {sosResult && (
+        <div className="mb-4 p-3.5 rounded-[10px] border border-[rgba(31,27,22,0.08)] bg-[#FDFBF7]">
+          <div className="flex items-center gap-2.5 mb-2">
+            <span className="w-2 h-2 rounded-full bg-[#DC2626]" aria-hidden="true" />
+            <span className="text-[12px] font-medium text-slate-700">Server-confirmed emergency alert</span>
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 text-[12px]">
+            <div className="flex items-center gap-1">
+              <span className="font-medium text-slate-600">Status:</span>
+              <span className={`font-mono text-[11.5px] font-bold capitalize ${sosResult.deliveryStatus === "delivered" ? "text-[#15803D]" : sosResult.deliveryStatus === "failed" ? "text-[#DC2626]" : "text-[#6B7280]"}`}>
+                {SOS_DELIVERY_LABELS[sosResult.deliveryStatus] || sosResult.deliveryStatus}
+              </span>
+            </div>
+            <div className="flex items-center gap-1">
+              <span className="font-medium text-slate-600">Contacts:</span>
+              <span className="font-mono text-[11.5px] font-bold text-[#1F1B16]">{sosResult.contactsNotified}</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <span className="font-medium text-slate-600">Server:</span>
+              <span className={`font-mono text-[11.5px] font-bold ${sosResult.serverConfirmed ? "text-[#15803D]" : "text-[#D97706]"}`}>
+                {sosResult.serverConfirmed ? "Confirmed" : "Local only"}
+              </span>
+            </div>
+          </div>
+          <p className="text-[12px] text-slate-500 mt-2">{sosResult.message}</p>
+
+          {sosResult.status === "open" && sosResult.serverConfirmed && (
+            <div className="mt-3 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCancelDialog(sosResult.sosEventId)}
+                className="h-8 px-2.5 rounded-[6px] border border-[#DC2626]/30 text-[#DC2626] text-[11px] font-medium hover:bg-[#FDECEC] transition-[background-color] duration-150"
+              >
+                Cancel alert
+              </button>
+              <p className="text-[11px] text-[#6B7280]">
+                Cancelling stops further notifications. Dial 112 directly if you need immediate help.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
       {!sosData ? (
         <div className="space-y-3">
+          {/* Silent alert & escalation preferences */}
+          <div className="p-3 rounded-[10px] bg-[#FAF7F2] border border-[rgba(31,27,22,0.08)]">
+            <div className="flex items-center gap-2 mb-3">
+              <AlertCircle className="w-4 h-4 text-[#92400E]" strokeWidth={1.6} />
+              <span className="text-[12px] font-medium text-[#1F1B16]">Alert options</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="flex items-center gap-2 cursor-pointer select-none text-[12.5px] text-[#1F1B16]">
+                <input
+                  type="checkbox"
+                  checked={silentAlert}
+                  onChange={(e) => setSilentAlert(e.target.checked)}
+                  className="w-4 h-4 rounded text-[#B8332A] focus:ring-[#B8332A] border-slate-300"
+                />
+                <span>Silent emergency alert</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer select-none text-[12.5px] text-[#1F1B16]">
+                <input
+                  type="checkbox"
+                  checked={notifyTrustedContacts}
+                  onChange={(e) => setNotifyTrustedContacts(e.target.checked)}
+                  className="w-4 h-4 rounded text-[#B8332A] focus:ring-[#B8332A] border-slate-300"
+                />
+                <span>Notify trusted contacts</span>
+              </label>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-3 border-t border-[rgba(31,27,22,0.08)]">
+              <label className="flex items-center gap-2 cursor-pointer select-none text-[12.5px] text-[#1F1B16]">
+                <input
+                  type="checkbox"
+                  checked={callEmergencyServices}
+                  onChange={(e) => setCallEmergencyServices(e.target.checked)}
+                  className="w-4 h-4 rounded text-[#B8332A] focus:ring-[#B8332A] border-slate-300"
+                />
+                <span>Request emergency services</span>
+              </label>
+              <div className="flex items-end gap-2">
+                <span className="text-[12px] text-[#1F1B16]">Max escalation:</span>
+                <select
+                  value={maxEscalationLevel}
+                  onChange={(e) => setMaxEscalationLevel(Number(e.target.value))}
+                  className="w-16 h-9 bg-[#FFFFFF] border border-[rgba(31,27,22,0.14)] rounded-[8px] px-2 text-[12px] text-[#1F1B16] focus:outline-none focus:border-[#B8332A]"
+                >
+                  <option value={1}>1 — Notify</option>
+                  <option value={2}>2 — Escalate</option>
+                  <option value={3}>3 — Critical</option>
+                </select>
+              </div>
+            </div>
+            <p className="text-[11px] text-[#6E655A] mt-2">
+              Silent mode logs the alert server-confirmed without triggering local
+              notification sounds. Dial 112 directly for immediate help.
+            </p>
+          </div>
+
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <input
               type="text"
@@ -172,18 +368,18 @@ export function EmergencySosSender() {
             <button
               type="button"
               onClick={detectLocationAndGenerate}
-              disabled={loadingLocation}
+              disabled={loadingLocation || sosLoading}
               className="h-11 sm:h-10 px-4 rounded-[8px] bg-[#B8332A] hover:bg-[#9B271F] text-[#FFFFFF] font-medium text-[13.5px] inline-flex items-center justify-center gap-2 transition-[background-color] duration-150 cursor-pointer disabled:opacity-50 shrink-0"
             >
-              {loadingLocation ? (
+              {loadingLocation || sosLoading ? (
                 <>
                   <RefreshCw className="w-4 h-4 animate-spin" strokeWidth={1.5} />
-                  <span>Detecting GPS</span>
+                  <span>Sending alert</span>
                 </>
               ) : (
                 <>
                   <Navigation className="w-4 h-4" strokeWidth={1.5} />
-                  <span>Prepare GPS alert</span>
+                  <span>Trigger SOS</span>
                 </>
               )}
             </button>
@@ -280,10 +476,12 @@ export function EmergencySosSender() {
 
           {evidencePhotoUrl && (
             <div className="p-2.5 rounded-[10px] bg-[#FAF7F2] border border-[rgba(31,27,22,0.1)] flex items-center gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element -- captured evidence preview is a blob/data URL; next/image cannot optimize it */}
-              <img
+              <Image
                 src={evidencePhotoUrl}
                 alt="Captured SOS photo evidence"
+                width={64}
+                height={48}
+                unoptimized
                 className="w-16 h-12 object-cover rounded-[6px] border border-[rgba(31,27,22,0.15)]"
               />
               <div className="text-[12px] text-[#5E554A]">
@@ -292,6 +490,46 @@ export function EmergencySosSender() {
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Cancel confirmation dialog */}
+      {cancelDialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm"
+            onClick={() => setCancelDialog(null)}
+            aria-hidden="true"
+          />
+          <div className="relative bg-[#FFFFFF] rounded-[18px] p-6 sm:p-8 max-w-md w-full shadow-[0_20px_40px_rgba(15,23,42,0.15)]">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="w-8 h-8 rounded-full bg-[#FDECEC] text-[#DC2626] flex items-center justify-center">
+                <AlertCircle className="w-4 h-4" strokeWidth={1.6} />
+              </span>
+              <div>
+                <h2 className="text-[16px] font-bold text-[#1F1B16]">Cancel emergency alert?</h2>
+                <p className="text-[13px] text-[#5E554A]">
+                  Cancelling this emergency alert means no further notifications will be sent to your trusted contacts.
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setCancelDialog(null)}
+                className="flex-1 h-10 rounded-[10px] border border-slate-200 bg-[#FFFFFF] text-slate-700 font-medium text-[13px] hover:bg-slate-50 transition-[background-color] duration-150"
+              >
+                Keep active
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCancelSos(cancelDialog)}
+                className="flex-1 h-10 rounded-[10px] bg-[#DC2626] text-white font-medium text-[13px] hover:bg-[#B91C1C] transition-[background-color] duration-150 shadow-[0_4px_12px_rgba(220,38,38,0.2)]"
+              >
+                Cancel alert
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
