@@ -650,7 +650,6 @@ async function retrySosNotificationInsert(
       const { error } = await supabase.from("notifications").insert({
         recipient_user_id: payload.recipient_user_id,
         recipient_contact_id: payload.recipient_contact_id,
-        sos_event_id: payload.sos_event_id,
         channel: payload.channel,
         title: payload.title,
         body: payload.body,
@@ -792,7 +791,6 @@ export async function retrySosNotificationAction(
     const { data: failed, error: fetchError } = await supabase
       .from("notifications")
       .select("id, channel, title, body, sent_at")
-      .eq("sos_event_id", input.sosEventId)
       .eq("status", "failed");
 
     if (fetchError || !Array.isArray(failed)) {
@@ -842,7 +840,6 @@ export async function retrySosNotificationAction(
     return {
       success: true,
       data: { retried, queued },
-      message: `Notification retry complete: ${queued}/${retried} re-queued.`,
     };
   } catch {
     return {

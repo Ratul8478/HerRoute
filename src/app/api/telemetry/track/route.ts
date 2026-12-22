@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { recordLocationTelemetry } from "@/lib/geo/tower-telemetry";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 
 const TelemetryPayloadSchema = z.object({
   latitude: z.number().min(-90).max(90),
@@ -13,7 +14,20 @@ const TelemetryPayloadSchema = z.object({
   source: z.enum(["sos_dispatch", "journey_guardian", "background_ping"]).optional(),
 });
 
+function getClientKey(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  return (forwarded?.split(",")[0] || "local").trim();
+}
+
 export async function POST(request: Request) {
+  const rate = checkRateLimit(`api:telemetry:${getClientKey(request)}`, 60, 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { ok: false, error: "rate_limited", message: "Too many telemetry requests." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
   try {
     const body = await request.json();
     const parsed = TelemetryPayloadSchema.safeParse(body);

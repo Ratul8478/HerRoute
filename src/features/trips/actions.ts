@@ -627,3 +627,206 @@ export async function __resetMockTrips(): Promise<void> {
   }
   resetMockTripsStore();
 }
+
+export async function getActiveJourneyAction(): Promise<ActionResult<Trip | null>> {
+  const { createClient } = await import("@/lib/supabase/server");
+  const { getAuthenticatedAuthContext } = await import("@/lib/auth/session");
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx) {
+    return {
+      success: false,
+      error: {
+        code: "UNAUTHENTICATED",
+        message: "Please sign in to view active journey.",
+      },
+    };
+  }
+  const { user, source } = ctx;
+
+  if (source === "supabase") {
+    const supabase = await createClient();
+    const { data: tripData } = await supabase
+      .from("trips")
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("status", "active")
+      .order("updated_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (!tripData) {
+      return { success: true, data: null };
+    }
+
+    const { data: stopsData } = await supabase
+      .from("trip_stops")
+      .select("*")
+      .eq("trip_id", tripData.id)
+      .order("stop_order", { ascending: true });
+
+    const trip: Trip = {
+      id: tripData.id,
+      userId: tripData.user_id,
+      destinationId: tripData.destination_id,
+      destinationName: CURATED_DESTINATIONS.find((d) => d.id === tripData.destination_id)?.name,
+      title: tripData.title,
+      startDate: tripData.start_date,
+      endDate: tripData.end_date,
+      status: tripData.status as any,
+      shareToken: tripData.share_token,
+      notes: tripData.notes,
+      stops: (stopsData || []).map((s) => ({
+        id: s.id,
+        tripId: s.trip_id,
+        stopOrder: s.stop_order,
+        name: s.name,
+        arrivalTime: s.arrival_time,
+        departureTime: s.departure_time,
+      })),
+      createdAt: tripData.created_at,
+      updatedAt: tripData.updated_at,
+    };
+
+    return { success: true, data: trip };
+  }
+
+  return { success: true, data: null };
+}
+
+export async function startJourneyAction(
+  tripId: string,
+  checkInIntervalMinutes: number = 60
+): Promise<ActionResult<{ tripId: string; status: string; checkInsCreated: number }>> {
+  const { createClient } = await import("@/lib/supabase/server");
+  const { getAuthenticatedAuthContext } = await import("@/lib/auth/session");
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx) {
+    return {
+      success: false,
+      error: {
+        code: "UNAUTHENTICATED",
+        message: "Please sign in to start a journey.",
+      },
+    };
+  }
+  const { user, source } = ctx;
+
+  if (source === "supabase") {
+    const supabase = await createClient();
+    const { data: trip } = await supabase
+      .from("trips")
+      .select("id, start_date, end_date, user_id, status")
+      .eq("id", tripId)
+      .eq("user_id", user.id)
+      .single();
+
+    if (!trip) {
+      return {
+        success: false,
+        error: { code: "NOT_FOUND", message: "Trip not found or not authorized." },
+      };
+    }
+
+    if (trip.status === "active") {
+      return {
+        success: false,
+        error: { code: "CONFLICT", message: "Journey is already active." },
+      };
+    }
+
+    await supabase
+      .from("trips")
+      .update({ status: "active", updated_at: new Date().toISOString() })
+      .eq("id", tripId)
+      .eq("user_id", user.id);
+
+    const startDate = new Date(trip.start_date);
+    const endDate = new Date(trip.end_date);
+    const endTime = endDate.getTime();
+    let checkInsCreated = 0;
+
+    let current = new Date(startDate);
+    current.setMinutes(current.getMinutes() + 30);
+
+    while (current.getTime() <= endTime) {
+      await supabase.from("trip_checkins").insert({
+        trip_id: tripId,
+        scheduled_for: current.toISOString(),
+        grace_period_minutes: 30,
+        status: "pending",
+      });
+      checkInsCreated++;
+      current.setMinutes(current.getMinutes() + checkInIntervalMinutes);
+    }
+
+    return {
+      success: true,
+      data: { tripId, status: "active", checkInsCreated },
+    };
+  }
+
+  return { success: true, data: { tripId, status: "active", checkInsCreated: 0 } };
+}
+
+export async function confirmSafeArrivalAction(
+  tripId: string,
+  note?: string
+): Promise<ActionResult<{ tripId: string; status: string }>> {
+  const { createClient } = await import("@/lib/supabase/server");
+  const { getAuthenticatedAuthContext } = await import("@/lib/auth/session");
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx) {
+    return {
+      success: false,
+      error: {
+        code: "UNAUTHENTICATED",
+        message: "Please sign in to confirm safe arrival.",
+      },
+    };
+  }
+  const { user, source } = ctx;
+
+  if (source === "supabase") {
+    const supabase = await createClient();
+    const { data: trip } = await supabase
+      .from("trips")
+      .select("id, status")
+      .eq("id", tripId)
+      .eq("user_id", user.id)
+      .single();
+
+    if (!trip) {
+      return {
+        success: false,
+        error: { code: "NOT_FOUND", message: "Trip not found or not authorized." },
+      };
+    }
+
+    if (trip.status !== "active") {
+      return {
+        success: false,
+        error: { code: "CONFLICT", message: "No active journey to complete." },
+      };
+    }
+
+    await supabase
+      .from("trips")
+      .update({ status: "completed", updated_at: new Date().toISOString() })
+      .eq("id", tripId)
+      .eq("user_id", user.id);
+
+    const now = new Date().toISOString();
+    await supabase
+      .from("trip_checkins")
+      .update({ status: "completed", completed_at: now, check_in_note: note || null })
+      .eq("trip_id", tripId)
+      .eq("status", "pending");
+
+    return {
+      success: true,
+      data: { tripId, status: "completed" },
+    };
+  }
+
+  return { success: true, data: { tripId, status: "completed" } };
+}

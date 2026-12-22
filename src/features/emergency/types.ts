@@ -53,3 +53,67 @@ export interface NearbyEmergencyResourcesResult {
   all: NearbyResource[];
   totalFound: number;
 }
+
+export type SosDeliveryStatus = "pending" | "delivered" | "failed" | "unknown";
+export type SosEventStatus = "open" | "acknowledged" | "cancelled" | "resolved";
+
+export interface SosEvent {
+  id: string;
+  userId: string;
+  tripId: string | null;
+  triggeredAt: string;
+  latitude: number;
+  longitude: number;
+  accuracyMeters: number | null;
+  silent: boolean;
+  status: SosEventStatus;
+  deliveryStatus: SosDeliveryStatus;
+  contactsNotified: number;
+  escalationLevel: number;
+  cancelledAt: string | null;
+}
+
+export interface SosEventHistoryItem {
+  id: string;
+  triggeredAt: string;
+  status: SosEventStatus;
+  deliveryStatus: SosDeliveryStatus;
+  contactsNotified: number;
+  location: {
+    latitude: number;
+    longitude: number;
+    accuracyMeters: number | null;
+  };
+}
+
+export interface TriggerSosInput {
+  latitude: number;
+  longitude: number;
+  accuracyMeters?: number | null;
+  silent?: boolean;
+  tripId?: string | null;
+  escalationPreferences?: {
+    notifyTrustedContacts: boolean;
+    callEmergencyServices: boolean;
+    maxEscalationLevel: number;
+  };
+}
+
+export interface TriggerSosResult {
+  sosEventId: string;
+  status: SosEventStatus;
+  deliveryStatus: SosDeliveryStatus;
+  contactsNotified: number;
+  message: string;
+  serverConfirmed: boolean;
+}
+
+export interface CancelSosInput {
+  sosEventId: string;
+}
+
+export interface CancelSosResult {
+  sosEventId: string;
+  cancelled: boolean;
+  message: string;
+}

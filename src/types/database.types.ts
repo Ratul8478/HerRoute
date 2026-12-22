@@ -25,6 +25,18 @@ export type ResourceType =
 export type TripStatus = "planned" | "active" | "completed" | "cancelled";
 export type CheckInStatus = "pending" | "completed" | "missed" | "escalated";
 export type NotificationChannel = "web_push" | "sms" | "email" | "in_app";
+export type PartnerType =
+  | "pharmacy"
+  | "participating_shop"
+  | "hospital"
+  | "college"
+  | "verified_organisation"
+  | "participating_transport_facility";
+export type PartnerStatus = "pending" | "approved" | "suspended" | "rejected";
+export type VerificationStatus = "pending" | "verified" | "failed";
+export type ApprovalAction = "approve" | "suspend" | "reinstate" | "reject";
+export type LightingStatus = "functional" | "dim" | "broken" | "unknown" | "partial" | "non_functional";
+export type TransportMode = "bus" | "metro" | "train" | "tram" | "auto" | "ferry" | "other";
 
 export type Database = {
   public: {
@@ -314,6 +326,8 @@ export type Database = {
           is_open_24x7: boolean;
           verified_by_team: boolean;
           last_audited_at: string;
+          partner_registration_id: string | null;
+          operating_hours: Json | null;
         };
         Insert: {
           id?: string;
@@ -327,6 +341,8 @@ export type Database = {
           is_open_24x7?: boolean;
           verified_by_team?: boolean;
           last_audited_at?: string;
+          partner_registration_id?: string | null;
+          operating_hours?: Json | null;
         };
         Update: {
           id?: string;
@@ -340,6 +356,8 @@ export type Database = {
           is_open_24x7?: boolean;
           verified_by_team?: boolean;
           last_audited_at?: string;
+          partner_registration_id?: string | null;
+          operating_hours?: Json | null;
         };
         Relationships: [];
       };
@@ -661,6 +679,384 @@ export type Database = {
         };
         Relationships: [];
       };
+      partner_registrations: {
+        Row: {
+          id: string;
+          partner_type: PartnerType;
+          organization_name: string;
+          contact_person: string;
+          contact_email: string;
+          contact_phone: string;
+          address: string;
+          destination_id: string;
+          coordinates: unknown;
+          operating_hours: Json;
+          is_open_24x7: boolean;
+          assistance_guidelines: string;
+          status: PartnerStatus;
+          submitted_by: string | null;
+          submitted_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          partner_type: PartnerType;
+          organization_name: string;
+          contact_person: string;
+          contact_email: string;
+          contact_phone: string;
+          address: string;
+          destination_id: string;
+          coordinates: unknown;
+          operating_hours?: Json;
+          is_open_24x7?: boolean;
+          assistance_guidelines: string;
+          status?: PartnerStatus;
+          submitted_by?: string | null;
+          submitted_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          partner_type?: PartnerType;
+          organization_name?: string;
+          contact_person?: string;
+          contact_email?: string;
+          contact_phone?: string;
+          address?: string;
+          destination_id?: string;
+          coordinates?: unknown;
+          operating_hours?: Json;
+          is_open_24x7?: boolean;
+          assistance_guidelines?: string;
+          status?: PartnerStatus;
+          submitted_by?: string | null;
+          submitted_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      partner_verifications: {
+        Row: {
+          id: string;
+          partner_registration_id: string;
+          verified_by: string | null;
+          verification_status: VerificationStatus;
+          document_checks: Json;
+          verification_notes: string | null;
+          verified_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          partner_registration_id: string;
+          verified_by?: string | null;
+          verification_status?: VerificationStatus;
+          document_checks?: Json;
+          verification_notes?: string | null;
+          verified_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          partner_registration_id?: string;
+          verified_by?: string | null;
+          verification_status?: VerificationStatus;
+          document_checks?: Json;
+          verification_notes?: string | null;
+          verified_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      partner_approvals: {
+        Row: {
+          id: string;
+          partner_registration_id: string;
+          actioned_by: string | null;
+          action: ApprovalAction;
+          reason_notes: string;
+          suspended_until: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          partner_registration_id: string;
+          actioned_by?: string | null;
+          action: ApprovalAction;
+          reason_notes: string;
+          suspended_until?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          partner_registration_id?: string;
+          actioned_by?: string | null;
+          action?: ApprovalAction;
+          reason_notes?: string;
+          suspended_until?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      sos_events: {
+        Row: {
+          id: string;
+          user_id: string;
+          trip_id: string | null;
+          triggered_at: string;
+          geolocation: unknown;
+          status: string;
+          escalation_log: unknown;
+          cancelled_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          trip_id?: string | null;
+          triggered_at?: string;
+          geolocation?: unknown;
+          status?: string;
+          escalation_log?: unknown;
+          cancelled_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          trip_id?: string | null;
+          triggered_at?: string;
+          geolocation?: unknown;
+          status?: string;
+          escalation_log?: unknown;
+          cancelled_at?: string | null;
+        };
+        Relationships: [];
+      };
+      guardian_invitations: {
+        Row: {
+          id: string;
+          inviter_user_id: string;
+          traveler_user_id: string;
+          guardian_phone: string;
+          trusted_contact_id: string | null;
+          invitation_token: string | null;
+          status: string;
+          accepted_at: string | null;
+          rejected_at: string | null;
+          expires_at: string;
+          updated_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          inviter_user_id: string;
+          traveler_user_id: string;
+          guardian_phone: string;
+          trusted_contact_id?: string | null;
+          invitation_token?: string | null;
+          status?: string;
+          accepted_at?: string | null;
+          rejected_at?: string | null;
+          expires_at?: string;
+          updated_at?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          inviter_user_id?: string;
+          traveler_user_id?: string;
+          guardian_phone?: string;
+          trusted_contact_id?: string | null;
+          invitation_token?: string | null;
+          status?: string;
+          accepted_at?: string | null;
+          rejected_at?: string | null;
+          expires_at?: string;
+          updated_at?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      location_sharing_sessions: {
+        Row: {
+          id: string;
+          traveler_user_id: string;
+          guardian_user_id: string;
+          trip_id: string | null;
+          guardian_contact_id: string | null;
+          is_active: boolean;
+          started_at: string;
+          ended_at: string | null;
+          terminated_at: string | null;
+          terminated_by: string | null;
+          expires_at: string | null;
+          updated_at: string;
+          created_at: string;
+          trip_title: string | null;
+          trip_status: string | null;
+          guardian_name: string | null;
+          guardian_phone: string | null;
+        };
+        Insert: {
+          id?: string;
+          traveler_user_id: string;
+          guardian_user_id: string;
+          trip_id?: string | null;
+          guardian_contact_id?: string | null;
+          is_active?: boolean;
+          started_at?: string;
+          ended_at?: string | null;
+          terminated_at?: string | null;
+          terminated_by?: string | null;
+          expires_at?: string | null;
+          updated_at?: string;
+          created_at?: string;
+          trip_title?: string | null;
+          trip_status?: string | null;
+          guardian_name?: string | null;
+          guardian_phone?: string | null;
+        };
+        Update: {
+          id?: string;
+          traveler_user_id?: string;
+          guardian_user_id?: string;
+          trip_id?: string | null;
+          guardian_contact_id?: string | null;
+          is_active?: boolean;
+          started_at?: string;
+          ended_at?: string | null;
+          terminated_at?: string | null;
+          terminated_by?: string | null;
+          expires_at?: string | null;
+          updated_at?: string;
+          created_at?: string;
+          trip_title?: string | null;
+          trip_status?: string | null;
+          guardian_name?: string | null;
+          guardian_phone?: string | null;
+        };
+        Relationships: [];
+      };
+      guardian_acknowledgements: {
+        Row: {
+          id: string;
+          alert_id: string;
+          guardian_id: string;
+          notification_id: string | null;
+          guardian_contact_id: string | null;
+          trip_id: string | null;
+          acknowledged: boolean;
+          status: string;
+          delivered_at: string | null;
+          read_at: string | null;
+          acknowledged_at: string | null;
+          updated_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          alert_id: string;
+          guardian_id: string;
+          notification_id?: string | null;
+          guardian_contact_id?: string | null;
+          trip_id?: string | null;
+          acknowledged?: boolean;
+          status?: string;
+          delivered_at?: string | null;
+          read_at?: string | null;
+          acknowledged_at?: string | null;
+          updated_at?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          alert_id?: string;
+          guardian_id?: string;
+          notification_id?: string | null;
+          guardian_contact_id?: string | null;
+          trip_id?: string | null;
+          acknowledged?: boolean;
+          status?: string;
+          delivered_at?: string | null;
+          read_at?: string | null;
+          acknowledged_at?: string | null;
+          updated_at?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      evidence_vault_items: {
+        Row: {
+          id: string;
+          user_id: string;
+          evidence_type: string;
+          title: string;
+          description: string | null;
+          file_name: string | null;
+          file_path: string;
+          file_size_bytes: number;
+          mime_type: string;
+          sha256_hash: string | null;
+          recorded_at: string;
+          latitude: number | null;
+          longitude: number | null;
+          accuracy_meters: number | null;
+          encrypted: boolean;
+          encryption_key_id: string | null;
+          retention_period: string;
+          auto_delete_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          evidence_type: string;
+          title: string;
+          description?: string | null;
+          file_name?: string | null;
+          file_path: string;
+          file_size_bytes: number;
+          mime_type: string;
+          sha256_hash?: string | null;
+          recorded_at?: string;
+          latitude?: number | null;
+          longitude?: number | null;
+          accuracy_meters?: number | null;
+          encrypted?: boolean;
+          encryption_key_id?: string | null;
+          retention_period?: string;
+          auto_delete_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          evidence_type?: string;
+          title?: string;
+          description?: string | null;
+          file_name?: string | null;
+          file_path?: string;
+          file_size_bytes?: number;
+          mime_type?: string;
+          sha256_hash?: string | null;
+          recorded_at?: string;
+          latitude?: number | null;
+          longitude?: number | null;
+          accuracy_meters?: number | null;
+          encrypted?: boolean;
+          encryption_key_id?: string | null;
+          retention_period?: string;
+          auto_delete_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -715,6 +1111,57 @@ export type Database = {
       increment_report_upvotes: {
         Args: { report_id: string };
         Returns: number;
+      };
+      get_nearby_verified_safe_points: {
+        Args: { user_lat: number; user_lng: number; radius_meters?: number };
+        Returns: Array<{
+          id: string;
+          partner_registration_id: string;
+          partner_type: PartnerType;
+          organization_name: string;
+          contact_phone: string;
+          address: string;
+          latitude: number;
+          longitude: number;
+          distance_meters: number;
+          is_open_24x7: boolean;
+          operating_hours: Json;
+          assistance_guidelines: string;
+        }>;
+      };
+      get_nearby_street_lighting: {
+        Args: { user_lat: number; user_lng: number; radius_meters?: number };
+        Returns: Array<{
+          id: string;
+          pole_id: string | null;
+          status: LightingStatus;
+          brightness_level: string | null;
+          latitude: number;
+          longitude: number;
+          distance_meters: number;
+          last_verified_at: string;
+          verified_by_team: boolean;
+          source: string | null;
+          notes: string | null;
+        }>;
+      };
+      get_nearby_public_transport_stops: {
+        Args: { user_lat: number; user_lng: number; radius_meters?: number };
+        Returns: Array<{
+          id: string;
+          stop_name: string;
+          transport_mode: TransportMode;
+          routes: string[];
+          operator: string | null;
+          serves_night_service: boolean;
+          latitude: number;
+          longitude: number;
+          distance_meters: number;
+          last_verified_at: string;
+          verified_by_team: boolean;
+          source: string | null;
+          notes: string | null;
+        }>;
       };
     };
     Enums: {

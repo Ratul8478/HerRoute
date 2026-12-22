@@ -135,6 +135,9 @@ export async function removeOfflineAction(id: string): Promise<void> {
 export async function flushOfflineOutbox(
   handler: (item: OfflineOutboxItem) => Promise<boolean>
 ): Promise<{ synced: number; failed: number }> {
+  if (!isNetworkOnline()) {
+    return { synced: 0, failed: 0 };
+  }
   const items = await listPendingOfflineActions();
   let synced = 0;
   let failed = 0;
@@ -154,4 +157,9 @@ export async function flushOfflineOutbox(
   }
 
   return { synced, failed };
+}
+
+export function isNetworkOnline(): boolean {
+  if (typeof navigator === "undefined") return true;
+  return navigator.onLine;
 }

@@ -56,4 +56,35 @@ export interface DestinationDetail extends DestinationSummary {
   emergencyContacts: DestinationEmergencyContact[];
   verifiedResources: NearbyResource[];
   sources: Array<{ name: string; url: string; publishedAt: string }>;
+  westBengalInfo?: WestBengalDistrictInfo;
+}
+
+export interface CellTowerInfo {
+  carrier: "Jio" | "Airtel" | "Vodafone-Idea" | "BSNL" | "Multiple";
+  towerName: string;
+  location: string;
+  latitude: number;
+  longitude: number;
+  signalStrength: "Excellent" | "Good" | "Fair" | "Poor";
+  networkType: "4G" | "5G" | "3G" | "2G";
+  distanceKm: number;
+}
+
+export interface SatelliteConnectionInfo {
+  available: boolean;
+  provider: string | null;
+  coverage: "Full" | "Partial" | "Limited";
+  notes: string;
+}
+
+export interface WestBengalDistrictInfo {
+  cellTowers: CellTowerInfo[];
+  satelliteConnection: SatelliteConnectionInfo;
+  nearestPoliceStation: string;
+  nearestHospital: string;
+  railwayStation: string | null;
+  busStand: string | null;
+  pincode: string;
+  subDivisions: string[];
+  notablePlaces: string[];
 }

@@ -2,6 +2,29 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import { sanitizeRedirectUrl } from "@/lib/security/redirect";
 import { verifySessionTokenEdge } from "@/lib/security/session-token";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+
+function isAllowedHost(hostHeader: string | null): boolean {
+  if (!hostHeader) return true;
+  const host = hostHeader.split(":")[0].toLowerCase().trim();
+  if (!host) return false;
+  if (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "10.0.2.2" ||
+    host.startsWith("192.168.") ||
+    host.endsWith(".vercel.app") ||
+    host === "herroute.in" ||
+    host.endsWith(".herroute.in")
+  ) {
+    return true;
+  }
+  const extra = (process.env.ALLOWED_HOSTS || "")
+    .split(",")
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
+  return extra.includes(host);
+}
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
@@ -19,6 +42,28 @@ const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // 0. Reject spoofed Host / X-Forwarded-Host headers (Host Header Injection defense)
+  const hostHeader = request.headers.get("host");
+  const forwardedHost = request.headers.get("x-forwarded-host");
+  if (!isAllowedHost(hostHeader) || (forwardedHost && !isAllowedHost(forwardedHost))) {
+    return NextResponse.json(
+      { ok: false, error: "invalid_host", message: "Untrusted Host header." },
+      { status: 400 }
+    );
+  }
+
+  // 0b. Edge rate limit on all /api/* routes
+  if (pathname.startsWith("/api/")) {
+    const clientIp = (request.headers.get("x-forwarded-for")?.split(",")[0] || "local").trim();
+    const rate = checkRateLimit(`edge:api:${clientIp}`, 120, 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { ok: false, error: "rate_limited", message: "Too many API requests." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+      );
+    }
+  }
 
   // 1. Validate Supabase SSR session (real server-side verification, never trusting cookie names)
   const { response, user: supabaseUser } = await updateSession(request);
@@ -56,6 +101,11 @@ export async function middleware(request: NextRequest) {
       "/dashboard"
     );
     return NextResponse.redirect(new URL(nextDest, request.url));
+  }
+
+  // Prevent browser/proxy caching of protected pages or API responses
+  if (isProtected || pathname.startsWith("/api/")) {
+    response.headers.set("Cache-Control", "no-store, private, max-age=0");
   }
 
   return response;

@@ -46,6 +46,8 @@ export default function ExploreSafetyMapPage() {
     hospitals: true,
     safeHavens: true,
     hazards: true,
+    streetLighting: false,
+    publicTransport: false,
   });
 
   const loadDataForCoords = useCallback(async (lat: number, lng: number, radius: number) => {
@@ -155,9 +157,9 @@ export default function ExploreSafetyMapPage() {
 
   const safetyScore = computeAreaSafetyScore(resources, reports);
   const scoreBadgeClass =
-    safetyScore.label === "High Safety"
+    safetyScore.label === "Good verified coverage"
       ? "bg-[#E7F7EE] text-[#115E31] border-[#15803D]/30"
-      : safetyScore.label === "Moderate"
+      : safetyScore.label === "Moderate verified coverage"
         ? "bg-[#FEF3DC] text-[#92400E] border-[#D97706]/35"
         : "bg-[#FDECEC] text-[#991B1B] border-[#B8332A]/35";
 

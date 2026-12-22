@@ -341,6 +341,30 @@ export async function signOutAction(): Promise<ActionResult<void>> {
   };
 }
 
+export async function getCurrentUserAction(): Promise<ActionResult<{ id: string; displayName: string; email?: string; phone?: string }>> {
+  const { createClient } = await import("@/lib/supabase/server");
+  const { getAuthenticatedAuthContext } = await import("@/lib/auth/session");
+  const ctx = await getAuthenticatedAuthContext();
+  if (!ctx) {
+    return {
+      success: false,
+      error: {
+        code: "UNAUTHENTICATED",
+        message: "Please sign in.",
+      },
+    };
+  }
+  return {
+    success: true,
+    data: {
+      id: ctx.user.id,
+      displayName: ctx.user.displayName,
+      email: ctx.user.email,
+      phone: ctx.user.phone,
+    },
+  };
+}
+
 export async function resetPasswordAction(
   input: ResetPasswordInput
 ): Promise<ActionResult<void>> {

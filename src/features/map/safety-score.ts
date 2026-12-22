@@ -2,7 +2,12 @@ import type { NearbyResource, NearbySafetyReport } from "./types";
 
 export interface AreaSafetyBreakdown {
   score: number; // 0.0 - 10.0
-  label: "High Safety" | "Moderate" | "Exercise Caution";
+  /**
+   * Neutral description of verified infrastructure coverage. Never labels an
+   * area absolutely "safe" or "dangerous" — the score only reflects the
+   * density of verified resources and community reports in the radius.
+   */
+  label: "Good verified coverage" | "Moderate verified coverage" | "Limited verified data";
   policeCount: number;
   medicalCount: number;
   transitCount: number;
@@ -42,7 +47,7 @@ export function computeAreaSafetyScore(
   const score = Math.round(raw * 10) / 10;
 
   const label: AreaSafetyBreakdown["label"] =
-    score >= 7.8 ? "High Safety" : score >= 5.8 ? "Moderate" : "Exercise Caution";
+    score >= 7.8 ? "Good verified coverage" : score >= 5.8 ? "Moderate verified coverage" : "Limited verified data";
 
   return {
     score,

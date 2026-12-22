@@ -3,7 +3,12 @@
  * India-First Women-First Travel Safety & Intelligence Platform
  */
 
-import type { NearbyResource, NearbySafetyReport } from "./types";
+import type {
+  NearbyResource,
+  NearbySafetyReport,
+  PublicTransportStop,
+  StreetLightInfo,
+} from "./types";
 import type { ResourceType } from "@/types/database.types";
 
 /**
@@ -119,7 +124,7 @@ export const GOOGLE_MAPS_CLEAR_LIVE_STYLE: google.maps.MapTypeStyle[] = [
  * Generate standalone SVG Data URI for Google Maps Markers
  */
 export function getMarkerSvgIcon(
-  type: ResourceType | "hazard" | "user"
+  type: ResourceType | "hazard" | "user" | "street_light" | "public_transport"
 ): { url: string; size: [number, number]; anchor: [number, number] } {
   let bgColor = "#2563eb";
   let borderColor = "#ffffff";
@@ -158,6 +163,14 @@ export function getMarkerSvgIcon(
     bgColor = "#7c3aed"; // Purple
     // Transit building / train
     iconSvg = `<rect x="11" y="9" width="14" height="17" rx="3" fill="#ffffff"/><rect x="13" y="12" width="10" height="6" rx="1" fill="${bgColor}"/><circle cx="14" cy="22" r="1.5" fill="${bgColor}"/><circle cx="22" cy="22" r="1.5" fill="${bgColor}"/>`;
+  } else if (type === "street_light") {
+    bgColor = "#f59e0b"; // Amber — street light
+    // Lamp post with bulb
+    iconSvg = `<rect x="17" y="8" width="2" height="10" fill="#ffffff"/><rect x="16" y="18" width="4" height="2" fill="#ffffff"/><circle cx="18" cy="8" r="3.5" fill="#ffffff"/>`;
+  } else if (type === "public_transport") {
+    bgColor = "#0891b2"; // Cyan — public transport
+    // Bus / transit stop
+    iconSvg = `<rect x="10" y="11" width="16" height="12" rx="2" fill="#ffffff"/><rect x="12" y="16" width="12" height="4" rx="1" fill="${bgColor}"/><circle cx="13" cy="25" r="1.5" fill="${bgColor}"/><circle cx="23" cy="25" r="1.5" fill="${bgColor}"/>`;
   } else {
     // Safe shelter / general safe haven
     bgColor = "#0284c7"; // Sky
@@ -225,17 +238,102 @@ export function buildInfoWindowHtml(resource: NearbyResource): string {
 }
 
 /**
- * Creates clean HTML content for Hazard reports
+ * Creates clean HTML content for community safety reports.
+ * Uses neutral language only: never labels an area safe or dangerous.
+ * Shows category, date/time, verification status, information freshness and confidence.
  */
 export function buildReportInfoWindowHtml(report: NearbySafetyReport): string {
+  const verifiedBadge = report.isVerified
+    ? `<span style="background: #E6F4F4; color: #0E4D52; border: 1px solid rgba(14, 77, 82, 0.25); padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 600;">Verification: Verified</span>`
+    : `<span style="background: #FDECEC; color: #991B1B; border: 1px solid rgba(184, 51, 42, 0.3); padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 600;">Verification: Unverified</span>`;
+
+  const categoryLabel = report.category.replace(/_/g, " ");
+  const reportedAt = new Date(report.createdAt).toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+  const freshnessLabel = report.informationFreshness.charAt(0).toUpperCase() + report.informationFreshness.slice(1);
+  const confidenceLabel = report.confidenceLevel.charAt(0).toUpperCase() + report.confidenceLevel.slice(1);
+  const sourceSuffix = report.sourceCount ? ` &middot; ${report.sourceCount} source(s)` : "";
+
   return `
-    <div style="font-family: system-ui, -apple-system, sans-serif; background: #FFFFFF; color: #1F1B16; padding: 12px; border-radius: 10px; max-width: 255px; line-height: 1.45; border: 1px solid rgba(217, 119, 6, 0.35); border-top: 3px solid #D97706;">
-      <span style="background: #FEF3DC; color: #92400E; border: 1px solid rgba(217, 119, 6, 0.3); padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 600;">
-        Caution report
+    <div style="font-family: system-ui, -apple-system, sans-serif; background: #FFFFFF; color: #1F1B16; padding: 12px; border-radius: 10px; max-width: 255px; line-height: 1.45; border: 1px solid rgba(14, 77, 82, 0.18); border-top: 3px solid #0E4D52;">
+      <span style="background: #F5F5F4; color: #454547; border: 1px solid rgba(69, 69, 71, 0.25); padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 600;">
+        Community report
       </span>
+      ${verifiedBadge}
       <h4 style="margin: 6px 0 4px 0; font-size: 13px; font-weight: 600; color: #1F1B16;">${escapeHtml(report.title)}</h4>
-      <p style="margin: 0 0 6px 0; font-size: 11px; color: #5E554A;">${escapeHtml(report.description)}</p>
-      <p style="margin: 0; font-size: 10px; color: #6E655A;">Verified traveler report &middot; ${new Date(report.createdAt).toLocaleDateString()}</p>
+      <p style="margin: 0 0 2px 0; font-size: 11px; color: #5E554A;">${escapeHtml(report.description)}</p>
+      <p style="margin: 0 0 2px 0; font-size: 10px; color: #6E655A;">
+        Category: ${escapeHtml(categoryLabel)} &middot; Reported: ${escapeHtml(reportedAt)}
+      </p>
+      <p style="margin: 0; font-size: 10px; color: #6E655A;">
+        Information freshness: ${freshnessLabel} &middot; Confidence: ${confidenceLabel}${sourceSuffix}
+      </p>
+    </div>
+  `;
+}
+
+/**
+ * Creates clean HTML content for verified street lighting points.
+ */
+export function buildStreetLightingInfoHtml(light: StreetLightInfo): string {
+  const statusLabel = light.status.replace(/_/g, " ");
+  const lastVerified = new Date(light.lastVerifiedAt).toLocaleDateString(undefined, {
+    dateStyle: "medium",
+  });
+  const verifiedBadge = light.verifiedByTeam
+    ? `<span style="background: #E6F4F4; color: #0E4D52; border: 1px solid rgba(14, 77, 82, 0.25); padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 600;">Verified by team</span>`
+    : `<span style="background: #FDECEC; color: #991B1B; border: 1px solid rgba(184, 51, 42, 0.3); padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 600;">Unverified</span>`;
+
+  return `
+    <div style="font-family: system-ui, -apple-system, sans-serif; background: #FFFFFF; color: #1F1B16; padding: 12px; border-radius: 10px; max-width: 255px; line-height: 1.45; border: 1px solid rgba(14, 77, 82, 0.18); border-top: 3px solid #0E4D52;">
+      <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+        ${verifiedBadge}
+        <span style="background: #FEF3DC; color: #92400E; border: 1px solid rgba(217, 119, 6, 0.3); padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 600;">
+          Street light: ${escapeHtml(statusLabel)}
+        </span>
+      </div>
+      <h4 style="margin: 0 0 4px 0; font-size: 13px; font-weight: 600; color: #1F1B16;">Pole ${escapeHtml(light.poleId ?? "n/a")}</h4>
+      <p style="margin: 0 0 2px 0; font-size: 10px; color: #6E655A;">
+        Brightness: ${escapeHtml(light.brightnessLevel ?? "unknown")} &middot; Last verified: ${escapeHtml(lastVerified)}
+      </p>
+      <p style="margin: 0; font-size: 10px; color: #6E655A;">
+        ${escapeHtml(light.notes ?? "No additional notes.")}
+        ${light.source ? ` &middot; Source: ${escapeHtml(light.source)}` : ""}
+      </p>
+    </div>
+  `;
+}
+
+/**
+ * Creates clean HTML content for verified public transport stops.
+ */
+export function buildPublicTransportInfoHtml(stop: PublicTransportStop): string {
+  const modeLabel = stop.transportMode.replace(/_/g, " ");
+  const lastVerified = new Date(stop.lastVerifiedAt).toLocaleDateString(undefined, {
+    dateStyle: "medium",
+  });
+  const verifiedBadge = stop.verifiedByTeam
+    ? `<span style="background: #E6F4F4; color: #0E4D52; border: 1px solid rgba(14, 77, 82, 0.25); padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 600;">Verified by team</span>`
+    : `<span style="background: #FDECEC; color: #991B1B; border: 1px solid rgba(184, 51, 42, 0.3); padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 600;">Unverified</span>`;
+
+  return `
+    <div style="font-family: system-ui, -apple-system, sans-serif; background: #FFFFFF; color: #1F1B16; padding: 12px; border-radius: 10px; max-width: 255px; line-height: 1.45; border: 1px solid rgba(14, 77, 82, 0.18); border-top: 3px solid #0E4D52;">
+      <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+        ${verifiedBadge}
+        <span style="background: #EFF6FF; color: #0E7490; border: 1px solid rgba(14, 116, 144, 0.25); padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 600;">
+          Public transport: ${escapeHtml(modeLabel)}
+        </span>
+        ${stop.servesNightService ? `<span style="background: #E7F7EE; color: #115E31; border: 1px solid rgba(21, 128, 61, 0.25); padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 600;">Night service</span>` : ""}
+      </div>
+      <h4 style="margin: 0 0 4px 0; font-size: 13px; font-weight: 600; color: #1F1B16;">${escapeHtml(stop.stopName)}</h4>
+      <p style="margin: 0 0 2px 0; font-size: 10px; color: #6E655A;">
+        Routes: ${escapeHtml(stop.routes.join(", "))} &middot; Operator: ${escapeHtml(stop.operator ?? "Not recorded")} &middot; Last verified: ${escapeHtml(lastVerified)}
+      </p>
+      <p style="margin: 0; font-size: 10px; color: #6E655A;">
+        Source: ${escapeHtml(stop.source ?? "Not recorded")}
+      </p>
     </div>
   `;
 }
