@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
   output: "standalone",
   reactStrictMode: true,
   poweredByHeader: false,
+  compress: true,
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
   outputFileTracingRoot: path.join(__dirname),
   experimental: {
     cpus: 1,

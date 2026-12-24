@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isElasticsearchConfigured, searchDocuments } from "@/lib/db/elasticsearch";
 import { isQdrantConfigured, searchVectorPoints } from "@/lib/db/qdrant";
+import { getCachedOrFetch } from "@/lib/cache/redis-cache";
+import { parsePaginationParams, paginateArray } from "@/lib/utils/pagination";
 
 const ALLOWED_INDICES = new Set([
   "safe_points",
@@ -45,17 +47,26 @@ export async function GET(request: Request) {
   }
 
   try {
-    const hits = await searchDocuments(index, q, { size });
+    const pagination = parsePaginationParams(searchParams, size, 100);
+    const cacheKey = `search:${index}:${q.trim().toLowerCase()}:${pagination.page}:${pagination.limit}`;
+    const { data: hits, cacheHit } = await getCachedOrFetch(
+      cacheKey,
+      () => searchDocuments(index, q, { size: pagination.limit }),
+      30
+    );
+    const paged = paginateArray(
+      hits.map((h) => ({ id: h._id, score: h._score, ...h._source })),
+      { ...pagination, offset: 0 }
+    );
     return NextResponse.json({
       ok: true,
       engine: "elasticsearch",
+      cacheHit,
       index,
-      count: hits.length,
-      results: hits.map((h) => ({
-        id: h._id,
-        score: h._score,
-        ...h._source,
-      })),
+      page: paged.page,
+      limit: paged.limit,
+      count: paged.items.length,
+      results: paged.items,
     });
   } catch {
     return NextResponse.json(
