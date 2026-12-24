@@ -13,6 +13,7 @@ export type ActionError = {
       | "NOT_FOUND"
       | "CONFLICT"
       | "RATE_LIMITED"
+      | "SERVICE_UNAVAILABLE"
       | "INTERNAL_ERROR";
     message: string;
     fields?: Record<string, string[]>;

@@ -102,6 +102,6 @@ describe("Proximity Resource Actions", () => {
     const breakdown = computeAreaSafetyScore(resResult.data, repResult.data);
     expect(breakdown.score).toBeGreaterThanOrEqual(1.5);
     expect(breakdown.score).toBeLessThanOrEqual(9.8);
-    expect(["High Safety", "Moderate", "Exercise Caution"]).toContain(breakdown.label);
+    expect(["Good verified coverage", "Moderate verified coverage", "Limited verified data"]).toContain(breakdown.label);
   });
 });

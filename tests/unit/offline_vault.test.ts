@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -90,6 +90,42 @@ describe("Offline-First Safety Vault, SOS Builder & Service Worker", () => {
 
       const afterFlush = await listPendingOfflineActions();
       expect(afterFlush).toHaveLength(0);
+    });
+  });
+
+  describe("5. Offline Outbox Network Detection", () => {
+    const originalOnLine = navigator.onLine;
+
+    afterEach(() => {
+      Object.defineProperty(navigator, "onLine", { value: originalOnLine, configurable: true });
+    });
+
+    it("skips flush when offline: nothing is removed and result is marked skipped", async () => {
+      Object.defineProperty(navigator, "onLine", { value: false, configurable: true });
+
+      await enqueueOfflineAction("checkin_confirm", { note: "offline test" });
+
+      const result = await flushOfflineOutbox(async () => true);
+      expect(navigator.onLine).toBe(false);
+      expect(result.synced).toBe(0);
+      expect(result.failed).toBe(0);
+
+      const pending = await listPendingOfflineActions();
+      expect(pending).toHaveLength(1); // nothing removed while offline
+    });
+
+    it("flushes when online: handler runs and synced items are removed", async () => {
+      Object.defineProperty(navigator, "onLine", { value: true, configurable: true });
+
+      await enqueueOfflineAction("checkin_confirm", { note: "online test" });
+
+      const result = await flushOfflineOutbox(async () => true);
+      expect(navigator.onLine).toBe(true);
+      expect(result.synced).toBe(1);
+      expect(result.failed).toBe(0);
+
+      const pending = await listPendingOfflineActions();
+      expect(pending).toHaveLength(0);
     });
   });
 

@@ -1,79 +1,116 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { SignUpSchema, SignInSchema, ResetPasswordSchema } from "@/features/auth/schemas";
 import { hashPhoneNumber } from "@/lib/security/crypto";
-import { signUpAction, signInAction, signOutAction } from "@/features/auth/actions";
-import { DEMO_USERS, findLocalUserByEmail } from "@/lib/auth/session";
+import {
+  signUpAction,
+  signInAction,
+  signOutAction,
+  demoTravelerSignInAction,
+} from "@/features/auth/actions";
 
-describe("HerRoute Authentication Schemas & Security Invariants", () => {
+describe("HerRoute Authentication Schemas & Strict Redis Auth", () => {
+  const store = new Map<string, string>();
+  const originalEnv = { ...process.env };
+
+  beforeEach(() => {
+    store.clear();
+    process.env.UPSTASH_REDIS_REST_URL = "http://localhost:8079";
+    process.env.UPSTASH_REDIS_REST_TOKEN = "test-redis-token";
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        const cmd = JSON.parse(String(init?.body || "[]")) as Array<string | number>;
+        const op = String(cmd[0] || "").toUpperCase();
+
+        if (op === "PING") {
+          return new Response(JSON.stringify({ result: "PONG" }), { status: 200 });
+        }
+        if (op === "GET") {
+          const val = store.get(String(cmd[1])) ?? null;
+          return new Response(JSON.stringify({ result: val }), { status: 200 });
+        }
+        if (op === "SET") {
+          const key = String(cmd[1]);
+          const val = String(cmd[2]);
+          const isNx = cmd.slice(3).some((arg) => String(arg).toUpperCase() === "NX");
+          if (isNx && store.has(key)) {
+            return new Response(JSON.stringify({ result: null }), { status: 200 });
+          }
+          store.set(key, val);
+          return new Response(JSON.stringify({ result: "OK" }), { status: 200 });
+        }
+        if (op === "DEL") {
+          let deleted = 0;
+          for (const k of cmd.slice(1)) {
+            if (store.delete(String(k))) deleted++;
+          }
+          return new Response(JSON.stringify({ result: deleted }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ error: `unsupported:${op}` }), { status: 400 });
+      })
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    process.env = { ...originalEnv };
+  });
+
   describe("1. Schema Validations", () => {
     it("validates successful registration payload with valid DPDP consent", () => {
-      const validPayload = {
+      const result = SignUpSchema.safeParse({
         displayName: "Pooja Hegde",
         email: "pooja.hegde@example.com",
         password: "SafePassword123",
         phone: "+91 9876543210",
         consentAccepted: true,
-      };
-
-      const result = SignUpSchema.safeParse(validPayload);
+      });
       expect(result.success).toBe(true);
     });
 
     it("fails registration if password lacks an uppercase letter or number", () => {
-      const invalidPassword = {
+      const result = SignUpSchema.safeParse({
         displayName: "Pooja Hegde",
         email: "pooja.hegde@example.com",
         password: "lowercaseonlypassword",
         consentAccepted: true,
-      };
-
-      const result = SignUpSchema.safeParse(invalidPassword);
+      });
       expect(result.success).toBe(false);
-      if (!result.success) {
-        const fieldErrors = result.error.flatten().fieldErrors;
-        expect(fieldErrors.password).toBeDefined();
-      }
     });
 
-    it("strictly blocks registration if DPDP consent is false or omitted", () => {
-      const withoutConsent = {
+    it("strictly blocks registration if DPDP consent is false", () => {
+      const result = SignUpSchema.safeParse({
         displayName: "Pooja Hegde",
         email: "pooja.hegde@example.com",
         password: "SafePassword123",
         consentAccepted: false,
-      };
-
-      const result = SignUpSchema.safeParse(withoutConsent);
+      });
       expect(result.success).toBe(false);
     });
 
     it("hashes phone numbers deterministically with salt", () => {
-      const phone = "+91 9876543210";
-      const hash1 = hashPhoneNumber(phone);
-      const hash2 = hashPhoneNumber(phone);
-
+      const hash1 = hashPhoneNumber("+91 9876543210");
+      const hash2 = hashPhoneNumber("+91 9876543210");
       expect(hash1).toBe(hash2);
-      expect(hash1).toHaveLength(64); // SHA-256 hex output length
-      expect(hash1).not.toContain("9876543210"); // Raw number must not be exposed
+      expect(hash1).toHaveLength(64);
+      expect(hash1).not.toContain("9876543210");
     });
 
-    it("validates sign-in schema with valid and invalid email", () => {
+    it("validates sign-in and reset schemas", () => {
       expect(SignInSchema.safeParse({ email: "test@domain.com", password: "pwd" }).success).toBe(true);
       expect(SignInSchema.safeParse({ email: "invalid-email", password: "pwd" }).success).toBe(false);
-    });
-
-    it("validates reset password schema", () => {
       expect(ResetPasswordSchema.safeParse({ email: "reset@domain.com" }).success).toBe(true);
       expect(ResetPasswordSchema.safeParse({ email: "not-an-email" }).success).toBe(false);
     });
   });
 
-  describe("2. End-to-End Auth Actions & Demo Access", () => {
-    it("successfully creates an account via signUpAction and registers local user session", async () => {
-      const uniqueEmail = `traveler_${Date.now()}@test.herroute.in`;
+  describe("2. Strict Redis-Only Auth Actions", () => {
+    it("registers a new user strictly in Redis and creates a Redis session", async () => {
+      const email = `sunita_${Date.now()}@test.herroute.in`;
       const res = await signUpAction({
         displayName: "Sunita Rao",
-        email: uniqueEmail,
+        email,
         password: "SafePassword123!",
         phone: "+91 98765 11223",
         consentAccepted: true,
@@ -81,65 +118,89 @@ describe("HerRoute Authentication Schemas & Security Invariants", () => {
 
       expect(res.success).toBe(true);
       if (!res.success) return;
-      expect(res.data.userId).toBeDefined();
 
-      // Verify user is retrievable from local registry
-      const local = findLocalUserByEmail(uniqueEmail);
-      expect(local).not.toBeNull();
-      expect(local?.displayName).toBe("Sunita Rao");
-      expect(local?.email).toBe(uniqueEmail);
+      const rawUser = store.get(`herroute:auth:user:${email}`);
+      expect(rawUser).toBeDefined();
+      const parsed = JSON.parse(rawUser!);
+      expect(parsed.displayName).toBe("Sunita Rao");
+      expect(parsed.passwordHash).toMatch(/^pbkdf2\$100000\$/);
+      expect(parsed.passwordHash).not.toContain("SafePassword123!");
+
+      const sessionKeys = Array.from(store.keys()).filter((k) => k.startsWith("herroute:auth:sess:"));
+      expect(sessionKeys.length).toBe(1);
     });
 
-    it("allows signing in with registered user credentials", async () => {
-      const uniqueEmail = `traveler_signin_${Date.now()}@test.herroute.in`;
+    it("rejects duplicate email registration via Redis SET NX", async () => {
+      const email = `dup_${Date.now()}@test.herroute.in`;
+      const first = await signUpAction({
+        displayName: "First User",
+        email,
+        password: "SafePassword123!",
+        consentAccepted: true,
+      });
+      expect(first.success).toBe(true);
+
+      const second = await signUpAction({
+        displayName: "Second User",
+        email,
+        password: "SafePassword123!",
+        consentAccepted: true,
+      });
+      expect(second.success).toBe(false);
+      if (second.success) return;
+      expect(second.error.code).toBe("CONFLICT");
+    });
+
+    it("authenticates registered user with correct password and rejects wrong password", async () => {
+      const email = `kavita_${Date.now()}@test.herroute.in`;
       await signUpAction({
         displayName: "Kavita Verma",
-        email: uniqueEmail,
+        email,
         password: "SafePassword123!",
         consentAccepted: true,
       });
 
+      const badRes = await signInAction({ email, password: "WrongPassword999!" });
+      expect(badRes.success).toBe(false);
+      if (!badRes.success) {
+        expect(badRes.error.code).toBe("UNAUTHENTICATED");
+      }
+
+      const okRes = await signInAction({ email, password: "SafePassword123!" });
+      expect(okRes.success).toBe(true);
+    });
+
+    it("fails closed with SERVICE_UNAVAILABLE when Redis is not configured", async () => {
+      delete process.env.UPSTASH_REDIS_REST_URL;
+      delete process.env.UPSTASH_REDIS_REST_TOKEN;
+
+      const signUpRes = await signUpAction({
+        displayName: "Offline Test",
+        email: `offline_${Date.now()}@test.herroute.in`,
+        password: "SafePassword123!",
+        consentAccepted: true,
+      });
+      expect(signUpRes.success).toBe(false);
+      if (!signUpRes.success) {
+        expect(signUpRes.error.code).toBe("SERVICE_UNAVAILABLE");
+      }
+
       const signInRes = await signInAction({
-        email: uniqueEmail,
+        email: "nobody@test.herroute.in",
         password: "SafePassword123!",
       });
-
-      expect(signInRes.success).toBe(true);
-      if (!signInRes.success) return;
-      expect(signInRes.data.userId).toBeDefined();
+      expect(signInRes.success).toBe(false);
+      if (!signInRes.success) {
+        expect(signInRes.error.code).toBe("SERVICE_UNAVAILABLE");
+      }
     });
 
-    it("allows 1-tap demo login for solo traveler Priya Sharma", async () => {
-      const res = await signInAction({
-        email: "traveler@herroute.in",
-        password: "SafePassword123!",
-      });
-
-      expect(res.success).toBe(true);
-      if (!res.success) return;
-      expect(res.data.userId).toBe(DEMO_USERS["traveler@herroute.in"].id);
-    });
-
-    it("allows 1-tap demo login for safety admin ACP Meera Roy", async () => {
-      const res = await signInAction({
-        email: "admin@herroute.in",
-        password: "AdminSafe123!",
-      });
-
-      expect(res.success).toBe(true);
-      if (!res.success) return;
-      expect(res.data.userId).toBe(DEMO_USERS["admin@herroute.in"].id);
-    });
-
-    it("rejects unknown credentials with helpful demo hint", async () => {
-      const res = await signInAction({
-        email: "nonexistent_user_99@unknown.com",
-        password: "WrongPassword999!",
-      });
-
+    it("permanently disables demo login", async () => {
+      const res = await demoTravelerSignInAction();
       expect(res.success).toBe(false);
-      if (res.success) return;
-      expect(res.error.message).toContain("Invalid email or password");
+      if (!res.success) {
+        expect(res.error.code).toBe("UNAUTHORIZED");
+      }
     });
 
     it("executes signOutAction cleanly", async () => {

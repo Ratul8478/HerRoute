@@ -5,6 +5,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    setupFiles: ["./src/test/setup.ts"],
     fileParallelism: false,
     maxConcurrency: 1,
     exclude: ["node_modules", "legacy-android", ".next"],

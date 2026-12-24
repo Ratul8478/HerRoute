@@ -1,29 +1,19 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
-import { hashPhoneNumber } from "@/lib/security/crypto";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { normalizeIndianPhoneNumber } from "@/features/contacts/schemas";
-
-function safeRevalidateLayout(): void {
-  try {
-    revalidatePath("/", "layout");
-  } catch {
-    // Non-blocking outside Next.js HTTP request context (e.g. Vitest)
-  }
-}
 import {
-  createLocalSession,
-  clearLocalSession,
-  registerLocalUser,
-  findLocalUserByEmail,
-  verifyLocalUserPassword,
-  isDemoAuthEnabled,
-  DEMO_USERS,
+  createRedisAuthSession,
+  clearRedisAuthSession,
+  registerRedisUser,
+  verifyRedisUserPassword,
+  findRedisUserByEmail,
+  getAuthenticatedAuthContext,
+  RedisUnavailableError,
   type AuthSessionUser,
 } from "@/lib/auth/session";
-import type { SessionRole } from "@/lib/security/session-token";
+import { createPasswordResetToken } from "@/lib/db/redis";
 import {
   SignUpSchema,
   SignInSchema,
@@ -34,6 +24,24 @@ import {
 } from "./schemas";
 import type { ActionResult } from "@/types/actions";
 
+function safeRevalidateLayout(): void {
+  try {
+    revalidatePath("/", "layout");
+  } catch {
+    // Non-blocking outside Next.js HTTP request context (e.g. Vitest)
+  }
+}
+
+function makeUserId(): string {
+  const bytes = new Uint8Array(8);
+  globalThis.crypto.getRandomValues(bytes);
+  const suffix = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `usr-${Date.now()}-${suffix}`;
+}
+
+/**
+ * Registration — strictly handled by Redis (fail-closed if Redis is unavailable).
+ */
 export async function signUpAction(
   input: SignUpInput
 ): Promise<ActionResult<{ userId: string }>> {
@@ -66,97 +74,8 @@ export async function signUpAction(
     };
   }
 
-  // Prevent account overwrite or impersonation against existing local/demo registrations
-  if (
-    findLocalUserByEmail(normalizedEmail) ||
-    (isDemoAuthEnabled() && normalizedEmail in DEMO_USERS)
-  ) {
-    return {
-      success: false,
-      error: {
-        code: "CONFLICT",
-        message: "An account with this email already exists. Please sign in instead.",
-      },
-    };
-  }
-
-  let userId = `usr-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-  let supabaseHasActiveSession = false;
-
-  try {
-    const supabase = await createClient();
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email: normalizedEmail,
-      password,
-      options: {
-        data: {
-          display_name: displayName,
-        },
-      },
-    });
-
-    if (authError) {
-      const msg = authError.message.toLowerCase();
-      if (msg.includes("already registered") || msg.includes("already exists")) {
-        return {
-          success: false,
-          error: {
-            code: "CONFLICT",
-            message: "An account with this email already exists. Please sign in instead.",
-          },
-        };
-      }
-      if (msg.includes("password") || msg.includes("weak")) {
-        return {
-          success: false,
-          error: {
-            code: "VALIDATION_FAILED",
-            message: authError.message,
-            fields: { password: [authError.message] },
-          },
-        };
-      }
-    }
-
-    if (!authError && authData.user) {
-      supabaseHasActiveSession = Boolean(authData.session);
-      userId = authData.user.id;
-
-      try {
-        const phoneHash = normalizedPhone
-          ? hashPhoneNumber(normalizedPhone)
-          : "unregistered_phone_hash";
-        await supabase.from("profiles").upsert({
-          id: userId,
-          display_name: displayName,
-          phone_hash: phoneHash,
-        });
-
-        await supabase.from("user_consents").insert({
-          user_id: userId,
-          purpose_code: "account_creation",
-          notice_version: "v1.0",
-        });
-
-        await supabase.from("user_roles").upsert({
-          user_id: userId,
-          role: "user",
-        });
-      } catch {
-        // Non-blocking if remote Supabase schema tables are not yet migrated
-      }
-    }
-  } catch (err) {
-    // Expected in offline/demo mode (no request scope, Supabase unconfigured):
-    // fall back silently instead of dumping a full stack trace into logs.
-    const msg = err instanceof Error ? err.message : "";
-    if (!msg.includes("outside a request scope") && !msg.includes("Missing NEXT_PUBLIC_SUPABASE")) {
-      console.warn("Supabase auth signUp fallback:", msg || err);
-    }
-  }
-
   const sessionUser: AuthSessionUser = {
-    id: userId,
+    id: makeUserId(),
     email: normalizedEmail,
     displayName,
     phone: normalizedPhone,
@@ -164,20 +83,48 @@ export async function signUpAction(
     createdAt: new Date().toISOString(),
   };
 
-  // Persist salted scrypt credentials locally whenever Supabase did not establish a live session
-  // (e.g. offline/fallback mode or email-confirmation-pending projects), so sign-in never locks out.
-  if (!supabaseHasActiveSession) {
-    registerLocalUser(sessionUser, password);
-  }
-  await createLocalSession(sessionUser);
-  safeRevalidateLayout();
+  try {
+    const created = await registerRedisUser(sessionUser, password);
+    if (!created) {
+      return {
+        success: false,
+        error: {
+          code: "CONFLICT",
+          message: "An account with this email already exists. Please sign in instead.",
+        },
+      };
+    }
 
-  return {
-    success: true,
-    data: { userId },
-  };
+    await createRedisAuthSession(sessionUser);
+    safeRevalidateLayout();
+
+    return {
+      success: true,
+      data: { userId: sessionUser.id },
+    };
+  } catch (err) {
+    if (err instanceof RedisUnavailableError) {
+      return {
+        success: false,
+        error: {
+          code: "SERVICE_UNAVAILABLE",
+          message: "Authentication service (Redis) is not configured or unavailable.",
+        },
+      };
+    }
+    return {
+      success: false,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Registration failed. Please try again.",
+      },
+    };
+  }
 }
 
+/**
+ * Login — strictly handled by Redis (fail-closed if Redis is unavailable).
+ */
 export async function signInAction(
   input: SignInInput
 ): Promise<ActionResult<{ userId: string }>> {
@@ -207,132 +154,60 @@ export async function signInAction(
     };
   }
 
-  // 1. Try Supabase remote authentication first
   try {
-    const supabase = await createClient();
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: normalizedEmail,
-      password,
-    });
-
-    if (!error && data.user) {
-      // Never trust client-writable user_metadata.role; read server-enforced user_roles or app_metadata
-      let safeRole: SessionRole = "user";
-      try {
-        const { data: roleRow } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", data.user.id)
-          .single();
-        const dbRole =
-          (roleRow as { role?: string } | null)?.role ||
-          (data.user.app_metadata?.role as string | undefined);
-        if (dbRole === "admin" || dbRole === "moderator") {
-          safeRole = dbRole;
-        }
-      } catch {
-        // Default safely to "user"
-      }
-
-      const sessionUser: AuthSessionUser = {
-        id: data.user.id,
-        email: data.user.email || normalizedEmail,
-        displayName:
-          data.user.user_metadata?.display_name || normalizedEmail.split("@")[0],
-        phone: data.user.phone || undefined,
-        role: safeRole,
-        createdAt: data.user.created_at,
-      };
-
-      await createLocalSession(sessionUser);
-      safeRevalidateLayout();
+    const user = await verifyRedisUserPassword(normalizedEmail, password);
+    if (!user) {
       return {
-        success: true,
-        data: { userId: data.user.id },
+        success: false,
+        error: {
+          code: "UNAUTHENTICATED",
+          message: "Invalid email or password.",
+        },
       };
     }
+
+    await createRedisAuthSession(user);
+    safeRevalidateLayout();
+
+    return {
+      success: true,
+      data: { userId: user.id },
+    };
   } catch (err) {
-    // Expected in offline/demo mode (no request scope, Supabase unconfigured):
-    // fall back silently instead of dumping a full stack trace into logs.
-    const msg = err instanceof Error ? err.message : "";
-    if (!msg.includes("outside a request scope") && !msg.includes("Missing NEXT_PUBLIC_SUPABASE")) {
-      console.warn("Supabase signIn error fallback:", msg || err);
-    }
-  }
-
-  // 2. Check local user registry (salted scrypt verification in constant time)
-  const localUser = findLocalUserByEmail(normalizedEmail);
-  if (localUser) {
-    const isPasswordValid = verifyLocalUserPassword(normalizedEmail, password);
-    if (isPasswordValid) {
-      await createLocalSession(localUser);
-      safeRevalidateLayout();
+    if (err instanceof RedisUnavailableError) {
       return {
-        success: true,
-        data: { userId: localUser.id },
+        success: false,
+        error: {
+          code: "SERVICE_UNAVAILABLE",
+          message: "Authentication service (Redis) is not configured or unavailable.",
+        },
       };
     }
     return {
       success: false,
       error: {
-        code: "UNAUTHENTICATED",
-        message: "Invalid email or password. Please check your credentials.",
+        code: "INTERNAL_ERROR",
+        message: "Sign-in failed. Please try again.",
       },
     };
   }
+}
 
-  // 3. Built-in demo accounts are strictly disabled in production unless opted in
-  if (isDemoAuthEnabled()) {
-    const demoAccount = DEMO_USERS[normalizedEmail];
-    if (demoAccount && verifyLocalUserPassword(normalizedEmail, password)) {
-      await createLocalSession(demoAccount);
-      return {
-        success: true,
-        data: { userId: demoAccount.id },
-      };
-    }
-  }
-
+/**
+ * Demo login is permanently disabled because authentication is strictly Redis-only.
+ */
+export async function demoTravelerSignInAction(): Promise<ActionResult<{ userId: string }>> {
   return {
     success: false,
     error: {
-      code: "UNAUTHENTICATED",
-      message: "Invalid email or password.",
+      code: "UNAUTHORIZED",
+      message: "Demo access is disabled. Please register or sign in with Redis-backed authentication.",
     },
   };
 }
 
-/**
- * Restricted 1-tap demo sign-in for non-privileged solo traveler persona in non-production environments only.
- */
-export async function demoTravelerSignInAction(): Promise<ActionResult<{ userId: string }>> {
-  if (!isDemoAuthEnabled()) {
-    return {
-      success: false,
-      error: {
-        code: "UNAUTHORIZED",
-        message: "Demo access is disabled in production environments.",
-      },
-    };
-  }
-
-  const demoAccount = DEMO_USERS["traveler@herroute.in"];
-  await createLocalSession(demoAccount);
-  return {
-    success: true,
-    data: { userId: demoAccount.id },
-  };
-}
-
 export async function signOutAction(): Promise<ActionResult<void>> {
-  try {
-    const supabase = await createClient();
-    await supabase.auth.signOut();
-  } catch {
-    // Non-blocking
-  }
-
-  await clearLocalSession();
+  await clearRedisAuthSession();
   safeRevalidateLayout();
 
   return {
@@ -341,9 +216,9 @@ export async function signOutAction(): Promise<ActionResult<void>> {
   };
 }
 
-export async function getCurrentUserAction(): Promise<ActionResult<{ id: string; displayName: string; email?: string; phone?: string }>> {
-  const { createClient } = await import("@/lib/supabase/server");
-  const { getAuthenticatedAuthContext } = await import("@/lib/auth/session");
+export async function getCurrentUserAction(): Promise<
+  ActionResult<{ id: string; displayName: string; email?: string; phone?: string }>
+> {
   const ctx = await getAuthenticatedAuthContext();
   if (!ctx) {
     return {
@@ -365,6 +240,10 @@ export async function getCurrentUserAction(): Promise<ActionResult<{ id: string;
   };
 }
 
+/**
+ * Password reset request — stores a short-lived reset token in Redis only.
+ * Non-enumerating: always returns success when Redis is healthy.
+ */
 export async function resetPasswordAction(
   input: ResetPasswordInput
 ): Promise<ActionResult<void>> {
@@ -395,14 +274,27 @@ export async function resetPasswordAction(
   }
 
   try {
-    const supabase = await createClient();
-    await supabase.auth.resetPasswordForEmail(normalizedEmail);
-  } catch {
-    // Graceful non-enumerating fallback
+    const existing = await findRedisUserByEmail(normalizedEmail);
+    if (existing) {
+      await createPasswordResetToken(normalizedEmail, 900);
+    }
+    return {
+      success: true,
+      data: undefined,
+    };
+  } catch (err) {
+    if (err instanceof RedisUnavailableError) {
+      return {
+        success: false,
+        error: {
+          code: "SERVICE_UNAVAILABLE",
+          message: "Authentication service (Redis) is not configured or unavailable.",
+        },
+      };
+    }
+    return {
+      success: true,
+      data: undefined,
+    };
   }
-
-  return {
-    success: true,
-    data: undefined,
-  };
 }

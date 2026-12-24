@@ -1,0 +1,42 @@
+{
+  "name": "projects/6948824302778902276",
+  "projectId": "6948824302778902276",
+  "title": "SafeHer Travel (HerRoute) - Web & Mobile",
+  "visibility": "PRIVATE",
+  "projectType": "PROJECT_DESIGN",
+  "origin": "MCP",
+  "deviceType": "MOBILE",
+  "designSystemId": "assets/ce9842788a31442894218559b3939f97",
+  "designTheme": {
+    "colorMode": "LIGHT",
+    "font": "MANROPE",
+    "roundness": "ROUND_EIGHT",
+    "customColor": "#c84b59",
+    "headlineFont": "MANROPE",
+    "bodyFont": "PLUS_JAKARTA_SANS",
+    "labelFont": "PLUS_JAKARTA_SANS"
+  },
+  "screens": {
+    "home": {
+      "id": "d68100e991364700b67f260df020bd4d",
+      "sourceScreen": "projects/6948824302778902276/screens/d68100e991364700b67f260df020bd4d",
+      "title": "HerRoute — Kolkata Mobile Home & Easy Mode",
+      "x": 0,
+      "y": 0,
+      "width": 780,
+      "height": 2010
+    },
+    "explore": {
+      "id": "3ad3eea194444e8e85e502fa909fc4aa",
+      "sourceScreen": "projects/6948824302778902276/screens/3ad3eea194444e8e85e502fa909fc4aa",
+      "title": "HerRoute — Kolkata Live Safety Map",
+      "x": 940,
+      "y": 0,
+      "width": 780,
+      "height": 2546
+    }
+  },
+  "metadata": {
+    "userRole": "OWNER"
+  }
+}

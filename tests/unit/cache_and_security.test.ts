@@ -3,6 +3,7 @@ import { getCachedValue, setCachedValue } from "@/lib/cache/memory-cache";
 import { withRetry } from "@/lib/utils/retry";
 import { recordLocationTelemetry, getRecentTelemetry } from "@/lib/geo/tower-telemetry";
 import { generateSosMessageAction } from "@/features/emergency/actions";
+import { inspectUserText } from "@/lib/security/spam-guard";
 
 describe("Memory Cache & Retry Resilience", () => {
   afterEach(() => {
@@ -58,5 +59,13 @@ describe("Memory Cache & Retry Resilience", () => {
     if (!res.success) return;
     expect(res.data.formattedSmsText).toContain("Nearest Police:");
     expect(res.data.formattedSmsText).toContain("Nearest Hospital:");
+  });
+
+  it("blocks SQLi, XSS, URL flood, and repetitive spam via inspectUserText", () => {
+    expect(inspectUserText("Cab near Park Street Metro, please call")).toEqual({ safe: true });
+    expect(inspectUserText("'; DROP TABLE users; --")).toEqual({ safe: false, reason: "sqli_pattern" });
+    expect(inspectUserText("<script>alert(1)</script>")).toEqual({ safe: false, reason: "xss_pattern" });
+    expect(inspectUserText("http://a.com http://b.com http://c.com")).toEqual({ safe: false, reason: "spam_url_flood" });
+    expect(inspectUserText("aaaaaaaaaaaaaaa")).toEqual({ safe: false, reason: "spam_repetition" });
   });
 });
