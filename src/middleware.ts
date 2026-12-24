@@ -14,6 +14,8 @@ function isAllowedHost(hostHeader: string | null): boolean {
     host === "10.0.2.2" ||
     host.startsWith("192.168.") ||
     host.endsWith(".vercel.app") ||
+    host.endsWith(".workers.dev") ||
+    host.endsWith(".pages.dev") ||
     host === "herroute.in" ||
     host.endsWith(".herroute.in")
   ) {
