@@ -3,6 +3,7 @@ import { Instrument_Sans, Newsreader, JetBrains_Mono } from "next/font/google";
 import "@/styles/globals.css";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { CapacitorBridge } from "@/components/pwa/CapacitorBridge";
+import { AutoMonitorClient } from "@/components/monitoring/AutoMonitorClient";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 
 const instrumentSans = Instrument_Sans({
@@ -63,6 +64,7 @@ export default function RootLayout({
       <body className="bg-[#EDF6FA] text-[#0F172A] antialiased selection:bg-[#DC2626] selection:text-[#FFFFFF]">
         <ServiceWorkerRegister />
         <CapacitorBridge />
+        <AutoMonitorClient />
         <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
