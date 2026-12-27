@@ -34,9 +34,14 @@ export const metadata: Metadata = {
       { url: "/icons/icon.svg", type: "image/svg+xml" },
       { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
       { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+      { url: "/icons/website-logo.png", sizes: "1024x1024", type: "image/png" },
     ],
     apple: [
       { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/mobile-logo.png", sizes: "512x512", type: "image/png" },
+    ],
+    other: [
+      { url: "/icons/mobile-logo.png", sizes: "any", type: "image/png" },
     ],
   },
 };
