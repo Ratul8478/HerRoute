@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Download, ShieldCheck, Quote, CheckCircle2, Smartphone } from "lucide-react";
+import Image from "next/image";
+import { Download, ShieldCheck, Quote, CheckCircle2 } from "lucide-react";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -99,9 +100,14 @@ export function LandingTrustAndInstall() {
         {/* PWA Install Banner */}
         <div className="p-6 rounded-[14px] bg-[#FFFFFF] border border-[#0F6D72]/25 shadow-[0_4px_14px_rgba(14,77,82,0.07)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <span className="w-10 h-10 rounded-[10px] bg-[#E6F4F4] border border-[#0F6D72]/25 text-[#0E4D52] flex items-center justify-center shrink-0">
-              <Smartphone className="w-5 h-5" strokeWidth={1.6} />
-            </span>
+            <Image
+              src="/icons/mobile-logo.png"
+              alt="HerRoute mobile app icon"
+              width={44}
+              height={44}
+              unoptimized
+              className="w-11 h-11 rounded-[12px] shadow-sm shrink-0 object-cover"
+            />
             <div>
               <h3 className="text-[16px] font-semibold text-[#1F1B16]">
                 Install HerRoute as an offline-ready mobile app

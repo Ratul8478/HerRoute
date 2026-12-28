@@ -3,7 +3,8 @@
  * Designed for Indian Transit Survival: Low/Zero Network Resilience
  */
 
-const CACHE_NAME = "herroute-safety-v2";
+const CACHE_NAME = "herroute-safety-v3";
+const LEGACY_CACHE_NAME = "herroute-safety-v2";
 const OFFLINE_URL = "/offline";
 
 // Public, non-authenticated safety routes & static assets safe to precache
@@ -17,6 +18,8 @@ const PRECACHE_ASSETS = [
   "/destinations",
   "/manifest.json",
   "/icons/icon.svg",
+  "/icons/website-logo.png",
+  "/icons/mobile-logo.png",
   "/icons/icon-192x192.png",
   "/icons/icon-512x512.png",
 ];
@@ -65,7 +68,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys.map((key) => {
-            if (key !== CACHE_NAME) {
+            if (key !== CACHE_NAME || key === LEGACY_CACHE_NAME) {
               return caches.delete(key);
             }
           })

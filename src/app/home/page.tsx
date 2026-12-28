@@ -21,6 +21,7 @@ import {
   Signal,
 } from "lucide-react";
 import { getCurrentUserAction, signOutAction } from "@/features/auth/actions";
+import { BrandMark } from "@/components/layout/BrandMark";
 import { useAppLanguage } from "@/lib/i18n/LanguageContext";
 import { getTrustedContacts } from "@/features/contacts/actions";
 import { INDIA_EMERGENCY_HELPLINES } from "@/features/emergency/constants";
@@ -291,12 +292,7 @@ export default function HomePage() {
       {/* Top header bar */}
       <header className="sticky top-0 z-20 border-b border-white/60 bg-white/80 backdrop-blur-sm px-4 sm:px-6 py-3.5">
         <div className="max-w-[1200px] mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="w-7 h-7 rounded-lg bg-[#0E4D52] flex items-center justify-center text-white shrink-0">
-              <ShieldAlert className="w-3.5 h-3.5" strokeWidth={1.6} />
-            </span>
-            <span className="font-semibold text-[16px] tracking-tight">HerRoute</span>
-          </div>
+          <BrandMark href="/home" size="sm" variant="light" />
           <div className="flex items-center gap-2">
             <button
               type="button"

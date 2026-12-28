@@ -7,12 +7,12 @@ const config: CapacitorConfig = {
   appName: "HerRoute",
   webDir: "capacitor-www",
   server: {
-    // Set CAPACITOR_SERVER_URL to your deployed HTTPS Next.js URL for production builds,
-    // or use your LAN IP (e.g. http://192.168.0.102:3001) so real phones on Wi-Fi can connect.
-    url: serverUrl || "http://192.168.0.102:3001",
-    cleartext: !serverUrl || serverUrl.startsWith("http://"),
+    // Default to the live 24x7 HTTPS deployment unless CAPACITOR_SERVER_URL overrides it.
+    url: serverUrl || "https://herroute.ratuldas1245.workers.dev",
+    cleartext: Boolean(serverUrl && serverUrl.startsWith("http://")),
     errorPath: "index.html",
     allowNavigation: [
+      "https://*.workers.dev",
       "https://*.supabase.co",
       "https://maps.googleapis.com",
       "https://maps.gstatic.com",

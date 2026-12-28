@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { BrandMark } from "@/components/layout/BrandMark";
 
 interface MonitoringSnapshot {
   status: string;
@@ -56,9 +57,12 @@ export default function MonitoringPage() {
       <div className="mx-auto max-w-6xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-[#E6E1D8] bg-white p-5 shadow-sm">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#2A7B6F]/10 px-3 py-1 text-xs font-semibold text-[#2A7B6F]">
-              <span className="h-2 w-2 rounded-full bg-[#2A7B6F]" />
-              24x7 Live Website & Mobile Monitoring
+            <div className="mb-2 flex flex-wrap items-center gap-3">
+              <BrandMark href="/" size="sm" variant="light" />
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#2A7B6F]/10 px-3 py-1 text-xs font-semibold text-[#2A7B6F]">
+                <span className="h-2 w-2 rounded-full bg-[#2A7B6F]" />
+                24x7 Live Website & Mobile Monitoring
+              </div>
             </div>
             <h1 className="mt-2 text-2xl font-bold tracking-tight">
               HerRoute System Health & Auto-Heal
